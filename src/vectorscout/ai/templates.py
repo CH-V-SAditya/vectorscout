@@ -1,0 +1,123 @@
+"""Style templates: how each AI-backed command should sound and how long it may be.
+
+A template is part of the cached system prompt for its command (see
+docs/API_FLOW.md §4.1). `max_output_tokens` is both a length limit and a cost
+limit. Bump `version` whenever a template changes, so cached outputs made
+with the old wording are refreshed (output_cache.template_version).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+Tier = Literal["small", "mid"]
+
+COMMON_RULES = (
+    "Use only the numbered evidence provided; never rely on memory alone.",
+    "Cite every factual sentence with markers like [S1] that match the evidence IDs.",
+    "If the evidence does not cover something, say so instead of guessing.",
+    "Return JSON that matches the schema exactly.",
+)
+
+
+@dataclass(frozen=True)
+class StyleTemplate:
+    command: str
+    tier: Tier
+    tone: str
+    reading_level: str
+    max_output_tokens: int
+    rules: tuple[str, ...]
+    version: int = 1
+
+    def system_text(self) -> str:
+        lines = [
+            f"You are VectorScout's `{self.command}` writer.",
+            f"Tone: {self.tone}. Reading level: {self.reading_level}.",
+            "Rules:",
+            *(f"- {r}" for r in (*COMMON_RULES, *self.rules)),
+        ]
+        return "\n".join(lines)
+
+
+_TEMPLATES = [
+    StyleTemplate("scan", "small", "neutral, high-signal news brief", "AI engineer", 1500, (
+        "Return the 3–5 most important items only.",
+        "Per item: a one-line headline, why it matters (technical or industry impact, no fluff), "
+        "at most 5 concrete details, the source name, a category (Models, Research, Tools, Industry, "
+        "Infrastructure) and a relevance level (Low, Medium, High).",
+        "Keep explanations simple. Ignore hype and repeated summaries.",
+    )),
+    StyleTemplate("focus", "small", "neutral, high-signal news brief", "AI engineer", 1500, (
+        "Only items strictly about the given topic; return fewer rather than pad with unrelated items.",
+        "Same item fields as scan.",
+    )),
+    StyleTemplate("scan_week", "mid", "analytical", "AI engineer", 1500, (
+        "Describe what is changing, not just what happened.",
+        "Name each cluster and explain the direction of the shift.",
+    )),
+    StyleTemplate("search", "small", "clear and factual", "technical reader", 700, (
+        "Summarize what the retrieved papers and posts say about the topic in one short paragraph.",
+    )),
+    StyleTemplate("isolate", "small", "clear and focused", "beginner", 500, (
+        "Explain only the core idea of this one concept; do not introduce other concepts.",
+        "Add one or two concrete examples.",
+    )),
+    StyleTemplate("learn", "mid", "friendly, like a good beginner blog post", "beginner, no jargon", 900, (
+        "Four sections in order: what it is, how it works, an example, where it is used.",
+        "No jargon and no academic tone; keep it intuitive.",
+    )),
+    StyleTemplate("explain", "small", "very simple, warm", "complete beginner", 400, (
+        "Break the idea into very simple terms and use an everyday analogy.",
+        "Keep it short.",
+    )),
+    StyleTemplate("deep", "mid", "technical and precise", "simple → intermediate → advanced", 1200, (
+        "Build up in three stages: simple, intermediate, advanced; no sudden jumps.",
+        "Number the important sub-ideas so they can be referenced.",
+    )),
+    StyleTemplate("working", "mid", "procedural", "intermediate", 600, (
+        "Exactly six short steps in chronological order: start, next action, processing, decision, "
+        "execution, result. One or two lines each. No theory dump.",
+    )),
+    StyleTemplate("compare", "mid", "structured and balanced", "intermediate", 900, (
+        "Show the differences clearly as rows: aspect, A, B.",
+        "Mention shared foundations briefly.",
+    )),
+    StyleTemplate("ask", "mid", "direct", "matches the question", 900, (
+        "Answer the question directly first, then support it.",
+    )),
+    StyleTemplate("jargon", "small", "concise glossary", "beginner", 700, (
+        "One plain line per term; no term explained with other unexplained jargon.",
+    )),
+    StyleTemplate("core", "small", "concise", "beginner", 900, (
+        "For each key concept: what it is, why it exists, where it is used, related ideas.",
+        "Not news and not one-time updates.",
+    )),
+    StyleTemplate("teach", "mid", "patient teacher", "beginner moving to intermediate", 900, (
+        "One idea per lesson.",
+        "Say explicitly how this lesson connects to the main concept being taught.",
+        "Build on the lessons already taught (listed) without repeating them.",
+    )),
+    StyleTemplate("expand", "mid", "synthesizing", "intermediate", 1400, (
+        "Combine all sources into ONE explanation; never list or dump articles one by one.",
+    )),
+    StyleTemplate("archive", "mid", "historical", "intermediate", 1200, (
+        "Focus on how ideas evolved; avoid recent hype.",
+        "Per milestone: concept, why it mattered, what came next, time period.",
+    )),
+    StyleTemplate("whatif", "mid", "careful and evidence-based", "researcher", 1200, (
+        "Restate the idea, list related work, give a status (already exists, exists partially, new "
+        "combination, possibly novel), explain why, say what is new, conclude briefly.",
+        "Never exaggerate novelty or claim absolute originality; novelty is relative to the sources searched.",
+    )),
+    StyleTemplate("translate", "small", "exact", "n/a", 80, (
+        "Translate the user's request into one VectorScout command line using only the listed commands.",
+    )),
+]
+
+TEMPLATES: dict[str, StyleTemplate] = {t.command: t for t in _TEMPLATES}
+
+
+def template_for(command: str) -> StyleTemplate:
+    return TEMPLATES[command]

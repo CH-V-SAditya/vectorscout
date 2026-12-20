@@ -1,0 +1,24 @@
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 305891
+Connection: keep-alive
+Date: Sun, 20 Dec 2026 01:32:54 GMT
+ETag: W/"4aae3-ufTZyuaRsLSfmkPUdlWaU/SVAeo"
+X-Powered-By: huggingface-moon
+X-Request-Id: Root=1-6b273046-7c93144213bf436142a6caa8
+RateLimit: "api";r=499;t=266
+RateLimit-Policy: "fixed window";"api";q=500;w=300
+cross-origin-opener-policy: same-origin
+Referrer-Policy: strict-origin-when-cross-origin
+Access-Control-Max-Age: 86400
+Access-Control-Allow-Origin: https://huggingface.co
+Vary: Origin
+Access-Control-Expose-Headers: X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy
+Link: <https://huggingface.co/api/daily_papers?p=1>; rel="next"
+X-Cache: Miss from cloudfront
+Via: 1.1 4f394bb2485ab8cd24ff0ea2fe25855e.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: BLR50-P4
+Alt-Svc: h3=":443"; ma=86400
+X-Amz-Cf-Id: VbguZ9_4UoCpctXpr3vCPmV3I44c55aEbSk5nLxkfwvdJ_HgmPF-zQ==
+Strict-Transport-Security: max-age=31536000
+

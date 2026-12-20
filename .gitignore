@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.benchmarks/
+
+# Local VectorScout data (when VECTORSCOUT_HOME points inside the repo)
+.vectorscout/

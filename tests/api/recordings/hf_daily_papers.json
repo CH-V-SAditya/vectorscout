@@ -1,0 +1,554 @@
+[
+ {
+  "paper": {
+   "id": "2612.23707",
+   "authors": [
+    {
+     "_id": "6b25ce38268fff30d90d8f93",
+     "user": {
+      "_id": "643f986a18afbc4d1f3e2456",
+      "avatarUrl": "/avatars/643f986a18afbc4d1f3e2456.svg",
+      "isPro": false,
+      "fullname": "Mickel Liu",
+      "user": "mickelliu",
+      "type": "user",
+      "name": "mickelliu"
+     },
+     "name": "Mickel Liu",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-19T00:45:03.590Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b25ce38268fff30d90d8f94",
+     "name": "Arman Zharmagambetov",
+     "hidden": false
+    },
+    {
+     "_id": "6b25ce38268fff30d90d8f95",
+     "name": "Liwei Jiang",
+     "hidden": false
+    },
+    {
+     "_id": "6b25ce38268fff30d90d8f96",
+     "name": "Jacqueline He",
+     "hidden": false
+    },
+    {
+     "_id": "6b25ce38268fff30d90d8f97",
+     "name": "Luke Zettlemoyer",
+     "hidden": false
+    },
+    {
+     "_id": "6b25ce38268fff30d90d8f98",
+     "name": "Natasha Jaques",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/643f986a18afbc4d1f3e2456/okiidgCbqPDuPUbTN2NCD.jpeg"
+   ],
+   "publishedAt": "2026-12-15T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
+   "submittedOnDailyBy": {
+    "_id": "643f986a18afbc4d1f3e2456",
+    "avatarUrl": "/avatars/643f986a18afbc4d1f3e2456.svg",
+    "isPro": false,
+    "fullname": "Mickel Liu",
+    "user": "mickelliu",
+    "type": "user",
+    "name": "mickelliu"
+   },
+   "summary": "Language models may refuse a harmful request when asked outright, but will often respond when an adversary decomposes the goal across multiple turns and adapts each follow-up to the model's prior replies. Static multi-turn safety datasets become off-policy as the defender updates. Online self-play eliminates this distribution shift by generating attacks against the current model throughout training, yet existing safety self-play methods are restricted to single-turn interactions and often share weights across roles, allowing attacker updates to directly modify the defender. We introduce PARRY, the first framework to apply online self-play to multi-turn safety alignment, in which an attacker and a defender derived from the same language model are co-trained with multi-agent reinforcement learning (RL) on multi-turn games. In our default variant, PARRY-Shared, the attacker is a low-rank adapter on the defender's current weights, allowing it to co-evolve with the defender, with the guarantee that attacker gradients never alter the defender's weights. A turn-level guard reward with a discounted reward-to-go penalizes the early concessions that enable a later jailbreak, and a trajectory-level LLM judge penalizes over-refusal. Against X-Teaming, an adaptive multi-turn attack framework whose conversations are more than twice as long as our training games, PARRY-Shared reduces attack success rates by 31 to 47 percentage points across Qwen3-8B, Qwen3.5-9B, and Qwen3.8-27B while preserving general capability and the benign answer rate. It substantially outperforms single-turn adversarial RL and multi-turn supervised fine-tuning baselines, establishing a new state of the art in multi-turn safety as measured by X-Teaming. These results show that online self-play can train robustness to adaptive multi-turn attacks without pre-collected attack conversations or a more capable attacker model.",
+   "upvotes": 1,
+   "discussionId": "6b25ce38268fff30d90d8f99",
+   "projectPage": "https://mickelliu.github.io/parry",
+   "githubRepo": "https://github.com/facebookresearch/parry",
+   "githubRepoAddedBy": "user",
+   "githubStars": 0,
+   "organization": {
+    "_id": "6a78cbce04f58391d2d7c93b",
+    "name": "meta",
+    "fullname": "Meta",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+   }
+  },
+  "publishedAt": "2026-12-14T19:00:00.000Z",
+  "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
+  "summary": "Language models may refuse a harmful request when asked outright, but will often respond when an adversary decomposes the goal across multiple turns and adapts each follow-up to the model's prior replies. Static multi-turn safety datasets become off-policy as the defender updates. Online self-play eliminates this distribution shift by generating attacks against the current model throughout training, yet existing safety self-play methods are restricted to single-turn interactions and often share weights across roles, allowing attacker updates to directly modify the defender. We introduce PARRY, the first framework to apply online self-play to multi-turn safety alignment, in which an attacker and a defender derived from the same language model are co-trained with multi-agent reinforcement learning (RL) on multi-turn games. In our default variant, PARRY-Shared, the attacker is a low-rank adapter on the defender's current weights, allowing it to co-evolve with the defender, with the guarantee that attacker gradients never alter the defender's weights. A turn-level guard reward with a discounted reward-to-go penalizes the early concessions that enable a later jailbreak, and a trajectory-level LLM judge penalizes over-refusal. Against X-Teaming, an adaptive multi-turn attack framework whose conversations are more than twice as long as our training games, PARRY-Shared reduces attack success rates by 31 to 47 percentage points across Qwen3-8B, Qwen3.5-9B, and Qwen3.8-27B while preserving general capability and the benign answer rate. It substantially outperforms single-turn adversarial RL and multi-turn supervised fine-tuning baselines, establishing a new state of the art in multi-turn safety as measured by X-Teaming. These results show that online self-play can train robustness to adaptive multi-turn attacks without pre-collected attack conversations or a more capable attacker model.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/643f986a18afbc4d1f3e2456/okiidgCbqPDuPUbTN2NCD.jpeg"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.23707.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "643f986a18afbc4d1f3e2456",
+   "avatarUrl": "/avatars/643f986a18afbc4d1f3e2456.svg",
+   "fullname": "Mickel Liu",
+   "name": "mickelliu",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 5,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "6a78cbce04f58391d2d7c93b",
+   "name": "meta",
+   "fullname": "Meta",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.22924",
+   "authors": [
+    {
+     "_id": "6b253280eedc2399cdbf1362",
+     "name": "Khiem Vuong",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1363",
+     "user": {
+      "_id": "64dbacab1855ce11cd61be0f",
+      "avatarUrl": "/avatars/64dbacab1855ce11cd61be0f.svg",
+      "isPro": false,
+      "fullname": "Nikhil Keetha",
+      "user": "NikV09",
+      "type": "user",
+      "name": "NikV09"
+     },
+     "name": "Nikhil Keetha",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-20T00:45:03.516Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1364",
+     "user": {
+      "_id": "67c1dcd2498d6435963110d0",
+      "avatarUrl": "/avatars/67c1dcd2498d6435963110d0.svg",
+      "isPro": false,
+      "fullname": "Johannes Schönberger",
+      "user": "ahojnnes",
+      "type": "user",
+      "name": "ahojnnes"
+     },
+     "name": "Johannes Schönberger",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-19T16:45:03.529Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1365",
+     "name": "Lorenzo Bertoni",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1366",
+     "name": "Christian Richardt",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1367",
+     "name": "Samuel Rota Bulò",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1368",
+     "name": "Deva Ramanan",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf1369",
+     "name": "Srinivasa Narasimhan",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf136a",
+     "name": "Peter Kontschieder",
+     "hidden": false
+    },
+    {
+     "_id": "6b253280eedc2399cdbf136b",
+     "name": "Peter Hedman",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/631bfb21f6bc4be4a6592afc/TOeMr1L8KTAfGCE7v2mK6.mp4"
+   ],
+   "publishedAt": "2026-12-14T18:55:40.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "Surround: Camera-Controllable 360° Video Generation from Sparse Views via Persistent 3D Conditioning",
+   "submittedOnDailyBy": {
+    "_id": "631bfb21f6bc4be4a6592afc",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/631bfb21f6bc4be4a6592afc/FRgc7nwHylQZ9QURrr88y.jpeg",
+    "isPro": true,
+    "fullname": "Khiem Vuong",
+    "user": "kvuong2711",
+    "type": "user",
+    "name": "kvuong2711"
+   },
+   "summary": "Generating camera-controllable 360° video from a few perspective images enables immersive exploration of real-world scenes. Existing novel-view synthesis (NVS) methods often combine 3D reconstruction with video diffusion priors, but generate perspective videos with a narrow field of view. Current 360° generative models either perform only panoramic outpainting or require a panorama as input, so they cannot use multiple unordered perspective images. We propose Surround, which generates camera-controllable 360° video from a variable number of unordered perspective images by fine-tuning a pretrained video diffusion model with minimal changes. Like recent perspective methods, Surround conditions on point-cloud renders instead of Plucker rays for more accurate camera control with less post-training. Perspective renders become empty when the camera leaves the input field of view, but 360° renders tend to keep the reconstructed points in view and thus continue to guide Surround. As the renders are sparse and lack appearance detail, Surround also takes the input images as context. We further distill Surround into a few-step autoregressive generator that streams long 360° video at up to 6.8 frames per second. Surround outperforms perspective NVS methods as well as a perspective version of itself, and produces temporally consistent videos, which we attribute to generating the whole scene at once. It also surpasses existing 360° generative methods in video quality and camera control, and its videos yield better 3D Gaussian Splatting reconstructions than those of perspective methods.",
+   "upvotes": 3,
+   "discussionId": "6b253280eedc2399cdbf136c",
+   "projectPage": "https://facebookresearch.github.io/surround/",
+   "githubRepo": "https://github.com/facebookresearch/surround",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "Surround generates camera-controllable 360° video from unordered perspective images by fine-tuning a video diffusion model with point-cloud render conditioning and distilling it into a fast autoregressive generator.",
+   "ai_keywords": [
+    "camera-controllable 360° video",
+    "perspective images",
+    "novel-view synthesis",
+    "3D reconstruction",
+    "video diffusion priors",
+    "360° generative models",
+    "panoramic outpainting",
+    "video diffusion model",
+    "fine-tuning",
+    "point-cloud renders",
+    "Plucker rays",
+    "camera control",
+    "post-training",
+    "360° renders",
+    "reconstructed points",
+    "sparse renders",
+    "appearance detail",
+    "context",
+    "distill",
+    "few-step autoregressive generator",
+    "temporally consistent videos",
+    "3D Gaussian Splatting reconstructions"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 84,
+   "organization": {
+    "_id": "5e63d8713071d5be688861b8",
+    "name": "facebook",
+    "fullname": "AI at Meta",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1592839207516-noauth.png"
+   }
+  },
+  "publishedAt": "2026-12-14T13:55:40.000Z",
+  "title": "Surround: Camera-Controllable 360° Video Generation from Sparse Views via Persistent 3D Conditioning",
+  "summary": "Generating camera-controllable 360° video from a few perspective images enables immersive exploration of real-world scenes. Existing novel-view synthesis (NVS) methods often combine 3D reconstruction with video diffusion priors, but generate perspective videos with a narrow field of view. Current 360° generative models either perform only panoramic outpainting or require a panorama as input, so they cannot use multiple unordered perspective images. We propose Surround, which generates camera-controllable 360° video from a variable number of unordered perspective images by fine-tuning a pretrained video diffusion model with minimal changes. Like recent perspective methods, Surround conditions on point-cloud renders instead of Plucker rays for more accurate camera control with less post-training. Perspective renders become empty when the camera leaves the input field of view, but 360° renders tend to keep the reconstructed points in view and thus continue to guide Surround. As the renders are sparse and lack appearance detail, Surround also takes the input images as context. We further distill Surround into a few-step autoregressive generator that streams long 360° video at up to 6.8 frames per second. Surround outperforms perspective NVS methods as well as a perspective version of itself, and produces temporally consistent videos, which we attribute to generating the whole scene at once. It also surpasses existing 360° generative methods in video quality and camera control, and its videos yield better 3D Gaussian Splatting reconstructions than those of perspective methods.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/631bfb21f6bc4be4a6592afc/TOeMr1L8KTAfGCE7v2mK6.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.22924.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "631bfb21f6bc4be4a6592afc",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/631bfb21f6bc4be4a6592afc/FRgc7nwHylQZ9QURrr88y.jpeg",
+   "fullname": "Khiem Vuong",
+   "name": "kvuong2711",
+   "type": "user",
+   "isPro": true,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 5,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "5e63d8713071d5be688861b8",
+   "name": "facebook",
+   "fullname": "AI at Meta",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1592839207516-noauth.png"
+  },
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.27739",
+   "authors": [
+    {
+     "_id": "6b2536e4eedc2399cdbf1393",
+     "user": {
+      "_id": "6867ee1123718d384cb21d66",
+      "avatarUrl": "/avatars/6867ee1123718d384cb21d66.svg",
+      "isPro": false,
+      "fullname": "Davi Bastos Costa",
+      "user": "bastoscostadavi",
+      "type": "user",
+      "name": "bastoscostadavi"
+     },
+     "name": "Davi Bastos Costa",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-18T14:16:38.588Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b2536e4eedc2399cdbf1394",
+     "name": "James Evans",
+     "hidden": false
+    },
+    {
+     "_id": "6b2536e4eedc2399cdbf1395",
+     "name": "Chenhao Tan",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-17T01:36:40.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "BSM Atlas: Forces and Matter Beyond the Standard Model",
+   "submittedOnDailyBy": {
+    "_id": "6867ee1123718d384cb21d66",
+    "avatarUrl": "/avatars/6867ee1123718d384cb21d66.svg",
+    "isPro": false,
+    "fullname": "Davi Bastos Costa",
+    "user": "bastoscostadavi",
+    "type": "user",
+    "name": "bastoscostadavi"
+   },
+   "summary": "Forces and matter are the defining ingredients of the Standard Model and serve as a starting point for classifying its extensions in the BSM Atlas: bsm-atlas.org. Each entry records a theory's gauge algebra, the Lorentz and gauge representations of its matter fields, and their multiplicities, together with references to the papers that study it. To build the atlas, we used AI agents to extract field inventories from all 146,066 papers whose primary arXiv category was hep-ph as of November 2026. The resulting catalogue contains 11,688 distinct theories across 258 gauge algebras. We find that scientific attention is highly concentrated, with the ten most studied theories collectively appearing in two thirds of the 31,307 linked papers. A keyword search of the linked papers' titles and abstracts associates 53.5% of theories with at most one problem and 90.0% with at most one mechanism. The common entry format makes the atlas easy to extend with further calculations; as examples, we derive perturbative anomaly equations and count renormalizable operators. Individual theories beyond the Standard Model (BSM) usually play a secondary role in particle physics, in part because we can write down far more of them than we have time to study in detail. With AI, it may become possible to systematically work out what each one predicts and compare whole families of theories with experiment. The prospect that AI could make charting the space of theories at scale both feasible and important motivates our atlas. We outline how the atlas could support AI-assisted BSM phenomenology, reinforcement learning in BSM theory space, simulation-based inference of forces and matter, and a benchmark for AI models.",
+   "upvotes": 1,
+   "discussionId": "6b2536e5eedc2399cdbf1396",
+   "projectPage": "https://bsm-atlas.org/",
+   "githubRepo": "https://github.com/bastoscostadavi/bsm-atlas",
+   "githubRepoAddedBy": "user",
+   "githubStars": 1
+  },
+  "publishedAt": "2026-12-16T20:36:40.000Z",
+  "title": "BSM Atlas: Forces and Matter Beyond the Standard Model",
+  "summary": "Forces and matter are the defining ingredients of the Standard Model and serve as a starting point for classifying its extensions in the BSM Atlas: bsm-atlas.org. Each entry records a theory's gauge algebra, the Lorentz and gauge representations of its matter fields, and their multiplicities, together with references to the papers that study it. To build the atlas, we used AI agents to extract field inventories from all 146,066 papers whose primary arXiv category was hep-ph as of November 2026. The resulting catalogue contains 11,688 distinct theories across 258 gauge algebras. We find that scientific attention is highly concentrated, with the ten most studied theories collectively appearing in two thirds of the 31,307 linked papers. A keyword search of the linked papers' titles and abstracts associates 53.5% of theories with at most one problem and 90.0% with at most one mechanism. The common entry format makes the atlas easy to extend with further calculations; as examples, we derive perturbative anomaly equations and count renormalizable operators. Individual theories beyond the Standard Model (BSM) usually play a secondary role in particle physics, in part because we can write down far more of them than we have time to study in detail. With AI, it may become possible to systematically work out what each one predicts and compare whole families of theories with experiment. The prospect that AI could make charting the space of theories at scale both feasible and important motivates our atlas. We outline how the atlas could support AI-assisted BSM phenomenology, reinforcement learning in BSM theory space, simulation-based inference of forces and matter, and a benchmark for AI models.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.27739.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "6867ee1123718d384cb21d66",
+   "avatarUrl": "/avatars/6867ee1123718d384cb21d66.svg",
+   "fullname": "Davi Bastos Costa",
+   "name": "bastoscostadavi",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.28290",
+   "authors": [
+    {
+     "_id": "6b24d92f19398564638e94e5",
+     "user": {
+      "_id": "668df2e71c1fe11f8c21de49",
+      "avatarUrl": "/avatars/668df2e71c1fe11f8c21de49.svg",
+      "isPro": false,
+      "fullname": "Siqi Miao",
+      "user": "siqim311",
+      "type": "user",
+      "name": "siqim311"
+     },
+     "name": "Siqi Miao",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-18T08:45:04.534Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b24d92f19398564638e94e6",
+     "name": "Xuehan Xiong",
+     "hidden": false
+    },
+    {
+     "_id": "6b24d92f19398564638e94e7",
+     "name": "Youbao Tang",
+     "hidden": false
+    },
+    {
+     "_id": "6b24d92f19398564638e94e8",
+     "name": "Bo Wu",
+     "hidden": false
+    },
+    {
+     "_id": "6b24d92f19398564638e94e9",
+     "name": "Pan Li",
+     "hidden": false
+    },
+    {
+     "_id": "6b24d92f19398564638e94ea",
+     "name": "Ting Yu",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-17T09:52:55.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis",
+   "submittedOnDailyBy": {
+    "_id": "668df2e71c1fe11f8c21de49",
+    "avatarUrl": "/avatars/668df2e71c1fe11f8c21de49.svg",
+    "isPro": false,
+    "fullname": "Siqi Miao",
+    "user": "siqim311",
+    "type": "user",
+    "name": "siqim311"
+   },
+   "summary": "Search lets agents investigate questions beyond their training data by combining evidence across pages. Post-training can teach agents to retain findings over long searches, judge when the evidence supports an answer, and choose tools and queries to fill gaps. Developing these skills, however, requires repeated, potentially costly searches and questions that remain challenging as the agent improves. We therefore train Cirrus-Search-35B from Qwen3.5-35B-A3B, using its own searches to refine the questions it trains on next. To reduce costs, we build a local environment that approximates live web search over 645 million documents so the agent can generalize to live search. During question synthesis, evidence graphs from hyperlinked Wikipedia articles supply clues, and local searches gauge question difficulty. We propose two synthesis loops for different training stages. A high-throughput loop screens drafts in batches, while a verification-guided loop checks each clue against its source. We use easier questions from the first loop for a cold start with SFT, then use asynchronous RL on harder questions. During RL, our outcome-gated reward credits only correct answers, based on how fully the final report covers graph-derived claims and how well context compression preserves those supported by evidence gathered so far. On our internal evaluation set, the first RL round raises accuracy from 46.8% after SFT to 69.6%. After the updated policy guides further synthesis, a second RL round brings it to 73.1%. Cirrus-Search-35B achieves 95.5% on fixed-corpus BrowseComp-Plus. With live search, it scores 85.6% on BrowseComp, 55.4% on text-only HLE with tools, and 88.0% on DeepSearchQA, placing it among the leading search agents with at most 35B parameters. Its multi-agent configuration, Cirrus-Search-35B-M, raises these scores to 89.1%, 59.4%, and 90.9%, respectively, rivaling many frontier models.",
+   "upvotes": 12,
+   "discussionId": "6b24d92f19398564638e94eb",
+   "projectPage": "https://cirrus-agents.github.io/cirrus-search/",
+   "githubRepo": "https://github.com/cirrus-agents/cirrus-search",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "A 35B-parameter search agent is trained with self-generated questions and asynchronous reinforcement learning in a local web-like corpus, improving long-horizon search accuracy and achieving strong benchmark results.",
+   "ai_keywords": [
+    "search agents",
+    "post-training",
+    "SFT",
+    "asynchronous RL",
+    "outcome-gated reward",
+    "evidence graphs",
+    "context compression",
+    "policy",
+    "question synthesis",
+    "cold start",
+    "verification-guided loop",
+    "high-throughput loop",
+    "multi-agent configuration"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 75,
+   "organization": {
+    "_id": "5e6aca39878b8b2bf9806447",
+    "name": "google",
+    "fullname": "Google",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png"
+   }
+  },
+  "publishedAt": "2026-12-17T04:52:55.000Z",
+  "title": "Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis",
+  "summary": "Search lets agents investigate questions beyond their training data by combining evidence across pages. Post-training can teach agents to retain findings over long searches, judge when the evidence supports an answer, and choose tools and queries to fill gaps. Developing these skills, however, requires repeated, potentially costly searches and questions that remain challenging as the agent improves. We therefore train Cirrus-Search-35B from Qwen3.5-35B-A3B, using its own searches to refine the questions it trains on next. To reduce costs, we build a local environment that approximates live web search over 645 million documents so the agent can generalize to live search. During question synthesis, evidence graphs from hyperlinked Wikipedia articles supply clues, and local searches gauge question difficulty. We propose two synthesis loops for different training stages. A high-throughput loop screens drafts in batches, while a verification-guided loop checks each clue against its source. We use easier questions from the first loop for a cold start with SFT, then use asynchronous RL on harder questions. During RL, our outcome-gated reward credits only correct answers, based on how fully the final report covers graph-derived claims and how well context compression preserves those supported by evidence gathered so far. On our internal evaluation set, the first RL round raises accuracy from 46.8% after SFT to 69.6%. After the updated policy guides further synthesis, a second RL round brings it to 73.1%. Cirrus-Search-35B achieves 95.5% on fixed-corpus BrowseComp-Plus. With live search, it scores 85.6% on BrowseComp, 55.4% on text-only HLE with tools, and 88.0% on DeepSearchQA, placing it among the leading search agents with at most 35B parameters. Its multi-agent configuration, Cirrus-Search-35B-M, raises these scores to 89.1%, 59.4%, and 90.9%, respectively, rivaling many frontier models.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.28290.png",
+  "numComments": 3,
+  "submittedBy": {
+   "_id": "668df2e71c1fe11f8c21de49",
+   "avatarUrl": "/avatars/668df2e71c1fe11f8c21de49.svg",
+   "fullname": "Siqi Miao",
+   "name": "siqim311",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "5e6aca39878b8b2bf9806447",
+   "name": "google",
+   "fullname": "Google",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.29393",
+   "authors": [
+    {
+     "_id": "6b257407268fff30d90d8df4",
+     "name": "Boyang Deng",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8df5",
+     "name": "Carl Vondrick",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8df6",
+     "name": "Raja Giryes",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8df7",
+     "name": "Santhosh Kumar Ramakrishnan",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8df8",
+     "name": "Kevin Chen",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8df9",
+     "name": "Gordon Wetzstein",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8dfa",
+     "name": "Philipp Krähenbühl",
+     "hidden": false
+    },
+    {
+     "_id": "6b257407268fff30d90d8dfb",
+     "name": "Vladlen Koltun",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/66d3896c6839bd191d0c5ad3/wd7YDuig0z4-awDAA06fb.mp4"
+   ],
+   "publishedAt": "2026-12-17T18:51:00.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "Benchmarking Embodied Fluid Intelligence",
+   "submittedOnDailyBy": {
+    "_id": "66d3896c6839bd191d0c5ad3",
+    "avatarUrl": "/avatars/66d3896c6839bd191d0c5ad3.svg",
+    "isPro": false,
+    "fullname": "Boyang Deng",
+    "user": "bydeng",
+    "type": "user",
+    "name": "bydeng"
+   },
+   "summary": "We study embodied fluid intelligence, the capacity to efficiently infer and exploit the actionable structure of an unfamiliar environment from first-person perspective in immersive three-dimensional environments. We present Flint, a benchmark of 283 physical puzzles staged in immersive environments. The agent perceives each environment from first-person perspective, using vision, with no privileged information. The agent must infer the environment's objective from the layout and appearance of the environment itself -- and then achieve the objective by physically manipulating the environment's mechanisms. Our experimental results indicate that embodied fluid intelligence in frontier models has undergone a dramatic transformation. The success rate of frontier models on Flint went from 25.6% for Claude Opus 4.8 (released in late May 2026) to 98.1% for Gemini 4 Neon (released in November 2026) -- a 39x reduction in failure rate in six months. In comparison, human testers solved 92.9% of Flint environments on average. We perform extensive analyses that shed light on this transformation and highlight opportunities for further advancing embodied fluid intelligence.",
+   "upvotes": 8,
+   "discussionId": "6b257408268fff30d90d8dfc",
+   "projectPage": "https://apple-aiml-research.github.io/ml-flint/",
+   "githubRepo": "https://github.com/apple-aiml-research/ml-flint",
+   "githubRepoAddedBy": "user",
+   "githubStars": 3,
+   "organization": {
+    "_id": "628cbd99ef14f971b69948ab",
+    "name": "apple",
+    "fullname": "Apple",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1653390727490-5dd96eb166059660ed1ee413.jpeg"
+   }
+  },
+  "publishedAt": "2026-12-17T13:51:00.000Z",
+  "title": "Benchmarking Embodied Fluid Intelligence",
+  "summary": "We study embodied fluid intelligence, the capacity to efficiently infer and exploit the actionable structure of an unfamiliar environment from first-person perspective in immersive three-dimensional environments. We present Flint, a benchmark of 283 physical puzzles staged in immersive environments. The agent perceives each environment from first-person perspective, using vision, with no privileged information. The agent must infer the environment's objective from the layout and appearance of the environment itself -- and then achieve the objective by physically manipulating the environment's mechanisms. Our experimental results indicate that embodied fluid intelligence in frontier models has undergone a dramatic transformation. The success rate of frontier models on Flint went from 25.6% for Claude Opus 4.8 (released in late May 2026) to 98.1% for Gemini 4 Neon (released in November 2026) -- a 39x reduction in failure rate in six months. In comparison, human testers solved 92.9% of Flint environments on average. We perform extensive analyses that shed light on this transformation and highlight opportunities for further advancing embodied fluid intelligence.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/66d3896c6839bd191d0c5ad3/wd7YDuig0z4-awDAA06fb.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29393.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "66d3896c6839bd191d0c5ad3",
+   "avatarUrl": "/avatars/66d3896c6839bd191d0c5ad3.svg",
+   "fullname": "Boyang Deng",
+   "name": "bydeng",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "628cbd99ef14f971b69948ab",
+   "name": "apple",
+   "fullname": "Apple",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1653390727490-5dd96eb166059660ed1ee413.jpeg"
+  },
+  "isAuthorParticipating": false
+ }
+]

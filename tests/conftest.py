@@ -1,0 +1,339 @@
+from __future__ import annotations
+
+import io
+from pathlib import Path
+
+import pytest
+from rich.console import Console
+
+from vectorscout.commands.catalog import build_registry
+from vectorscout.commands.context import CommandContext
+from vectorscout.commands.registry import Registry
+from vectorscout.config import Settings
+from vectorscout.rendering.model import Item, ItemList, Output, Paragraph, Source
+from vectorscout.shell.app import Shell
+from vectorscout.shell.ui import ScriptedUI
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(home=tmp_path / "home")
+
+
+def make_console(width: int = 120, terminal: bool = False) -> tuple[Console, io.StringIO]:
+    buffer = io.StringIO()
+    console = Console(file=buffer, width=width, force_terminal=terminal, color_system=None,
+                      highlight=False, legacy_windows=False)
+    return console, buffer
+
+
+def sample_output(command: str = "foundation", subject: str = "RAG") -> Output:
+    """An output shaped like a foundation map: numbered items with children."""
+    out = Output(command=command, title=f"Foundations of {subject}", subject=subject)
+    out.blocks.append(Paragraph(f"{subject} builds on these ideas [S1]."))
+    out.blocks.append(
+        ItemList(
+            style="tree",
+            items=[
+                Item("Language models", "predict the next token", children=[
+                    Item("Tokens"), Item("Training data"),
+                ]),
+                Item("Embeddings", "text as vectors", children=[Item("Vector similarity")]),
+                Item("Information retrieval", "finding relevant text"),
+            ],
+        )
+    )
+    out.sources.append(Source("S1", "Retrieval-Augmented Generation", "https://arxiv.org/abs/2005.11401",
+                              publisher="arXiv", date="2020-05-22", kind="paper"))
+    out.suggestions = [f'learn "{subject}"', "learn > [2]"]
+    return out
+
+
+class Calls:
+    def __init__(self) -> None:
+        self.log: list[tuple[str, str | None]] = []
+
+
+def fake_registry(calls: Calls) -> Registry:
+    """The real registry with fake handlers for a few planned commands."""
+    registry = build_registry()
+
+    def foundation(ctx: CommandContext) -> Output:
+        calls.log.append(("foundation", ctx.subject))
+        return sample_output("foundation", ctx.subject or "?")
+
+    def simple(name: str):
+        def handler(ctx: CommandContext) -> Output:
+            calls.log.append((name, ctx.subject))
+            out = Output(command=name, title=f"{name}: {ctx.subject}", subject=ctx.subject)
+            out.blocks.append(ItemList(items=[Item(f"{ctx.subject} part A"), Item(f"{ctx.subject} part B")]))
+            return out
+        return handler
+
+    def failing(ctx: CommandContext) -> Output:
+        from vectorscout.commands.context import CommandError
+
+        calls.log.append(("search", ctx.subject))
+        raise CommandError("no network")
+
+    def uncited(ctx: CommandContext) -> Output:
+        calls.log.append(("ask", ctx.subject))
+        out = Output(command="ask", subject=ctx.subject)
+        out.blocks.append(Paragraph("An unsupported claim [S9]."))
+        return out
+
+    def jargon(ctx: CommandContext) -> Output:
+        calls.log.append(("jargon", ctx.subject))
+        out = Output(command="jargon", subject=ctx.subject)
+        out.blocks.append(ItemList(items=[Item(f"term {i}") for i in range(1, 8)]))
+        return out
+
+    registry.set_handler("foundation", foundation)
+    registry.set_handler("jargon", jargon)
+    for name in ("learn", "explain", "deep", "isolate", "teach", "working"):
+        registry.set_handler(name, simple(name))
+    registry.set_handler("search", failing)
+    registry.set_handler("ask", uncited)
+    return registry
+
+
+@pytest.fixture
+def calls() -> Calls:
+    return Calls()
+
+
+@pytest.fixture
+def shell_factory(settings: Settings, calls: Calls):
+    shells: list[Shell] = []
+
+    def make(confirm: list[bool] | None = None, run_proposals: bool = False, fake: bool = True,
+             choices: list[str] | None = None):
+        console, buffer = make_console()
+        ui = ScriptedUI(confirm_answers=confirm, run_proposals=run_proposals, choices=choices)
+        registry = fake_registry(calls) if fake else build_registry()
+        shell = Shell(settings, console, ui=ui, plain=True, registry=registry)
+        shells.append(shell)
+        return shell, buffer, ui
+    yield make
+    for shell in shells:
+        shell.close()
+
+
+# -- Phase 2 helpers: no network, no model download, no API calls -------------------
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import re  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from urllib.parse import urlsplit  # noqa: E402
+
+import httpx  # noqa: E402
+
+TESTS = Path(__file__).parent
+RECORDINGS = TESTS / "api" / "recordings"
+FIXTURES = TESTS / "fixtures"
+
+
+def recording(name: str) -> str:
+    path = RECORDINGS / name if (RECORDINGS / name).exists() else FIXTURES / name
+    return path.read_text(encoding="utf-8")
+
+
+class HashingEmbedder:
+    """Deterministic bag-of-words vectors (384 dims): similar words → similar vectors, no model."""
+
+    name = "test-hashing"
+    dimensions = 384
+
+    def __init__(self) -> None:
+        self.passages = 0
+        self.queries = 0
+
+    def _vec(self, text: str) -> list[float]:
+        v = [0.0] * self.dimensions
+        for word in re.findall(r"\w+", text.lower()):
+            h = int(hashlib.md5(word.encode()).hexdigest(), 16)
+            v[h % self.dimensions] += 1.0
+        norm = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norm for x in v]
+
+    def embed_passages(self, texts):
+        self.passages += len(texts)
+        return [self._vec(t) for t in texts]
+
+    def embed_query(self, text):
+        self.queries += 1
+        return self._vec(text)
+
+
+class FakeClock:
+    """Milliseconds that advance only when the code sleeps (or the test says so)."""
+
+    def __init__(self, start_ms: int = 1_800_000_000_000) -> None:
+        self.ms = start_ms
+        self.sleeps: list[float] = []
+
+    def __call__(self) -> int:
+        return self.ms
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.ms += int(seconds * 1000)
+
+    def advance(self, seconds: float) -> None:
+        self.ms += int(seconds * 1000)
+
+
+class FakeWeb:
+    """An httpx transport serving recorded responses by host and path; records every request."""
+
+    def __init__(self, clock: FakeClock | None = None) -> None:
+        self.routes: dict[tuple[str, str], list] = {}
+        self.requests: list[httpx.Request] = []
+        self.request_times: list[tuple[str, int]] = []
+        self.clock = clock
+
+    def add(self, url: str, *responses) -> FakeWeb:
+        parts = urlsplit(url)
+        self.routes.setdefault((parts.hostname, parts.path), []).extend(responses)
+        return self
+
+    def standard(self) -> FakeWeb:
+        """arXiv search and Semantic Scholar search answer with the recordings, every time."""
+        self.add("https://export.arxiv.org/api/query",
+                 lambda req: httpx.Response(200, text=recording("arxiv_search_quantization.xml")))
+        self.add("https://api.semanticscholar.org/graph/v1/paper/search",
+                 lambda req: httpx.Response(200, text=recording("s2_search_sample.json")))
+        return self
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if self.clock is not None:
+            self.request_times.append((request.url.host, self.clock()))
+        queue = self.routes.get((request.url.host, request.url.path))
+        if not queue:
+            return httpx.Response(404, text="no route in FakeWeb")
+        item = queue[0] if len(queue) == 1 else queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item(request) if callable(item) else item
+
+    @property
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self.handler)
+
+    def hosts(self) -> list[str]:
+        return [r.url.host for r in self.requests]
+
+
+def _evidence_ids(kwargs) -> list[str]:
+    text = kwargs["messages"][0]["content"]
+    return list(dict.fromkeys(re.findall(r"^\[(S\d+)\]", text, flags=re.M)))
+
+
+class FakeClaude:
+    """Stands in for `client.messages.create`; answers are built from the evidence IDs in the prompt."""
+
+    def __init__(self, answers=None) -> None:
+        self.calls: list[dict] = []
+        self.answers = list(answers or [])  # each: dict | str | callable(kwargs) -> dict | SimpleNamespace
+
+    def __call__(self, **kwargs):
+        self.calls.append(kwargs)
+        spec = self.answers.pop(0) if self.answers else None
+        if callable(spec):
+            spec = spec(kwargs)
+        if isinstance(spec, SimpleNamespace):
+            return spec
+        if spec is None:
+            ids = _evidence_ids(kwargs)[:2] or ["S1"]
+            spec = {"summary": f"Quantization stores weights in fewer bits [{ids[0]}]. "
+                               f"Errors from rounding can be compensated during training [{ids[-1]}].",
+                    "gaps": ""}
+        text = spec if isinstance(spec, str) else json.dumps(spec)
+        return message(text, model=kwargs["model"])
+
+
+def message(text: str, *, model: str = "claude-haiku-5-5", stop_reason: str = "end_turn",
+            input_tokens: int = 1500, output_tokens: int = 120, cache_read: int = 0):
+    return SimpleNamespace(
+        content=[SimpleNamespace(type="text", text=text)], stop_reason=stop_reason, model=model,
+        usage=SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens,
+                              cache_read_input_tokens=cache_read, cache_creation_input_tokens=0),
+    )
+
+
+class FakeGemini:
+    """Stands in for `client.models.generate_content`; answers are built from the evidence IDs in the prompt."""
+
+    def __init__(self, answers=None) -> None:
+        self.calls: list[dict] = []
+        self.answers = list(answers or [])  # each: dict | str | callable(kwargs) -> dict | SimpleNamespace
+
+    def __call__(self, **kwargs):
+        self.calls.append(kwargs)
+        spec = self.answers.pop(0) if self.answers else None
+        if callable(spec):
+            spec = spec(kwargs)
+        if isinstance(spec, SimpleNamespace):
+            return spec
+        if spec is None:
+            ids = list(dict.fromkeys(re.findall(r"^\[(S\d+)\]", kwargs["contents"], flags=re.M)))[:2] or ["S1"]
+            spec = {"summary": f"Quantization stores weights in fewer bits [{ids[0]}]. "
+                               f"Errors from rounding can be compensated during training [{ids[-1]}].",
+                    "gaps": ""}
+        text = spec if isinstance(spec, str) else json.dumps(spec)
+        return gemini_response(text, model=kwargs["model"])
+
+
+def gemini_response(text: str | None, *, model: str = "gemini-2.5-flash-lite", finish: str = "STOP",
+                    prompt_tokens: int = 1500, output_tokens: int = 120, thoughts: int = 0, cached: int = 0,
+                    blocked: str | None = None, thought_text: str | None = None):
+    """The shape of a google-genai GenerateContentResponse, as far as the backend reads it."""
+    parts = [SimpleNamespace(text=thought_text, thought=True)] if thought_text else []
+    if text is not None:
+        parts.append(SimpleNamespace(text=text, thought=None))
+    candidates = [] if blocked else [SimpleNamespace(content=SimpleNamespace(parts=parts),
+                                                     finish_reason=SimpleNamespace(value=finish))]
+    return SimpleNamespace(
+        candidates=candidates, model_version=model,
+        prompt_feedback=SimpleNamespace(block_reason=blocked) if blocked else None,
+        usage_metadata=SimpleNamespace(prompt_token_count=prompt_tokens, candidates_token_count=output_tokens,
+                                       thoughts_token_count=thoughts, cached_content_token_count=cached),
+    )
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+@pytest.fixture
+def web(clock: FakeClock) -> FakeWeb:
+    return FakeWeb(clock).standard()
+
+
+@pytest.fixture
+def claude() -> FakeClaude:
+    return FakeClaude()
+
+
+@pytest.fixture
+def search_shell(settings: Settings, web: FakeWeb, claude: FakeClaude, clock: FakeClock):
+    """A real shell and registry with the network, the model and the embedder faked."""
+    shells: list[Shell] = []
+
+    def make(*, key: bool = True, ai=None, embedder=None):
+        console, buffer = make_console(width=140)
+        s = Settings(home=settings.home, ai_provider="claude", anthropic_api_key="test-key" if key else None)
+        shell = Shell(s, console, ui=ScriptedUI(), plain=True, registry=build_registry(),
+                      embedder=embedder or HashingEmbedder(), http_transport=web.transport,
+                      ai_create=ai if ai is not None else claude,
+                      limiter_options={"clock_ms": clock, "sleep": clock.sleep, "jitter_ms": lambda: 0})
+        shells.append(shell)
+        return shell, buffer
+
+    yield make
+    for shell in shells:
+        shell.close()

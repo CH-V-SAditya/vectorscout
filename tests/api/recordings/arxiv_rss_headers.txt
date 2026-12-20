@@ -1,0 +1,18 @@
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 892
+content-type: application/rss+xml
+etag: c077aeda35dbc91435f146d13205d321fca35782de04bcaca099c2474d0f9c86
+cache-control: max-age=86399
+x-cloud-trace-context: 3141e15f5b0c5e1092b9673c33b815e9
+server: Google Frontend
+via: 1.1 google, 1.1 varnish, 1.1 varnish
+Accept-Ranges: bytes
+Age: 73973
+Date: Sun, 20 Dec 2026 01:32:52 GMT
+X-Served-By: cache-lga-kjfk8660059-LGA, cache-qbk-voml4860029-QBK
+X-Cache: HIT, HIT
+X-Cache-Hits: 312, 0
+X-Timer: S1797730373.872223,VS0,VE4
+Strict-Transport-Security: max-age=300
+

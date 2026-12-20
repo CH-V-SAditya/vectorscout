@@ -1,0 +1,937 @@
+# VectorScout — Build Plan
+
+**VectorScout is a Knowledge Navigation System.** It gives learners and
+researchers a foundation and a map for any topic in AI: what a concept is,
+what has to be understood first, what is new, and how ideas connect. It
+organizes knowledge hierarchically, from foundations to frontier, so the
+time needed to learn something drops and nobody has to assemble their own
+course or reading list.
+
+It collects information from research papers and blogs (later videos and
+connected tools), links the concepts in them to canonical identities, builds
+a prerequisite knowledge graph, and teaches and answers with cited sources.
+Each research path is a separate workspace.
+
+> Status: approved plan; tech stack confirmed. This plan is the **MVP**.
+> Everything in `FUTURE_SCOPE.md` comes after the MVP ships.
+>
+> Reference documents for building it: `docs/REPO_STRUCTURE.md` (code
+> layout), `docs/API_FLOW.md` (how commands flow through the system),
+> `docs/DATABASE.md` (schema). Progress is tracked in `PROGRESS.md`.
+
+## 1. Decisions already made
+
+| Topic | Decision |
+| --- | --- |
+| Product | A Knowledge Navigation System: foundations, maps and learning order first; news and answers second |
+| Interface | One interactive CLI shell. No chat mode in the MVP: plain-English input is translated into commands, and every output suggests next steps (§3.10). A chat interface belongs to the later web frontend (see `FUTURE_SCOPE.md`) |
+| Language | Python |
+| AI model | Hosted API behind one provider-neutral client: Gemini by default, Claude as an option (Ollama later) |
+| Orchestration | Fixed **workflows** in plain Python, not autonomous agents; no LangChain or LangGraph (see §5) |
+| Information sources | Papers and blogs in the MVP; videos and MCP connectors later. Every item is a generic *source document* with a type |
+| How blogs are read | Open machine-readable endpoints (RSS/Atom XML, WordPress REST API, XML sitemaps); never HTML scraping in the MVP |
+| Fetching etiquette | Every external request goes through one rate-limited fetch pipeline that follows each provider's published limits (§4) |
+| Concept identity | Wikidata IDs (QIDs) as canonical IDs; provisional local IDs for new concepts, merged later |
+| Knowledge graph | Node and edge tables in SQLite; graph algorithms in memory with NetworkX (§6) |
+| Sharing across paths | Verified concepts, prerequisite links and concept explanations are shared by all paths; documents, history and progress stay per path |
+| What `search` does | Free APIs fetch the documents; one AI call writes the cited summary. The AI model never fetches documents itself |
+| Paths and sessions | Two separate entities. A **path** isolates one research or study topic (its documents and progress). A **session** records a stretch of the user's work as a chain of commands and outputs, and may span several paths. Sessions can be merged, sessions can be linked to paths, and paths can be merged (§3.8, §3.9) |
+| Session memory | Sessions are the memory that `doc` builds documents from |
+| Command set | Adapted from the user's earlier Gemini Gem ("AI Research Scouter"), plus `jargon`, `teach` and `doc` |
+| Who writes code | Claude writes the code; the user reviews and directs |
+
+## 2. Tech stack
+
+Confirmed.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Language and tooling | **Python 3.12**, managed with **uv** | Fast, reproducible environments and packaging |
+| Interactive shell | **prompt_toolkit** | Prompt, history, tab completion, inline syntax hints, the `switch` picker |
+| Terminal display | **Rich** | Banner, panels, tables, trees, the `foundation` animation |
+| Command parsing | Custom, built on `shlex` | Quotes, references and the `>` / `&&` / `;` operators |
+| Database | **SQLite + sqlite-vec** | One local file for documents, concepts, graph, vectors, caches and the fetch queue |
+| Graph algorithms | **NetworkX** | Learning order, cycle detection, layouts |
+| Embeddings | **fastembed** (small BGE model, local) | Free, no GPU |
+| HTTP and retries | **httpx** (synchronous, with a small thread pool for parallel hosts) | Conditional requests, timeouts; retries and limits in our own fetch pipeline |
+| Feed parsing | **feedparser** (RSS/Atom), WordPress REST JSON, **selectolax** (HTML to text) | Reads open endpoints instead of scraping |
+| Paper sources | arXiv (API, RSS, OAI-PMH), Semantic Scholar API, Hugging Face Daily Papers API | Free and official |
+| Concept sources | Wikidata, Wikipedia (MediaWiki API) | Canonical IDs, aliases, prerequisite candidates |
+| Text matching | **rapidfuzz**, **pyahocorasick** | Concept matching without AI calls |
+| AI model | **Hosted model API, provider chosen in config** (`VECTORSCOUT_AI_PROVIDER`): **Gemini** (default; `google-genai` SDK) or **Claude** (`anthropic` SDK), each a backend in `ai/providers/` behind one client. A small model for checks, extraction, short outputs and translating plain-English input into commands; a mid-tier model for teaching and explanations. Model IDs per provider set in config | Cost matched to the task; prompt caching (explicit on Claude, implicit on Gemini); batch APIs for offline jobs |
+| Structured output | **pydantic** | Each command's AI reply is validated against its own schema before rendering |
+| PDF output | **Typst** via the `typst` Python package; **matplotlib** for concept-map images | Good typesetting with images and tables; installs with pip on Windows, no system libraries |
+| Testing | **pytest**, httpx's `MockTransport`, **pytest-benchmark** | Unit, API, latency and citation tests |
+| Code quality | **ruff** | Linting and formatting |
+
+**Not used, on purpose:** LangChain, LangGraph or any agent framework (§5); a
+separate vector or graph database server; web scrapers. Each can be added
+later only if a measured need appears.
+
+## 3. User experience
+
+### 3.1 Launching
+
+- The user types `vectorscout` in a terminal.
+- The shell prints a **VectorScout** banner with the tagline below it:
+  **"From foundations to frontier."**
+- On launch, VectorScout resumes the last session or asks for a new
+  session name (§3.9).
+- A prompt appears; the active path and session are shown in it:
+
+  ```text
+  vectorscout [path-name / session-name]>
+  ```
+
+### 3.2 Command syntax
+
+- Commands are **case-insensitive**: `SCAN`, `scan` and `Scan` are the same.
+- The argument can follow a space or a colon, and quotes are optional when
+  the rest of the line is one argument: `focus: RAG`, `FOCUS RAG` and
+  `focus "RAG"` all work.
+- **Addressable output.** Structured outputs number their important concepts
+  and sub-concepts as `[1]`, `[1.1]`, `[1.2]`. Only concepts are numbered.
+  Later commands can target them:
+  - one item: `[1.2]`
+  - a range: `[1-3]`
+  - every numbered item: `[*]`
+- References point to the **most recent output** of the current session
+  (restored when a session is reopened).
+  An unknown reference prints `Invalid reference` and nothing else runs.
+- **Citations use a different marker**, `[S1]`, `[S2]`, so they can never be
+  confused with concept addresses.
+
+### 3.3 Combinators
+
+| Operator | Meaning |
+| --- | --- |
+| `>` | **Refine.** Each step works on the result of the previous step, left to right. With an address (`> [2]`) it targets that item; without one it targets the main subject of the previous output |
+| `&&` | **And then.** Run the next command only if the previous one succeeded. Each command is independent |
+| `;` | **Then, regardless.** Run both in order even if the first fails |
+| `[*]`, `[1-3]` | **For each.** Run the command once per addressed item |
+
+**Failsafe:** if any part of a chain is unclear or invalid, only the first
+command runs and the problem is reported.
+
+**Cost guard for "for each":** before running a command on more than 5 items,
+VectorScout shows how many AI calls it will make (and how many are already
+cached and free) and asks to continue.
+
+### 3.4 Commands
+
+#### Workspace
+
+| Command | What it does |
+| --- | --- |
+| `path create <name>` | Creates a new, empty research path |
+| `path list` | Lists all paths and marks the active one |
+| `path merge <a> <b> as <name>` | Combines two paths into a new one: documents (deduplicated), progress and linked sessions; the originals are kept, archived (§3.8) |
+| `switch` | Shows the list of paths and lets the user pick one |
+| `switch <name>` | Switches directly; prints `Switch successful: switched to <name> path` |
+| `source add <url>` | Follows any site: discovers its RSS/Atom feed or WordPress API automatically |
+| `source list` / `source remove <name>` | Shows (with last fetch time and status) or removes followed sources |
+| `help` | Lists every command, the combinators and examples (§3.6) |
+| `help <command>` | Purpose, syntax, cost tier and examples for one command |
+| `help combinators` / `help examples` | The combinator rules / the example combinations in §3.7 |
+| `session new <name>` | Starts a new named session; every command from now on is recorded in it, whichever path is active |
+| `session open <name>` | Reopens an earlier session and continues its chain |
+| `session list` / `session list all` | Lists sessions linked to the active path / all sessions, with date, entries, paths touched and concepts covered |
+| `session merge <a> <b> as <name>` | Combines two sessions into a new one, entries in time order; the originals are kept, archived (§3.9) |
+| `session link <session> <path>` / `session unlink …` | Connects an earlier session to a path, so its entries and concepts count for that path too |
+| `session show` | Shows the current session as a numbered timeline (`#1`, `#2`…) of commands and short output previews |
+| `session rename <new-name>` / `session delete <name>` | Renames or deletes a session (delete asks for confirmation) |
+| `note "<text>"` | Adds the user's own note to the session at this point |
+| `pin` / `pin #<n>` | Marks the last output, or entry `n`, as important for documents |
+| `recall <concept>` / `recall all <concept>` | Finds every entry that covered the concept, in sessions linked to the active path / in all sessions |
+| `exit` | Leaves the shell; the session is saved |
+
+#### Discovery (fetch, then one AI call)
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `scan` | Latest important AI updates | Fetches sources that are due (§4), removes duplicates, ranks, and shows the top 3–5 simply. Everything fetched is stored and its concepts added to the graph |
+| `scan week` | Weekly intelligence | Clusters the week's items and describes **what is changing** |
+| `focus <topic>` | Updates on one topic | Like `scan`, strictly filtered to the topic; 3–5 items |
+| `search "<topic>"` | Build up the path's library | Fetches papers and posts on the topic into the active path, with a short cited summary |
+
+#### Map (graph; no AI calls once a concept is built)
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `foundation <topic>` | What to learn first | The topic in the centre with numbered prerequisite branches, drawn with a short animation; `foundation > [1.2]` drills down |
+| `core <domain>` | Key ideas of a domain | The 4–6 concepts that recur most across sources: name, what it is, why it exists, where it is used, related ideas |
+| `jargon <concept>` | The vocabulary of a concept | Numbered list of the technical terms tied to the concept, each with a one-line meaning, grouped as *must know first*, *parts of it* and *related*. Built from the graph (prerequisites, parts, aliases, terms that co-occur in sources); one cached call writes the one-liners |
+
+#### Concept (one AI call on stored context; cached across paths)
+
+All accept a concept name or an address.
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `isolate <concept>` | One idea clearly | The core idea only, simply, with 1–2 examples; no other concepts mixed in |
+| `learn <concept>` | Beginner-friendly | What it is → how it works → example → where it is used; no jargon |
+| `explain <concept>` | Simplify further | Very simple terms and analogies; short |
+| `deep <concept>` | Technical depth | Simple → intermediate → advanced, step by step; uses **current context only** |
+| `working <concept>` | How it works | Six short chronological steps; no theory dump |
+| `compare <A> vs <B>` | Two ideas side by side | Structured differences; shared and different prerequisites from the graph |
+| `ask "<question>"` | Free-form question | Answer from the path's sources, with citations |
+
+#### Teaching (a guided workflow)
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `teach <concept>` | Learn a concept from its foundations up | 1. A simple definition and a one-paragraph picture of how it works. 2. The list of its foundational concepts, in learning order. 3. Each foundation taught in turn, each lesson linked to what came before and to the main concept ("this is the part of RAG that…"). 4. The main concept taught fully, naming which foundation each part relies on. 5. A short recap map. Lessons come one at a time; the user types `continue`, `skip` or `stop` |
+
+#### Research (search all sources, then one AI call)
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `expand <concept>` | Everything about a concept | Searches **all sources** and combines them into **one** cited explanation; no article dumps |
+| `archive <domain>` | How the field got here | Older foundational ideas and how they evolved: concept, why it mattered, what came next, time period |
+| `whatif <idea>` | Does this already exist? | Splits the idea into concepts, searches related work, returns a status (exists / partially / new combination / possibly novel) with reasoning and the sources searched |
+
+#### Output
+
+| Command | Purpose | Behaviour |
+| --- | --- | --- |
+| `doc "<title>"` | Make a PDF | Builds a formatted PDF from the outputs before it on the same line, the last output, selected session entries, or a whole session, with images, concept maps and a bibliography (§3.11) |
+
+**`deep` versus `expand`:** `deep` uses only what is already in context
+(cheap); `expand` searches all sources (costs fetching).
+
+### 3.5 How AI replies are rendered
+
+AI replies are never printed as raw text. Each command has:
+
+- **An answer schema.** The model returns structured JSON for that command
+  (for example `working` returns exactly six steps; `learn` returns four
+  sections; `compare` returns rows of differences). pydantic validates it;
+  an invalid reply is retried once, then reported.
+- **A style template.** Tone, reading level and length limit change by
+  command: `explain` is short with analogies; `learn` is friendly with no
+  jargon; `deep` is technical and builds up in stages; `teach` is patient,
+  one idea per lesson. The length limit is also a token limit, so it
+  controls cost.
+- **A renderer.** Rich turns the validated reply into the right layout:
+
+| Command | Layout |
+| --- | --- |
+| `scan`, `focus` | One card per item: headline, why it matters, details, source, category, relevance |
+| `learn` | Four titled sections |
+| `isolate`, `explain` | One panel with the idea and the examples or analogy highlighted |
+| `deep` | Numbered levels: simple → intermediate → advanced |
+| `working` | Numbered step list `[STEP 1]` … `[STEP 6]` |
+| `compare` | Side-by-side table |
+| `foundation`, `core`, `archive` | Tree or timeline with numbered nodes |
+| `jargon` | Grouped table: term, one-line meaning, address |
+| `teach` | Lesson panels with a progress bar ("Lesson 3 of 6: Embeddings") |
+| `whatif` | The labelled sections IDEA, RELATED, STATUS, WHY, WHAT'S NEW, CONCLUSION |
+
+- Long replies **stream** as they arrive; numbered addresses and citations
+  are shown in distinct colours; every output ends with its **Sources**.
+- A plain-text fallback is used when the terminal does not support colour or
+  the output is piped to a file.
+
+### 3.6 What `help` shows
+
+`help` prints, in this order:
+
+1. Every command, grouped as in §3.4, with a one-line description and its
+   cost tier (free / one call / fetch + call).
+2. The combinators (§3.3) with one example each.
+3. A short list of the most useful combinations (§3.7), with
+   `help examples` for the full list.
+
+`help <command>` shows the command's purpose, syntax, what it accepts
+(concept, address, domain), cost tier, and 2–3 examples, including at least
+one with a combinator.
+
+### 3.7 Example combinations
+
+#### Learning a new concept
+
+| Line | What happens |
+| --- | --- |
+| `teach "RAG"` | Full guided lesson: definition, foundations in order, then RAG itself |
+| `foundation "RAG" > learn > [2]` | Show RAG's prerequisite map, then a beginner explanation of prerequisite 2 |
+| `foundation "RAG" > teach > [1.2]` | Teach one prerequisite from its own foundations up |
+| `jargon "RAG" > explain [*]` | List RAG's technical terms, then explain every one simply |
+| `jargon "transformers" > deep [1-3]` | Deep technical explanations of the first three terms |
+| `learn "attention" && working "attention"` | Beginner explanation, then step-by-step mechanics |
+| `isolate "embeddings" > explain` | The core idea, then simplified further with analogies |
+| `deep "attention" > isolate > [2.1]` | Go deep, then focus on one sub-idea of the deep explanation |
+
+#### Keeping up
+
+| Line | What happens |
+| --- | --- |
+| `scan` | Top 3–5 updates from all sources |
+| `scan > deep > [2]` | Today's updates, then a technical deep dive on item 2 |
+| `scan > jargon > [1]` | The new terms needed to follow update 1 |
+| `focus "agents" > isolate > [1]` | Agent updates, then the core idea of the first one |
+| `scan ; focus "quantization"` | General updates, then quantization updates even if the scan fails |
+| `scan week > expand > [1]` | This week's trend clusters, then everything about the first trend |
+
+#### Mapping a field
+
+| Line | What happens |
+| --- | --- |
+| `core "computer vision" > teach > [1]` | The field's key concepts, then a full lesson on the first |
+| `archive "NLP" > deep > [3]` | How NLP evolved, then depth on the third milestone |
+| `core "reinforcement learning" > jargon [*]` | The vocabulary of every key concept in the field |
+| `compare "LoRA" vs "QLoRA" > jargon` | The differences, then the terms both rely on |
+
+#### Research and ideas
+
+| Line | What happens |
+| --- | --- |
+| `search "quantization" && foundation "quantization"` | Collect papers into the path, then show the prerequisite map |
+| `whatif "RAG with a prerequisite graph" > expand > [2]` | Novelty check, then everything about the closest related work |
+| `expand "mixture of experts" > working` | Everything about MoE, then how it works step by step |
+
+#### Making documents
+
+| Line | What happens |
+| --- | --- |
+| `teach "RAG" > doc "RAG course"` | The full lesson as a PDF with the concept map and sources |
+| `learn "RAG" && jargon "RAG" && working "RAG" && doc "RAG notes"` | Three outputs combined into one PDF |
+| `scan week > doc "Weekly AI brief"` | The week's trends as a PDF brief with images from the posts |
+| `foundation "transformers" > learn [*] > doc "Transformer foundations"` | Every prerequisite explained, compiled into a study guide |
+| `doc session "RAG study notes"` | The whole current session as structured study notes, organized by concept |
+| `doc session journal "Week 1"` | The whole session as a dated learning journal, in the order it happened |
+| `doc pinned "RAG essentials"` | Only the pinned entries and notes |
+| `doc #3-#7 "Embeddings deep dive"` | Session entries 3 to 7 |
+| `recall "attention" > doc "Everything I learned about attention"` | Every entry on attention across the path's sessions |
+
+### 3.8 Paths
+
+- Every user starts with an empty database and no sources.
+- A path **isolates one research or study topic** so the user can go deep
+  on a single subject: its own documents, search history and learning
+  progress. Retrieval for commands uses only the active path's documents.
+- Paths and sessions are separate: a path does not own sessions; sessions
+  are linked to the paths they touched (§3.9).
+- **Merging paths:** when two topics turn out to belong together,
+  `path merge <a> <b> as <name>` creates a new path with:
+  - the documents of both, with duplicates removed;
+  - the learning progress of both (the most advanced status wins per
+    concept);
+  - links to every session linked to either path.
+
+  The original paths are kept, **archived** (hidden from `path list`, shown
+  with `path list all`), so a merge can be undone with `path restore`.
+  Merging makes no AI calls.
+- Verified concepts, prerequisite links and concept explanations are shared
+  by all paths and never paid for twice. What each path *sees* is limited to
+  its own documents and concepts.
+- **Default graph (to design later):** the concepts collected by `scan` from
+  the default sources form a default graph available to the user.
+
+### 3.9 Sessions: the learning memory
+
+Every command runs inside a **session**: a named, recorded stretch of the
+user's work (for example `week-1-basics`). A session is its own entity, not
+part of a path:
+
+- A session can **span several paths**. Each entry records the path that was
+  active when it ran, so the user can `switch` paths mid-session and the
+  chain stays intact.
+- A session is **linked** to every path it touched, automatically. The user
+  can also link an earlier session to a path by hand
+  (`session link <session> <path>`) when they realize it is relevant there.
+
+- **Naming:** the user names sessions freely with `session new <name>`. If
+  they start typing commands without one, VectorScout creates a session
+  named by date (for example `2026-12-19`) that can be renamed later.
+- **What is recorded**, as one ordered chain of numbered entries (`#1`,
+  `#2`…):
+  - the full line typed, including combinators, and how it was split into
+    steps;
+  - each step's structured output (the validated reply, not just screen
+    text), its citations and sources, and the concepts it covered;
+  - plain-English input together with the command it became, `note` text
+    and `pin` marks;
+  - time, model used, tokens and latency.
+
+  Failed commands are kept in the timeline for completeness but left out of
+  documents.
+- **Continuing:** `session open <name>` restores the session, including its
+  last output, so references like `[1.2]` work again where the user left
+  off.
+- **Entry references:** session entries use `#n` (`#3`, `#3-#7`), so they
+  never clash with concept addresses `[1.2]` or citations `[S1]`.
+- **Merging sessions:** when the user realizes an earlier session continues
+  the current one, `session merge <a> <b> as <name>` creates a new session
+  with both chains in time order (entries renumbered, original numbers kept
+  for reference), the union of their path links, and both sets of notes and
+  pins. The originals are kept, **archived**, so the merge can be undone with
+  `session restore`. A merged session can be turned into a document like any
+  other.
+- **Memory across sessions:** `recall <concept>` searches the sessions linked
+  to the active path; `recall all <concept>` searches every session. Concepts
+  covered in a session feed the learning progress of the path each entry
+  ran in.
+- **Cost:** recording, `session show`, `recall` and building documents from
+  sessions need no AI calls; documents reuse the outputs already stored.
+- **Privacy:** sessions are stored only in the local database.
+
+### 3.10 Guidance: no commands to memorize
+
+VectorScout has **no chat mode**. A chat window would turn it into another
+chatbot: unstructured replies, a growing conversation resent on every
+message, and a second interface beside the command line. Instead, the one
+prompt helps the user find the right command. Free-form questions use
+`ask`, which is grounded, cited, recorded and one call.
+
+**1. Plain-English input becomes commands.** If a line is not a valid
+command, VectorScout works out the command (or chain) the user meant, shows
+it, and runs it only after confirmation:
+
+```text
+vectorscout [rag / week-1]> what do I need to know before learning RAG?
+→ foundation "RAG"        [Enter: run   e: edit   Esc: cancel]
+```
+
+- **Free first:** common patterns are matched without AI, for example
+  "what is X" → `learn X`, "how does X work" → `working X`, "X vs Y" →
+  `compare X vs Y`, "explain X simply" → `explain X`, "what's new in X" →
+  `focus X`, "teach me X" → `teach X`.
+- **Then one small-model call** for anything else. The command registry is
+  sent as cached instructions, so the call is short. The reply must parse
+  as valid VectorScout commands; anything else is rejected and the user sees
+  `help`.
+- **Teaches the syntax:** the real command is always shown before it runs,
+  so the user learns it by using it.
+- **Recorded:** the session stores both what was typed and the command it
+  became.
+- A setting can skip the confirmation for translations the user has accepted
+  several times before.
+
+**2. Next-step suggestions (free).** After each output, one line suggests
+2–3 useful follow-ups, chosen from the graph and the command just run, with
+real addresses filled in:
+
+```text
+Next: teach > [1]  ·  jargon "RAG"  ·  learn > [2]
+```
+
+This is how users discover combinators without reading `help`. Suggestions
+can be turned off.
+
+**3. Completion and hints (free).** Tab-completion for command names,
+concept names already in the graph, path and session names, and addresses
+from the last output. A short syntax hint appears below the prompt while a
+command is typed (for example `compare <A> vs <B>`).
+
+### 3.11 `doc`: PDF documents
+
+- **What goes in**, chosen by the form of the command:
+
+| Form | Contents |
+| --- | --- |
+| `... > doc "<title>"` or `... && doc "<title>"` | The outputs produced earlier on the same line |
+| `doc "<title>"` | The session's last output |
+| `doc #3-#7 "<title>"` | Selected session entries |
+| `doc pinned "<title>"` | Pinned entries and the user's notes |
+| `doc session "<title>"` | The whole current session as **study notes**: entries grouped by concept and ordered foundations first (using the prerequisite graph), duplicates merged, the user's notes placed next to the concept they belong to |
+| `doc session journal "<title>"` | The whole session as a **learning journal**: chronological, with dates and the exact commands typed |
+| `doc session <name> "<title>"` | Any other session (including a merged one), in either format |
+| `doc path "<title>"` | Every session linked to the active path, as one set of study notes for that topic |
+
+- Session documents open with a contents page and a concept map of
+  everything the session covered, and close with a bibliography. When a
+  session spans several paths, each section is labelled with its path.
+- The PDF keeps the on-screen structure: headings, numbered concepts, step
+  lists, tables, lesson sections.
+- **Images:**
+  - concept maps and timelines drawn from the graph (matplotlib), so every
+    `foundation`, `core` and `teach` document has a diagram;
+  - images published with the sources (a feed item's image, a WordPress
+    post's featured image, figures from arXiv's HTML version of a paper),
+    each with a caption naming the source and a link.
+- Every PDF ends with a bibliography built from the citations.
+- Fetched images are for the user's personal use and always attributed;
+  VectorScout never re-hosts them.
+- Saved to a `documents/` folder in the user's VectorScout data directory;
+  the path is printed when done.
+
+### 3.12 Answer rules for every AI-backed command
+
+- Built only from retrieved sources, never from the model's memory alone;
+  if nothing relevant is found, say so instead of guessing.
+- No invented updates: every item in `scan` and `focus` is a real, stored
+  document.
+- "Simplify" requests apply only to the item named.
+- Outputs are structured and navigable, not chatbot-style replies.
+
+### 3.13 Cost tiers
+
+| Tier | Commands | AI calls |
+| --- | --- | --- |
+| Free | Next-step suggestions, completion, pattern-matched plain-English input, `path`, `switch`, `source`, `help`, `foundation`, `core` and `jargon` once built | 0 |
+| One small-model call | `scan`, `focus`, `isolate`, `explain`; plain-English input that no free pattern matches | 1, batched where possible |
+| One mid-model call | `learn`, `deep`, `working`, `compare`, `ask`, `scan week` | 1 |
+| Fetch and one call | `search`, `expand`, `archive`, `whatif` | 1, plus rate-limited fetching |
+| One call per lesson | `teach` | 1 per concept taught, reusing cached `learn` results; only the lessons actually viewed are paid for |
+| Free after the calls before it | `doc` | 0 (only layout and images) |
+| Free | `session` (including merge and link), `path merge`, `note`, `pin`, `recall` | 0 |
+
+**Caching:** concept explanations are cached globally by (command,
+concept) and refreshed when new sources about that concept arrive. Asking
+`learn RAG` a second time, in any path, costs nothing; `teach RAG` reuses
+any lessons already generated.
+
+## 4. Data fetching pipeline
+
+One pipeline handles **every** external request: feeds, paper APIs,
+Wikidata, Wikipedia and images. No command fetches on its own.
+
+### 4.1 Stages
+
+1. **Source registry** (`sources` table): URL, type (RSS, Atom, WordPress
+   API, arXiv, Hugging Face, Semantic Scholar…), host, poll interval,
+   `next_poll_at`, last ETag and Last-Modified, failure count, status.
+2. **Scheduler:** picks only the sources that are due. `scan` triggers it;
+   if everything was fetched recently, `scan` uses stored items and costs
+   nothing.
+3. **Per-host rate limiter:** a queue per host with that provider's limit
+   (§4.3). Limits are stored in SQLite, so they hold across commands, chains
+   and restarts; two shells cannot double the rate.
+4. **Fetcher:** httpx with conditional requests (`If-None-Match`,
+   `If-Modified-Since`). A `304 Not Modified` costs the server almost
+   nothing and costs us nothing to process.
+5. **Adapters:** one parser per source type turns responses into the same
+   *source document* (title, URL, date, author, text, tags, image URL).
+   Adding a new kind of source means adding one adapter.
+6. **Normalizer and deduplication:** canonical URLs, feed GUIDs and content
+   hashes stop the same item being stored twice; similar stories from
+   different sources are merged.
+7. **Enrichment queue:** embedding (local), concept linking (free), then
+   batched AI calls for summaries and concept mentions.
+
+### 4.2 `source add <url>`
+
+Works with any site, for example MarkTechPost or KDnuggets:
+
+1. If the URL is already a feed, use it.
+2. Otherwise read the home page once and look for the
+   `<link rel="alternate" type="application/rss+xml">` tag.
+3. Try the common feed paths (`/feed`, `/rss`, `/feed.xml`, `/atom.xml`) and
+   the WordPress API (`/wp-json/wp/v2/posts`).
+4. Check `robots.txt`; refuse if the feed path is disallowed.
+5. Fetch once, show the latest three titles, and ask the user to confirm.
+
+### 4.3 Politeness and rate limits
+
+**General rules for every host:**
+
+- One connection per host at a time; at most 4 hosts fetched in parallel.
+- Respect `robots.txt`, including any `Crawl-delay`.
+- Respect `Cache-Control: max-age`: never fetch a feed again before its
+  cache time expires.
+- Minimum gap between polls of the same feed: 1 hour, whatever the user
+  asks; default intervals per source are below.
+- On `429` or `503`: honour `Retry-After`; otherwise back off exponentially
+  (1, 2, 4, 8… minutes, up to 6 hours) with random jitter. After repeated
+  failures the source is paused and shown as such in `source list`.
+- A clear, generic user agent naming VectorScout. Wikimedia requires a
+  contact in the user agent; the user can set one in config, and nothing
+  personal is sent unless they do.
+- Request only needed fields where the API allows it (WordPress `_fields`,
+  Semantic Scholar `fields`).
+
+**Provider-specific limits** (from each provider's documentation; limits can
+change, so they live in config and are re-checked before release):
+
+| Provider | Published rule | VectorScout behaviour |
+| --- | --- | --- |
+| **arXiv** (API, RSS, OAI-PMH) | No more than **one request every 3 seconds**, **one connection at a time**, counted across all machines you control. Use `export.arxiv.org` for programmatic access. OAI-PMH is the preferred way to bulk-copy metadata. Metadata is CC0; e-print content may be stored for personal or research use, but not served to others. Link users to arXiv abstract pages. Do not present the project as endorsed by arXiv | A single global arXiv queue with a 3-second minimum gap; new `cs.AI` / `cs.LG` / `cs.CL` papers via the daily RSS feed (one request per category per day); searches as API queries with many results per request; results cached and never re-requested; PDFs only fetched for `explain`-style commands, kept locally, never redistributed; output links to `arxiv.org/abs/…` |
+| **Hugging Face** (Daily Papers API `/api/daily_papers`) | General Hub API limits per 5-minute window; anonymous users get the lowest quota | Poll every 6 hours; one request per poll; honour 429 |
+| **Semantic Scholar** | Unauthenticated requests share a pool (documented as about 100 requests per 5 minutes); a free API key gives a dedicated rate (about 1 request per second) | Use the batch endpoint (many papers per request); support an optional free API key in config; at most 1 request per second with a key, 1 request per 3 seconds without |
+| **Wikidata / Wikipedia** | User-agent policy; limits on concurrent queries | Results cached permanently (concepts change rarely); one connection |
+| **Blogs and feeds** | Each site's `robots.txt` and cache headers | Rules above |
+
+### 4.4 Default sources
+
+Every new user starts with these five blogs plus the paper sources. Checked
+on 19 December 2026: all five respond with a valid feed, none sets a
+`Crawl-delay` or blocks its feed in `robots.txt`.
+
+| Source | Endpoint | Cache headers | Default poll |
+| --- | --- | --- | --- |
+| **MarkTechPost** (AI news) | RSS `marktechpost.com/feed/`; WordPress API for backfill | ETag, Last-Modified; CDN cache `max-age` 4 h | Every 4 h |
+| **KDnuggets** (tutorials, practical ML) | RSS `kdnuggets.com/feed`; WordPress API for backfill | ETag, Last-Modified | Every 6 h |
+| **Hugging Face Blog** (open models and tooling) | RSS `huggingface.co/blog/feed.xml` | ETag | Every 6 h |
+| **OpenAI News** (lab releases) | RSS `openai.com/news/rss.xml` | None (no ETag, `max-age=0`); compared by item GUIDs | Every 6 h |
+| **Ahead of AI, Sebastian Raschka** (research explained) | Substack RSS `magazine.sebastianraschka.com/feed` | ETag | Every 24 h |
+
+**Paper sources:** arXiv daily RSS for `cs.AI`, `cs.LG`, `cs.CL`; Hugging
+Face Daily Papers; Semantic Scholar for citations and search.
+
+**Ready-to-add presets** (also checked and working):
+
+- BAIR Blog (`bair.berkeley.edu/blog/feed.xml`)
+- Google Research Blog (`research.google/blog/rss/`)
+- Latent Space (`latent.space/feed`)
+- Import AI (`importai.substack.com/feed`)
+
+**No feed found** at the usual paths: Anthropic News/Engineering and
+DeepLearning.AI's The Batch. These stay out of the MVP; see `FUTURE_SCOPE.md`
+(scraping fallback) and §11.
+
+## 5. Workflows, not agents
+
+**Decision: VectorScout uses fixed workflows written in plain Python. It does
+not use autonomous agents, LangChain or LangGraph.**
+
+- **Workflow vs agent.** In a workflow the code decides the steps; the AI
+  model fills in one step. In an agent the model decides which step comes
+  next, calling tools in a loop.
+- **Every command has known steps.** `teach` is: look up prerequisites
+  (graph) → put them in learning order (NetworkX) → for each concept,
+  retrieve context and write one lesson → write the main lesson → recap. The
+  same holds for `scan`, `jargon`, `doc` and the rest. Nothing here needs the
+  model to choose its own path.
+- **Workflows are cheaper and more predictable.** An agent loop spends tokens
+  deciding what to do, often repeats lookups, and its cost per command varies.
+  A workflow makes a known number of calls, which the cost tiers in §3.13
+  rely on.
+- **Easier to test.** Each step can be unit-tested with fixed inputs; an
+  agent's path changes from run to run.
+- **Why no LangChain or LangGraph:**
+  - LangGraph is built for long-running agents: state graphs, pausing and
+    resuming, human approval steps, many cooperating agents. VectorScout's
+    state is a few rows in SQLite and its steps are a Python function.
+  - LangChain wraps model calls, retrievers and parsers. Its abstractions
+    hide the exact prompt and token count; VectorScout needs both visible to
+    control cost and check citations.
+  - Both add large dependencies that change often, to replace about a
+    hundred lines of our own code.
+- **Where an agent might be worth it later:** `whatif` and `expand`, where
+  the next search depends on what the last one found. If evaluation shows a
+  fixed workflow misses related work there, add one **bounded** tool-use loop
+  (a step limit and a token budget) with the Anthropic SDK directly, still
+  without a framework.
+
+## 6. Knowledge graph design
+
+The exact schema, including every table below, lives in `docs/DATABASE.md`,
+which is the source of truth when the two differ.
+
+No separate graph database. At VectorScout's scale (thousands to tens of
+thousands of concepts) the graph fits comfortably in SQLite, and keeping it
+in the same file as the documents and vectors means one transaction updates
+everything together.
+
+### 6.1 Nodes
+
+| Table | Holds |
+| --- | --- |
+| `concepts` | Canonical ID (Wikidata QID or provisional ID), name, short description, Wikipedia URL, status (`canonical` / `provisional`) |
+| `aliases` | Every surface form that maps to a concept ("RAG", "retrieval augmented generation", common typos) |
+| `documents` | Every source item: type (`paper`, `blog_post`, later `video`), title, URL, ID, date, site or venue, image URL |
+| `chunks` | Passages of a document with their embeddings (sqlite-vec) |
+
+### 6.2 Edges
+
+| Table | Holds |
+| --- | --- |
+| `concept_edges` | `from_concept`, `to_concept`, type (`prerequisite_of`, `subclass_of`, `part_of`, `related_to`), confidence, evidence source |
+| `mentions` | Which concept appears in which chunk of which document: the link between the graph and the sources |
+| `path_items` | Which documents and concepts belong to which path |
+| `paths` | Path name, status (`active` / `archived`), merged-from paths |
+| `output_cache` | Cached command results by (command, concept), shared across paths |
+| `sessions` | Session name, created and last-active times, last output (for restoring references), status (`active` / `archived`), merged-from sessions |
+| `session_paths` | Which sessions are linked to which paths, and whether the link was automatic or manual (many-to-many) |
+| `session_entries` | Sequence number, path it ran in, typed line, step, command and arguments, structured output, citations, concepts covered, status, pinned flag, note text, model, tokens, latency, time |
+
+### 6.3 Using the graph
+
+- Simple walks (all prerequisites of a concept, up to a set depth) run in
+  SQL with recursive queries.
+- Graph algorithms (cycle detection, learning order, layouts for
+  `foundation`, `teach` and `doc` diagrams) load the relevant subgraph into
+  NetworkX in memory.
+- If the graph outgrows SQLite, or multi-user hosting arrives, the same
+  node/edge model moves to a graph database behind the Knowledge API without
+  changing the commands.
+
+## 7. Citation contract (applies to every phase)
+
+Every fact the tool shows must be traceable to a source.
+
+- Every paper has an arXiv ID or DOI and a URL (arXiv papers link to their
+  abstract page).
+- Every blog post has its original URL, site name and publish date.
+- Every image in a document has a caption naming its source and a link.
+- Every concept has a Wikidata QID or Wikipedia URL, or is marked
+  `provisional` with the documents it was found in.
+- Every prerequisite link stores where it came from and a confidence value.
+- Every AI-generated sentence that states a fact carries a citation marker
+  `[S1]`, `[S2]`… pointing to a stored source. An answer with uncited claims,
+  or a citation pointing to a source that was not retrieved, **fails the
+  test suite** and is not shown as is.
+- Every command output and PDF ends with its sources. `expand`
+  synthesizes instead of listing articles, but still cites.
+
+## 8. Testing standard (applies to every phase)
+
+Each phase is done only when all four kinds of test pass:
+
+| Kind | What it checks |
+| --- | --- |
+| **Unit tests** | Pure logic: parsing, feed parsing, matching, scoring, graph walks, rendering, storage |
+| **API tests** | Every external service and the AI model: recorded responses for repeatable tests, a small live smoke test run on demand (itself rate-limited), and error, 304, 429, timeout and robots handling |
+| **Latency tests** | Each command against its budget (§10) |
+| **Citation tests** | The contract in §7 |
+
+Tests check behaviour, not internals: a test must fail if the feature is
+broken. Recorded responses mean the normal test suite sends **no** requests
+to arXiv or any other provider.
+
+## 9. Phases
+
+Phases 0–8 deliver the core navigation experience (find, map, learn, teach).
+Phases 9–11 complete the MVP.
+
+### Phase 0: Shell, syntax, help and rendering framework
+
+- Project layout, packaging, config, API key loading (`.env`, never
+  committed).
+- Banner, tagline, prompt; `exit`; history.
+- Guidance (§3.10), free parts: tab completion (commands, paths, sessions,
+  addresses; concepts once the graph exists), inline syntax hints, the
+  plain-English pattern matcher with confirmation, and the next-step
+  suggestion framework that each command plugs into.
+- Parser: case, colons, quotes, `>` / `&&` / `;`, addresses `[1.2]`, `[1-3]`,
+  `[*]`, failsafe, unknown-command suggestions.
+- Rendering framework: answer schemas, style templates, Rich renderers,
+  streaming, address and citation styling, Sources footer, plain-text
+  fallback.
+- `help`, `help <command>`, `help combinators`, `help examples`, generated
+  from one command registry so help never goes out of date.
+- Token and latency log.
+
+#### Tests
+
+- Unit: every syntax form and chain in §3.7 parses correctly; references and
+  `Invalid reference`; every registered command has help text and at least
+  one example; renderers on sample replies; plain-text fallback.
+- Latency: shell start; `help`.
+- Citation: the Sources footer always appears when a command cites.
+
+### Phase 1: Storage, paths and sessions
+
+- SQLite with the tables in §6, plus `paths`, `sources`, the fetch queue,
+  usage log.
+- `path create`, `path list`, `switch` (picker), `switch <name>`; active path
+  remembered.
+- Sessions as a separate entity: `session new / open / list / show / rename
+  / delete`, automatic date-named session, automatic and manual
+  `session link`, `session merge` / `restore`, `path merge` / `restore`,
+  `note`, `pin`, `recall` / `recall all`; every later command records
+  its entries through one recorder, so no command can skip recording.
+
+#### Tests
+
+- Unit: create, duplicates, missing path, isolation between paths, shared
+  concepts visible everywhere; every command and chain step is recorded in
+  order; reopening a session restores its references; `#n` ranges; `recall`
+  finds entries across sessions; failed commands are marked; a session that
+  switches paths records the right path per entry and links to both;
+  merging sessions keeps time order and both sets of notes; merging paths
+  deduplicates documents and keeps every session link; archived originals
+  restore exactly.
+- Latency: `switch`, `path list`.
+- Citation: the schema rejects documents or concepts without a source.
+
+### Phase 2: Fetch pipeline and `search`
+
+- The pipeline in §4: registry, scheduler, per-host limiter, conditional
+  fetching, backoff, adapters, deduplication, enrichment queue.
+- arXiv, Semantic Scholar and Hugging Face adapters with their limits.
+- `search "<topic>"`: fetch, store, embed, retrieve, one cited summary.
+
+#### Tests
+
+- Unit: limiter never exceeds a host's rate (including across two
+  processes); arXiv gap ≥ 3 s with one connection; backoff and
+  `Retry-After`; 304 handling; deduplication; ranking.
+- API: recorded arXiv, Semantic Scholar and Hugging Face responses; 429,
+  503, timeouts.
+- Latency: cold and warm `search`.
+- Citation: every summary sentence cited; every paper has an ID and URL;
+  arXiv links point to abstract pages.
+
+### Phase 3: Concept linking
+
+- Concept dictionary from Wikidata and Wikipedia; dictionary and fuzzy
+  matching; domain filter and context similarity; AI only for close calls;
+  provisional concepts.
+
+#### Tests
+
+- Unit: hand-labelled tricky cases (same word, different meanings; typos;
+  "RAG"; new terms).
+- API: recorded Wikidata and Wikipedia responses.
+- Latency: linking time per document.
+- Citation: every concept has a QID/URL or is provisional with its documents.
+
+### Phase 4: Feeds, `source`, `scan` and `focus`
+
+- RSS, Atom and WordPress adapters; `source add` discovery; `source list` /
+  `remove`; the five default sources and presets.
+- Signal filtering: merging, `UPDATE: builds on …`, pre-ranking, one batched
+  AI call for the shortlist.
+- `scan`, `focus <topic>`; `search` includes matching posts.
+
+#### Tests
+
+- Unit: feed parsing (including malformed feeds), discovery on sample
+  sites, polling intervals and `max-age`, merging, follow-up detection,
+  topic filtering.
+- API: recorded responses for each default source; no feed; `robots.txt`
+  disallow; 429; the AI batch returns valid JSON for every item.
+- Latency: `scan` cold and warm; `source add`.
+- Citation: every item has its URL, source and date; no item without a
+  stored document.
+
+### Phase 5: Foundation graph
+
+- Prerequisite candidates (Wikidata hierarchy, Wikipedia lead links, RefD,
+  citation and date order); scoring; batched AI yes/no checks for uncertain
+  links; concept importance per domain.
+
+#### Tests
+
+- Unit: scoring, cycles, learning order, importance ranking.
+- Evaluation: precision and recall against ~40 hand-labelled AI concepts
+  (and LectureBank if suitable), each source alone versus combined.
+- Latency: cold build and cached lookup.
+- Citation: every link has a source and confidence.
+
+### Phase 6: `foundation`, `core` and `jargon`
+
+- `foundation` map with numbered branches, animation and drill-down; `core`;
+  `jargon` with its three groups.
+
+#### Tests
+
+- Unit: numbering, drill-down and back, layouts, narrow-terminal fallback,
+  `jargon` grouping.
+- Latency: first frame, full render.
+- Citation: each node and term can show its source.
+
+### Phase 7: Concept commands
+
+- One engine (retrieve → template → one call → validate → render) for
+  `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`.
+- `[*]` and ranges with the cost guard; global output cache.
+- Plain-English translation with one small-model call when no free pattern
+  matches; next-step suggestions for every concept command.
+
+#### Tests
+
+- Unit: each schema's rules (six steps for `working`, one concept for
+  `isolate`, four sections for `learn`); chained refinement; cost guard;
+  cache hits and refresh.
+- Unit (guidance): a hand-written set of plain-English requests maps to the
+  expected commands (free patterns and AI translation); invalid
+  translations are rejected; nothing runs without confirmation;
+  suggestions only contain valid commands and addresses.
+- API: recorded AI replies; invalid reply retried once; missing evidence.
+- Latency: cached and uncached; plain-English translation.
+- Citation: full contract, including a check that cited passages support
+  their sentences.
+
+### Phase 8: `teach`
+
+- The teaching workflow in §3.4 and §5: definition → ordered foundations →
+  one lesson per foundation, each linked to the main concept → main lesson →
+  recap; `continue` / `skip` / `stop`; reuses cached lessons.
+- Depth limit (default: direct prerequisites plus one level, at most about
+  six lessons), adjustable.
+
+#### Tests
+
+- Unit: lesson order follows the prerequisite order; every foundation lesson
+  names how it connects to the main concept; resuming and skipping; cache
+  reuse.
+- Evaluation: a few hand-reviewed `teach` runs (RAG, attention, LoRA) for
+  clarity and correct order.
+- Latency: first lesson time; next-lesson time.
+- Citation: every lesson cites its sources.
+
+### Phase 9: `doc`
+
+- Every `doc` form in §3.11: line outputs, last output, entry ranges,
+  pinned items, whole sessions as study notes (grouped by concept, ordered
+  by the prerequisite graph) or as a journal; Typst template per output
+  type; contents page; concept-map and timeline images; fetched images with
+  captions; bibliography; save and print the path.
+
+#### Tests
+
+- Unit: each output type converts to the template; study-notes grouping and
+  foundations-first order; journal order; failed entries excluded; notes
+  placed with their concept; missing or broken image handled; long
+  documents paginate.
+- API: recorded image downloads (rate-limited like everything else).
+- Latency: PDF build time for a typical `teach` document.
+- Citation: every image captioned; bibliography matches the citations.
+
+### Phase 10: Research commands
+
+- `expand`, `archive`, `whatif`, `scan week`.
+
+#### Tests
+
+- Unit: concept splitting (`whatif`), time ordering (`archive`), clustering
+  (`scan week`), a single synthesized explanation (`expand`).
+- API: recorded responses; empty or contradictory results.
+- Latency: each command cold and warm.
+- Citation: statuses, periods and syntheses backed by cited sources.
+
+### Phase 11: Evaluation and hardening
+
+- Token and cost report per command; retrieval, linking, prerequisite,
+  `scan` ranking and `teach` quality against simple baselines.
+- Error handling, offline behaviour, packaging for installation.
+- **API keys set from the app, not by editing `.env`:** a command (working
+  name `key set gemini`, also `key set claude`, `key remove`, `key status`)
+  that asks for the key without echoing it and stores it in the OS keyring
+  (the same place future connectors keep credentials); `.env` keys still
+  work as an override. When this ships, the development key is removed from
+  the repo's `.env`.
+
+#### Tests
+
+- The full suite plus an end-to-end scripted research session.
+- The key command never prints or logs the key; status shows only whether a
+  key is set and which provider is active.
+
+## 10. Latency budgets (initial targets, to be measured and adjusted)
+
+| Operation | Target |
+| --- | --- |
+| Shell start to prompt | < 1 s |
+| `help`, `switch`, `path list`, `session` commands, `recall` | < 100 ms |
+| `foundation`, `core`, `jargon` (cached) | < 300 ms to first frame |
+| `foundation` (new concept) | < 10 s, with progress |
+| Concept commands (cached) | < 200 ms |
+| Concept commands (uncached) | < 2 s to first token |
+| `teach` | < 3 s to the first lesson; < 2 s between lessons |
+| Plain-English input | < 50 ms when a free pattern matches; < 1.5 s with AI translation |
+| `search` | < 1 s warm; < 6 s cold (arXiv's 3-second rule can dominate), with results as they arrive |
+| `scan` | < 3 s if sources are not due; < 30 s cold, with progress per source |
+| `source add` | < 5 s |
+| `doc` | < 10 s for a typical `teach` document |
+| `expand`, `archive`, `whatif` | < 15 s, with progress |
+
+## 11. Open items
+
+- How the default graph from `scan` relates to user paths (§3.8).
+- Anthropic and The Batch have no feed at the usual paths: leave them out,
+  or use the scraping fallback after the MVP.
+- Exact default depth for `teach` after the first user tests.
+

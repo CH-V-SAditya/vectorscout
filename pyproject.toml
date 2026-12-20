@@ -1,0 +1,52 @@
+[project]
+name = "vectorscout"
+version = "0.1.0"
+description = "A Knowledge Navigation System for AI: from foundations to frontier."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "rich>=13.7",
+    "prompt_toolkit>=3.0.43",
+    "pydantic>=2.6",
+    "python-dotenv>=1.0",
+    "httpx>=0.29.0",
+    "anthropic>=2.23.0",
+    "sqlite-vec>=0.1.9",
+    "fastembed>=0.10.0",
+    "google-genai>=3.12.0",
+]
+
+[project.scripts]
+vectorscout = "vectorscout.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vectorscout"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-benchmark>=4.0",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "latency: checks a command against its latency budget (PLAN.md section 10)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vectorscout"]
+known-local-folder = ["conftest"]

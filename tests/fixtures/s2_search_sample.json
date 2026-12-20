@@ -1,0 +1,51 @@
+{
+  "_note": "Hand-written sample in the documented Semantic Scholar /graph/v1/paper/search shape (the public pool answered 429 when recording). Not a real response.",
+  "total": 4,
+  "offset": 0,
+  "data": [
+    {
+      "paperId": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "externalIds": {"ArXiv": "2407.15508", "DOI": "10.48550/arXiv.2407.15508", "CorpusId": 271334001},
+      "url": "https://www.semanticscholar.org/paper/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "title": "Compensate Quantization Errors+: Quantized Models Are Inquisitive Learners",
+      "abstract": "The quantization of large language models has been a prominent research area aimed at enabling their lightweight deployment in practice.",
+      "venue": "arXiv.org",
+      "year": 2024,
+      "publicationDate": "2024-07-22",
+      "authors": [{"authorId": "1", "name": "Yifei Gao"}, {"authorId": "2", "name": "Jie Ou"}]
+    },
+    {
+      "paperId": "b2c3d4e5f60718293a4b5c6d7e8f901234567890",
+      "externalIds": {"DOI": "10.1109/EXAMPLE.2021.0001", "CorpusId": 231000002},
+      "url": "https://www.semanticscholar.org/paper/b2c3d4e5f60718293a4b5c6d7e8f901234567890",
+      "title": "Integer Quantization for Efficient Neural Network Inference",
+      "abstract": "Integer quantization maps floating-point weights and activations to low-bit integers, reducing memory traffic and enabling fast integer arithmetic on common hardware.",
+      "venue": "Example Conference on Systems",
+      "year": 2021,
+      "publicationDate": null,
+      "authors": [{"authorId": "3", "name": "A. Researcher"}]
+    },
+    {
+      "paperId": "c3d4e5f60718293a4b5c6d7e8f90123456789012",
+      "externalIds": {"ArXiv": "2001.00001", "CorpusId": 1},
+      "url": "https://www.semanticscholar.org/paper/c3d4e5f60718293a4b5c6d7e8f90123456789012",
+      "title": "A Paper Without An Abstract",
+      "abstract": null,
+      "venue": "",
+      "year": 2020,
+      "publicationDate": "2020-01-01",
+      "authors": []
+    },
+    {
+      "paperId": "d4e5f60718293a4b5c6d7e8f9012345678901234",
+      "externalIds": {"CorpusId": 2},
+      "url": "https://www.semanticscholar.org/paper/d4e5f60718293a4b5c6d7e8f9012345678901234",
+      "title": "A Paper With No arXiv ID Or DOI",
+      "abstract": "This record has an abstract but no stable identifier, so it cannot be cited.",
+      "venue": "",
+      "year": 2019,
+      "publicationDate": "2019-05-05",
+      "authors": []
+    }
+  ]
+}

@@ -1,0 +1,659 @@
+# VectorScout — API Flow
+
+How a typed line becomes output: the layers it passes through, the internal
+interfaces between them, the AI-call contract, every external API, and the
+exact flow of every command and combinator.
+
+Related documents: `PLAN.md` (what and why), `docs/REPO_STRUCTURE.md` (where
+code lives), `docs/DATABASE.md` (tables named here), `PROGRESS.md` (status).
+
+## 1. Layers
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ shell/      prompt, completion, hints, banner, confirmations         │
+├──────────────────────────────────────────────────────────────────────┤
+│ guidance/   plain English → command (patterns, then AI in P7)        │
+│ syntax.py   tokens → Line(groups → steps), references                │
+│ commands/   registry + binding, executor, handlers (cmd_*)           │
+├──────────────────────────────────────────────────────────────────────┤
+│ workflows/  multi-step logic per command (search, scan, teach, ...)  │
+├───────────────────────┬──────────────────────┬───────────────────────┤
+│ knowledge/ (KnowledgeAPI) │ ai/ (AIClient)    │ fetch/ (FetchPipeline)│
+│ retrieval, linking,   │ prompts, schemas,    │ scheduler, limiter,   │
+│ graph, progress       │ model API calls      │ adapters, robots      │
+├───────────────────────┴──────────────────────┴───────────────────────┤
+│ storage/    SQLite repositories (the only SQL)                       │
+├──────────────────────────────────────────────────────────────────────┤
+│ rendering/  Output → rich or plain terminal text; citations check    │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+Rules (from `docs/REPO_STRUCTURE.md` §3): only `storage/` runs SQL; only
+`fetch/` calls source APIs; only `ai/client.py` calls the model API;
+handlers call workflows; every result is an `Output`.
+
+## 2. The life of a line
+
+Every line goes through the same eleven stages.
+
+| # | Stage | Module | What happens | Can stop the line? |
+| --- | --- | --- | --- | --- |
+| 1 | **Read** | `shell/app.py` | prompt_toolkit reads the line; completion and hints help while typing | Ctrl+C clears, Ctrl+D exits |
+| 2 | **Classify** | `shell/app.py` | Empty → ignore. First word is a command → stage 3. Otherwise: one or two words → "Unknown command, did you mean …"; longer text or a question → stage 2a | Yes |
+| 2a | **Plain English** | `guidance/patterns.py`, later `guidance/translate.py` | Free pattern match; else (P7) cached translation; else one small-model call. The proposed command is shown, editable, and runs only on Enter | Yes (cancel) |
+| 3 | **Parse** | `syntax.py` | Tokens → `Line(groups, connectors)`; references bound to steps (`deep > [2]`) | ParseError → message, nothing runs |
+| 4 | **Validate** | `commands/registry.py` | Each step: command exists, arguments bind to its `ArgKind` | **Failsafe** (§2.1) |
+| 5 | **Record start** | `workflows/workspace.py` (P1) | If the line holds a recorded command: new `session_entries` row (typed text, line text, active path); creates the date-named session if none is active | No |
+| 6 | **Execute groups** | `commands/executor.py` | Groups run left to right; `&&` runs the next group only if the previous succeeded; `;` always runs it | Per group |
+| 7 | **Execute steps** | `commands/executor.py` | Within a group, `>` steps run in order. Each step: resolve its subject (§2.2), cost guard for fan-out (§2.3), call the handler | `Invalid reference` stops the whole line |
+| 8 | **Handler → workflow** | `commands/*.py` → `workflows/*.py` | The handler binds arguments and calls one workflow, which uses KnowledgeAPI, FetchPipeline and AIClient | Errors → step failed |
+| 9 | **Check citations** | `rendering/citations.py` | Markers must point to listed sources; broken output is withheld | Step becomes `withheld` |
+| 10 | **Render** | `rendering/render.py` | Rich or plain; Sources footer; next-step suggestions (validated) | No |
+| 11 | **Record end** | `storage`, `telemetry.py` | `entry_steps` row per step (output JSON, tokens, latency); `usage_log` row; `sessions.last_output_json` updated | No |
+
+### 2.1 Failsafe
+
+Before anything runs, every step is validated. If any step is invalid:
+
+- if the **first** step is valid, only it runs, and the problem is reported:
+  `Only the first command ran: <problem>`;
+- otherwise nothing runs and the problem is reported.
+
+### 2.2 How a step finds its subject
+
+In order of precedence:
+
+1. **Explicit reference** (`learn > [2]`, `explain [*]`): resolved against
+   the *previous output*: the output of the step before it in the same
+   group, or the session's last output for the first step. Unknown
+   reference → `Invalid reference`, the line stops.
+2. **Arguments** (`learn "RAG"`).
+3. **Implicit subject** for a `>` step with neither (`isolate "x" > explain`):
+   the previous output's `subject`.
+4. Otherwise, if the command needs a subject: validation error.
+
+### 2.3 Fan-out and the cost guard
+
+A multi-item reference (`[*]`, `[1-3]`) runs the handler once per item and
+merges the results with `rendering.model.combine()` (sources renumbered).
+If the command is not free and there are more than **5** items, the user is
+asked first, with the number of calls and how many are already cached
+(cache count from `output_cache`, Phase 7).
+
+### 2.4 Data passed between steps
+
+`>` passes the whole previous `Output` (its numbered items, subject,
+sources) to the next step's `CommandContext.previous`. `&&` and `;` pass
+nothing except success or failure; each group starts from the session's last
+output. `doc` at the end of a line receives every `Output` produced earlier
+on that line (`CommandContext.line_outputs`).
+
+## 3. Internal interfaces
+
+Signatures are the contract between layers. Names match the code.
+
+### 3.1 Shell and commands
+
+```python
+# commands/context.py
+@dataclass
+class ShellState:
+    last_output: Output | None        # target of references for the next line
+    path: PathRef | None              # P1
+    session: SessionRef | None        # P1
+
+@dataclass
+class CommandContext:
+    step: Step                        # parsed step (syntax.py)
+    args: BoundArgs                   # arguments bound by the CommandSpec
+    item: Item | None                 # the referenced item for this run (fan-out runs once per item)
+    subject: str | None               # resolved subject text (§2.2)
+    previous: Output | None           # output of the step before (or session's last output)
+    line_outputs: list[Output]        # outputs produced earlier on this line (for doc)
+    state: ShellState
+    services: Services                # knowledge, fetch, ai, recorder (filled per phase)
+
+# commands/registry.py
+class Cost(StrEnum): FREE, SMALL, MID, FETCH, LESSON
+class ArgKind(StrEnum): NONE, TEXT, OPTIONAL_TEXT, COMPARE, SUBCOMMAND, RAW
+
+@dataclass
+class CommandSpec:
+    name: str; group: str; summary: str; syntax: str; accepts: str
+    cost: Cost; phase: int; arg: ArgKind
+    examples: list[tuple[str, str]]          # (line, what happens)
+    subcommands: dict[str, str] = {}         # name → syntax
+    aliases: tuple[str, ...] = ()
+    handler: Callable[[CommandContext], Output | None] | None = None   # None = not built yet
+    def bind(self, step: Step, chained: bool) -> BoundArgs   # raises BindError
+
+# commands/executor.py
+class Executor:
+    def run_line(self, line: Line, typed_text: str) -> LineResult
+```
+
+### 3.2 KnowledgeAPI (`knowledge/api.py`, grows from P2)
+
+The single entry point workflows use for stored knowledge.
+
+```python
+class KnowledgeAPI:
+    # documents (P2, built)
+    def store_documents(self, docs: Sequence[SourceDocument], path_id: int | None, added_by: str,
+                        source_id: int | None = None) -> StoreResult      # ids, created, linked, keyword_only
+    def link_documents(self, path_id: int, ids: Sequence[int], added_by: str) -> int
+    def retrieve(self, query: str, path_id: int, k: int = 10) -> list[Evidence]   # hybrid search
+    def documents(self, ids: Sequence[int]) -> dict[int, DocumentRow]
+    def document_count(self, path_id: int) -> int
+    def recent_search(self, provider: str, query: str, max_age_s: int = 86_400) -> list[int] | None
+    def remember_search(self, provider: str, query: str, ids: Sequence[int]) -> None
+    def warm_up(self) -> None                                                    # loads the model in background
+    def documents_for(self, path_id: int, since: str | None = None) -> list[DocumentRef]   # P4 (scan)
+    # concepts (P3)
+    def link_text(self, chunk_ids: list[int]) -> list[Mention]
+    def resolve_concept(self, text: str, context: str | None = None) -> ConceptRef | Ambiguous | None
+    # graph (P5)
+    def prerequisites(self, concept_id: str, depth: int = 2) -> PrereqGraph     # builds on first call
+    def learning_order(self, graph: PrereqGraph) -> list[ConceptRef]
+    def core_concepts(self, domain: str, n: int = 6) -> list[ConceptRef]
+    def jargon(self, concept_id: str) -> JargonGroups
+    # progress and sessions (P1, P5)
+    def mark_progress(self, path_id: int, concept_id: str, status: str) -> None
+    def recall(self, concept_id: str, path_id: int | None) -> list[EntryRef]
+```
+
+`Evidence` = chunk text + document metadata (`DocumentRow`) + fused score +
+whether it matched a keyword. Citation IDs (`S1`, `S2`…) are assigned per
+prompt by `ai/prompts.number_evidence`, one per document.
+
+### 3.3 FetchPipeline (`fetch/pipeline.py`, P2/P4)
+
+```python
+class FetchPipeline:
+    # built in P2
+    def search_papers(self, query: str, *, limit: int = 25,
+                      providers: tuple[str, ...] = ("arxiv", "semantic_scholar")) -> list[ProviderResult]
+    def poll_due(self, *, now: datetime | None = None, only: set[str] | None = None) -> PollReport
+    # later
+    def fetch_full_text(self, document_id: int) -> str                                 # on demand (P7)
+    def discover(self, url: str) -> DiscoveredSource                                   # source add (P4)
+    def get_json(self, url: str, *, params: dict | None = None) -> Any                 # Wikidata etc. (P3)
+```
+
+Every request goes through `fetch/http.HttpClient.get`: (robots check for
+blogs, P4) → `host_limits` slot (`fetch/limiter.py`) → conditional GET →
+fetch log. Adapters turn the body into `SourceDocument`s; deduplication
+against the database happens when the Knowledge API stores them.
+
+- `search_papers` asks each provider once, in parallel on a small reused
+  thread pool (different hosts, separate limits). A provider that is down,
+  rate-limited or in backoff becomes `ProviderResult.problem` instead of an
+  exception, so the other provider's results still count.
+- `poll_due` polls due sources whose adapter exists (P2: arXiv RSS and
+  Hugging Face Daily Papers) with `If-None-Match` / `If-Modified-Since`,
+  records the result on the source, and returns the documents for the
+  caller to store (`scan`, P4).
+- HTTP is synchronous `httpx` with threads, not async: the shell is
+  synchronous, and at most two hosts are asked at once in P2.
+
+### 3.4 AIClient (`ai/client.py`, P2)
+
+```python
+class AIClient:
+    def ask(self, template: StyleTemplate, schema: type[T], evidence: Sequence[Evidence], task: str,
+            *, check: Callable[[T], list[str]] | None = None, retries: int = 1) -> AIResult[T]   # P2
+    def warm_up(self) -> None              # import the SDK in the background (Claude 3–4 s, Gemini ~0.8 s)
+    def ask_batch(self, template, schema, tasks: list[BatchTask]) -> list[AIResult]   # offline jobs (P5)
+    def classify(self, kind: str, question: str, options: list[str]) -> Decision     # close calls (P3)
+
+@dataclass
+class AIResult[T]:
+    answer: T; sources: list[NumberedEvidence]; model: str
+    input_tokens: int; output_tokens: int; cache_read_tokens: int; latency_ms: int; attempts: int
+```
+
+`AIClient` is provider-neutral: it builds the system text, the user text and
+the answer's JSON schema, and hands them to the backend chosen by
+`VECTORSCOUT_AI_PROVIDER` (`ai/providers/gemini.py`, the default, or
+`ai/providers/claude.py`). The backend returns a `Reply` (text, stop =
+`end` | `max_tokens` | `refusal`, model, input / output / cache-read tokens);
+retry, checks and the usage log are the same for every provider.
+
+Model per tier (overridable with `VECTORSCOUT_MODEL_SMALL` / `..._MID`):
+
+| Provider | Small | Mid |
+| --- | --- | --- |
+| `gemini` (default) | `gemini-3.5-flash-lite` | `gemini-3.5-flash` |
+| `claude` | `claude-haiku-5-5` | `claude-sonnet-5-5` |
+
+What one `ask` sends to **Gemini** (`client.models.generate_content`):
+
+| Field | Value |
+| --- | --- |
+| `model` | the tier's model |
+| `contents` | task + numbered evidence (+ the rejection reason on a retry) |
+| `config.system_instruction` | rules + style template (identical across calls, so implicit prefix caching can apply) |
+| `config.response_mime_type` / `response_json_schema` | `application/json` / the answer schema |
+| `config.max_output_tokens` | 4,000 (small) / 12,000 (mid), thinking included |
+| `config.thinking_config` | Gemini 3+: level `minimal` on small (Flash models), `low` otherwise; Gemini 2.5 (only for keys that still have it): budget 0 / 1,024 |
+
+Usage mapping: input = `prompt_token_count − cached_content_token_count`;
+output = `candidates_token_count + thoughts_token_count`; cache reads =
+`cached_content_token_count`. Finish reasons `SAFETY`, `PROHIBITED_CONTENT`,
+`BLOCKLIST`, `SPII`, `RECITATION` (or a blocked prompt) are declines (no
+retry); `MAX_TOKENS` is retried once with "write a shorter answer". Errors:
+bad key (400 "API key not valid", 401, 403) → `AIUnavailable`; 429 → "rate-
+limiting this key" (no automatic retry, free-tier quotas are per minute and
+per day); 404 → "model not available to this key" with Google's suggested replacement, "set VECTORSCOUT_MODEL_*"; 5xx retried once
+by the SDK. Without `GEMINI_API_KEY` the SDK is not imported. On Google's
+free tier, prompts may be used to improve Google's products; prompts hold only
+public paper abstracts and the user's topic.
+
+What one `ask` sends to **Claude** (`client.messages.create`):
+
+| Field | Value |
+| --- | --- |
+| `model` | the tier's model |
+| `system` | rules + style template, one text block with `cache_control: ephemeral` |
+| `messages` | one user message: task + numbered evidence (+ the rejection reason on a retry) |
+| `output_config` | `format`: the answer schema as strict JSON schema; `effort`: `low` (small) or `medium` (mid) |
+| `max_tokens` | 4,000 (small) / 12,000 (mid): a cap that includes thinking; only tokens used are billed |
+| `fallbacks` | `"default"` on Sonnet/Opus-tier models (server-side refusal fallback, beta header) |
+
+No sampling parameters are sent (current models reject them). A retry is a
+fresh single-turn request, never an edited conversation. Each attempt is a
+`usage_log` row (`command = "<command>:ai"`, status `ok`, `rejected` or
+`failed`). Without any credentials (no key, token, profile or `ant` config
+folder) the SDK is not imported and `AIUnavailable` explains how to log in.
+
+### 3.5 Recorder (`workflows/workspace.py`, P1; SQL in `storage/repos/sessions.py`)
+
+```python
+class Recorder:
+    def begin_entry(self, typed_text: str, line_text: str | None) -> EntryHandle
+    def record_step(self, entry: EntryHandle, step: StepResult) -> None   # step index counted per line
+    def end_entry(self, entry: EntryHandle, status: str, last_output: Output | None) -> None
+```
+
+The executor is the only caller, so no command can skip recording.
+`Workspace` implements it (it also owns the active path and session).
+
+**What is recorded.** A line is one entry if it contains at least one
+*recorded* command. Housekeeping commands (`help`, `exit`, `path`, `switch`,
+`session`, `pin`, `recall`) set `CommandSpec.recorded = False`, so on their
+own they are not entries and never create the automatic session; `note`
+writes its own note entry. A line that starts with a recorded command but
+fails to parse is kept as a `failed` entry with no steps.
+
+**Session links.** A session is linked (`auto`) to the path of every entry
+and step it records, and to the active path at `session new`. Switching
+paths alone does not link the session.
+
+**Which outputs become references.** An `Output` with
+`sets_context = False` (confirmations such as `Noted as #3`, the
+`session open` preview) is shown but does not replace the last output, so
+`[1.2]` keeps pointing at the last real result.
+
+## 4. The AI-call contract
+
+### 4.1 Prompt layout
+
+```text
+system (cached with prompt caching; identical across calls of one command):
+    VectorScout rules (grounding, no invented facts, cite with [S#])
+    + the command's style template (tone, reading level, structure rules)
+    + the answer schema (JSON)
+user (changes per call):
+    Task: <command> on <subject> (+ previous output summary for chained steps)
+    Evidence:
+      [S1] <title> — <publisher, date> — <chunk text>
+      [S2] ...
+    Answer as JSON matching the schema.
+```
+
+- Evidence is retrieved, numbered and passed in; the model never browses.
+- The model's JSON is validated with pydantic (`ai/schemas.py`); on failure
+  the validation error is sent back once; a second failure fails the step.
+- Every `[S#]` in the answer must be one of the evidence IDs; the renderer's
+  citation check enforces it again.
+- Length limit = the template's `max_output_tokens`.
+
+### 4.2 Model tier per use
+
+| Use | Tier | Typical input / output tokens |
+| --- | --- | --- |
+| Plain-English translation (no pattern) | small | 1.5k (cached registry) / 60 |
+| Disambiguation close call (batched) | small | 600 / 40 per item |
+| Prerequisite yes/no check (batched ~20 pairs) | small | 2k / 300 |
+| `scan`/`focus` shortlist (batched items) | small | 4–6k / 1.5k |
+| `isolate`, `explain` | small | 2–3k / 400 |
+| `learn`, `deep`, `working`, `compare`, `ask` | mid | 3–5k / 600–1,200 |
+| `teach` lesson | mid | 3–4k / 800 |
+| `expand`, `archive`, `whatif`, `scan week` | mid | 6–10k / 1,200 |
+
+### 4.3 Caches, from cheapest to most expensive
+
+1. **Output cache** (`output_cache`): concept-command results by (command,
+   concept); reused in every path until the evidence changes.
+2. **Story summaries** (`stories.summary_json`): a news story is summarized
+   once.
+3. **AI decisions** (`ai_decisions`): disambiguations and prerequisite
+   checks, permanent.
+4. **Translations** (`nl_translations`): plain-English requests seen before.
+5. **Prompt caching**: the system block of every command.
+6. **Batch API**: offline work (prerequisite checks for a large build) at
+   lower cost when the user is not waiting.
+
+## 5. External APIs
+
+All calls go through `fetch/` (or `ai/providers/` for the model API) with the
+limits in PLAN.md §4.3. Recorded responses for each live in
+`tests/api/recordings/`.
+
+| API | Endpoint(s) | Used by | Limit applied | Cache |
+| --- | --- | --- | --- | --- |
+| **arXiv API** | `GET https://export.arxiv.org/api/query?search_query=…&start=…&max_results=…&sortBy=…` (Atom XML) | `search`, `expand`, `archive`, `whatif` | 1 request / 3 s, one connection, global queue | Results stored as documents; identical query within 24 h not repeated |
+| **arXiv RSS** | `GET https://rss.arxiv.org/rss/cs.AI` (also `cs.LG`, `cs.CL`) | `scan`, `focus` | Same arXiv queue; once per day per category | ETag / `next_poll_at` |
+| **arXiv OAI-PMH** | `GET https://export.arxiv.org/oai2?verb=ListRecords…` | Only if bulk backfill is ever needed | Same arXiv queue | — |
+| **Semantic Scholar** | `GET /graph/v1/paper/search?query=…&fields=…`; `POST /graph/v1/paper/batch?fields=…` (up to many IDs per call); `GET /graph/v1/paper/{id}/references` | `search`, prerequisite candidates (citation order), `archive` (year + citation filters), `whatif` | 1 / 3 s without key, 1 / s with key | Stored on documents; references cached in `fetch_log`-backed memo for 7 days |
+| **Hugging Face Daily Papers** | `GET https://huggingface.co/api/daily_papers` | `scan`, `focus` | Every 6 h | `next_poll_at` |
+| **RSS / Atom feeds** | e.g. `https://www.marktechpost.com/feed/` | `scan`, `focus`, `search` (stored posts) | robots, `max-age`, 1 h floor, per-source interval | ETag / Last-Modified → 304 |
+| **WordPress REST** | `GET /wp-json/wp/v2/posts?after=…&per_page=…&_fields=id,date,link,title,excerpt,content,featured_media` | `source add` discovery, backfill | Same host limits | Stored documents |
+| **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities`; SPARQL `https://query.wikidata.org/sparql` for subclass/based-on/uses | concept dictionary, linking, prerequisite candidates | One connection; descriptive user agent | Permanent in `concepts`, `aliases`, `edge_evidence` |
+| **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects), lead-paragraph links, RefD link counts | One connection | Permanent |
+| **Images** | URLs from feeds, WordPress `featured_media`, arXiv HTML figures | `doc` | Same host limits | Files in the documents folder |
+| **Gemini API** (default provider) | `models.generate_content` (Gemini Developer API, API key) | every AI step | 5xx retried once; 429 reported at once (free-tier quotas) | §4.3 |
+| **Anthropic Messages API** (option) | `POST /v1/messages`; Batch API for offline jobs | every AI step when `VECTORSCOUT_AI_PROVIDER=claude` | SDK retries with backoff on 429/529 | §4.3 |
+
+## 6. Command flows
+
+Each flow lists the steps in order. "R" = database reads, "W" = writes,
+"Net" = external calls, "AI" = model calls.
+
+### 6.1 Workspace and help (no AI)
+
+| Command | Flow | R / W | Output |
+| --- | --- | --- | --- |
+| `help` | Registry → groups → tables of commands (status: ready / phase N), combinators, top examples | — | Tables; suggestions `help examples`, `help combinators` |
+| `help <command>` | Find spec (or alias); unknown → close matches | — | Purpose, syntax, accepts, cost, status, examples |
+| `help combinators` / `help examples` | Static data from `commands/examples.py` | — | Tables |
+| `exit` | Raises ExitShell; the shell saves state | W `app_state` | Goodbye message |
+| `path create <name>` | Check name free among active paths → insert → make active | W `paths`, `app_state` | `Created path <name> and switched to it.` |
+| `path list [all]` | Active (or all) paths with document and session counts (concept counts from P5) | R `paths`, `session_paths`, `path_documents` (later `path_concepts`) | Numbered list (addressable: `switch > [2]`) |
+| `switch` | Picker of active paths (arrow keys); then as `switch <name>` | R `paths` | — |
+| `switch <name>` | Find path (case-insensitive) → set active | W `app_state` | `Switch successful: switched to <name> path` |
+| `path merge <a> <b> as <c>` | DATABASE.md §4.2 in one transaction | W several | Summary of what was merged |
+| `path restore <c>` | Reverse a merge | W | Summary |
+| `session new <name>` | Insert session → set active → link to active path | W `sessions`, `session_paths`, `app_state` | Confirmation |
+| `session open <name>` | Load session → restore `last_output_json` into `ShellState.last_output` | R `sessions` | Last 5 entries as a preview |
+| `session list [all]` | Sessions linked to active path (or all) with entry counts and paths touched | R | Numbered list |
+| `session show` | Entries `#1…#n` with first line of each output | R `session_entries`, `entry_steps` | Timeline |
+| `session rename / delete` | Rename (unique among active); delete asks first, then hard-deletes | W | Confirmation |
+| `session merge <a> <b> as <c>` | DATABASE.md §4.4 | W | Summary |
+| `session link / unlink <s> <p>` | Insert/delete `session_paths` (`manual`) | W | Confirmation |
+| `note "<text>"` | New entry `kind='note'` | W `session_entries` | `Noted as #n` |
+| `pin [#n]` | Set `pinned` on the last entry or `#n` | W | `Pinned #n` |
+| `recall [all] <concept>` | P1: text match on typed lines, notes and successful outputs in active sessions. From P3: resolve concept → join `entry_concepts` → entries | R | Numbered list of entries with session, date, command |
+
+### 6.2 `search "<topic>"` (P2; posts from P4)
+
+```text
+0. No active path → "Create one first: path create <name>" (nothing fetched)
+   Start loading the embedding model and the AI SDK in the background
+1. Per provider (arXiv, Semantic Scholar):
+     identical query in the last 24 h? → link its stored hits to the path  R searches, search_hits; W path_documents
+     otherwise ask it (both in parallel, each in its rate limit)         Net arXiv API (1), S2 search (1)
+       store new papers once, link all to the path                       W documents, identifiers, chunks, vectors, path_documents
+       remember the search (only if the provider answered)               W searches, search_hits
+     a provider that fails or is in backoff → a warning; the rest goes on
+     (P3+) link concepts in new chunks                                   W mentions
+2. KnowledgeAPI.retrieve(topic, path, k=10)                              R chunks_fts, chunk_vectors
+   nothing found → "Nothing in this path covers …" (no AI call)
+3. AIClient.ask(search template, SearchSummary, evidence)                AI 1 × small
+     check: every sentence cites [S#], and only evidence IDs
+     rejected → asked once more with the reason; rejected again → "Summary not shown" (list still shown)
+     no credentials → "Summary skipped. Set GEMINI_API_KEY…" (Claude: "Run `ant auth login`…"; list still shown)
+4. Output: summary paragraph with [S#]; "Not covered" note; ItemList of papers
+   (addressable [1]…); activity note (asked / reused / stored / path total); warnings; Sources
+5. Suggestions: foundation "<topic>", learn > [1], jargon "<topic>" (shown once those commands are built)
+```
+
+Papers from Semantic Scholar are kept only if they have an abstract and an
+arXiv ID or DOI (the citation contract); arXiv papers link to their abstract
+pages. Deduplication merges the same paper from both providers.
+
+### 6.3 `scan`, `focus <topic>`, `scan week` (P4, week P10)
+
+```text
+scan:
+1. FetchPipeline.poll_due(now)                                   Net only sources whose next_poll_at passed
+     per source: robots → slot → conditional GET (304 = done) → adapter → normalize → dedupe → store
+2. New documents → stories: merge near-duplicates by embedding similarity (≥ 0.9) into one story;
+   similar to an older story (0.8–0.9) → follows_story_id ("UPDATE: builds on ...")     W stories
+3. Pre-rank stories from the last 48 h (no AI): sources covering it, source weight,
+   HF upvotes, recency, user topic history → shortlist of 8
+4. Stories without summary_json → one batched AIClient.ask(template=scan, schema=ScanItems)
+     returns per story: headline, why it matters, ≤5 details, category, relevance, concept mentions   AI 1 × small
+     W stories.summary_json; mentions → linking (P3)
+5. Output: top 3–5 as cards [1]..[5] with source name and date; Sources
+6. Suggestions: deep > [1], jargon > [1], focus "<top category>"
+
+focus <topic>: same steps 1–2; step 3 filters stories to the topic (keyword + vector match
+on the topic, threshold) before ranking; never pads with unrelated items (may return fewer than 3).
+
+scan week: stories of the last 7 days → cluster by embedding (no AI) → one AIClient.ask
+(template=scan_week) names clusters and describes "what is changing" → numbered clusters.
+```
+
+### 6.4 `foundation <topic>`, `core <domain>`, `jargon <concept>` (P5–P6)
+
+```text
+foundation:
+1. KnowledgeAPI.resolve_concept(topic)                            R aliases (fuzzy, disambiguation)
+     ambiguous → numbered choices ("neural network: [1] AI  [2] biology"), user picks
+2. KnowledgeAPI.prerequisites(concept, depth=2)
+     graph_builds says built → recursive SQL read (DATABASE.md §9.1)          R only
+     not built → candidates (Net Wikidata, Wikipedia; S2 references) → score →
+                 uncertain ones → AIClient.classify batched (AI 1 × small per ~20 pairs, cached) →
+                 W concept_edges, edge_evidence, graph_builds
+3. learning_order (NetworkX) → tree with numbered branches [1], [1.1]...
+4. Render with the animation (rendering/animation.py); each node can show its source
+5. Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
+
+core <domain>: resolve domain → concept_importance (compute if missing, no AI) → top 4–6 →
+  output_cache or one AI call for the five short fields per concept → numbered list.
+
+jargon <concept>: graph neighbours (prerequisites = "must know first", part_of/subclass =
+  "parts of it", related_to + co-occurring mentions = "related") → one cached small-model call
+  writes one-line meanings → grouped table with addresses.
+```
+
+### 6.5 Concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` (P7)
+
+One shared engine (`workflows/concept.py`):
+
+```text
+1. Subject: from §2.2; resolve to a concept when possible (cache key = concept ID)
+2. output_cache hit with same evidence fingerprint → return it (0 AI calls)
+3. Evidence:
+     deep    → previous output + chunks already retrieved for it (no new retrieval beyond the path)
+     ask     → KnowledgeAPI.retrieve(question, path)
+     others  → retrieve(subject, path) + concept description + graph neighbours
+4. AIClient.ask(template=<command>, schema=<Command>Answer, evidence)         AI 1 (tier per §4.2)
+5. Validate schema rules (working = exactly 6 steps; learn = 4 sections; isolate = one concept)
+6. W output_cache (not for ask), path_concepts → 'learning'
+7. Output in the command's layout (PLAN.md §3.5) with numbered sub-ideas where useful
+8. Suggestions from the graph: e.g. after learn: working "<x>", jargon "<x>", teach "<x>"
+
+compare <A> vs <B>: resolve both → graph: shared prerequisites and differences → evidence for
+both → one call → table.
+```
+
+### 6.6 `teach <concept>` (P8)
+
+```text
+1. Resolve concept; KnowledgeAPI.prerequisites(depth=2) → learning_order → lesson plan
+   (≤ ~6 foundations + main concept), skipping foundations already 'learned' in this path
+   W teach_runs(plan_json)
+2. Lesson 0 (definition + picture of how it works): output_cache 'teach.intro' or AI 1 × mid
+3. Show the ordered foundation list [1]..[n]; prompt: continue / skip / stop
+4. For each foundation on `continue`:
+     output_cache 'teach.lesson' for (foundation, main concept) or AI 1 × mid with the main
+     concept and the names + one-line summaries of lessons already taught (not their full text)
+     W teach_runs.current_index, path_concepts → 'learned' when the lesson is completed
+5. Main lesson: names which foundation each part relies on → AI 1 × mid (cached)
+6. Recap map: graph-drawn tree with statuses (no AI)
+`stop` keeps the run in_progress; `teach <concept>` again resumes at current_index.
+```
+
+### 6.7 `doc` (P9)
+
+```text
+1. Scope from the form (PLAN.md §3.11): line outputs | last | #a-#b | pinned | session [name] | path
+   R entry_steps.output_json (status ok only), notes
+2. study notes: group outputs by subject concept → order concepts foundations-first
+   (KnowledgeAPI.learning_order over the covered concepts) → merge duplicates → attach notes
+   journal: chronological with dates and typed commands
+3. Diagrams: concept map / timeline PNGs (matplotlib) from the graph
+4. Images: image URLs from cited documents → FetchPipeline (host limits) → captions with links
+5. Bibliography: union of sources, renumbered consistently across the document
+6. Typst template per output type → PDF → W generated_docs → print the file path
+0 AI calls.
+```
+
+### 6.8 Research commands (P10)
+
+```text
+expand <concept>: retrieve from path → FetchPipeline.search_papers + stored posts across all
+  sources (store new ones, added_by='expand') → retrieve again across everything → one mid call
+  → ONE synthesized explanation with inline [S#] and a compact Sources footer.
+
+archive <domain>: S2 search with year ranges and minimum citations → oldest highly-cited papers
+  + concept dates (Wikidata inception) + prerequisite chain ordered by date → one mid call →
+  timeline items [1]..[n] (concept, why it mattered, what came next, period).
+
+whatif <idea>: split into concepts (linking; AI small only if needed) → search per concept
+  combination (arXiv, S2, stored posts) → similarity to the idea → one mid call → IDEA, RELATED
+  [1]..[n], STATUS, WHY, WHAT'S NEW, CONCLUSION, plus the list of sources searched.
+```
+
+### 6.9 Plain-English input (P0 patterns, P7 AI)
+
+```text
+1. normalize text → nl_translations hit? → proposal (0 AI)
+2. guidance.patterns.match → proposal (0 AI)
+3. (P7) AIClient.ask(template=translate, schema=CommandLine, registry in cached system) → 1 small
+4. parse + validate the proposal; invalid → "Could not turn that into a command" + help hint
+5. show "→ <command>" editable; Enter runs it through stages 3–11; W nl_translations
+```
+
+## 7. Combinator traces
+
+**`foundation "RAG" > learn > [2]`**
+
+1. Group 1, step 1 `foundation` (subject "RAG") → tree output O1, items `[1]…[5]`.
+2. Step 2 `learn` with target `[2]`: resolved in O1 → item "Embeddings".
+3. `learn` runs on "Embeddings" (cache or 1 mid call) → O2.
+4. O1 and O2 both shown and recorded as steps 0 and 1 of one entry; session
+   last output = O2.
+
+**`jargon "RAG" > explain [*]`**
+
+1. `jargon` → O1 with terms `[1]…[9]`.
+2. `explain [*]` → 9 items > 5 → cost guard: "9 small-model calls (3
+   cached). Continue?" → yes → 9 runs → `combine()` → O2 with sections per
+   term and renumbered sources.
+
+**`scan ; focus "quantization"`**
+
+1. Group 1 `scan` runs (it may fail, e.g. offline).
+2. `;` → group 2 runs anyway → `focus` uses stored stories if offline.
+
+**`search "quantization" && foundation "quantization"`**
+
+1. `search` fails (for example, no network and nothing stored) → `&&` skips
+   `foundation`; the entry status is `partial`.
+
+**`deep > [2] > isolate > [2.1]`**
+
+1. `deep` target `[2]` resolved against the session's last output.
+2. `isolate` target `[2.1]` resolved against `deep`'s output.
+
+**`learn "RAG" && jargon "RAG" && working "RAG" && doc "RAG notes"`**
+
+1. Three groups run in order, each succeeding.
+2. `doc` receives `line_outputs` = [learn, jargon, working] → PDF.
+
+## 8. Sequence diagrams
+
+### 8.1 `search "quantization"`
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant S as Shell/Executor
+    participant W as workflows.search
+    participant K as KnowledgeAPI
+    participant F as FetchPipeline
+    participant A as AIClient
+    participant D as SQLite
+    U->>S: search "quantization"
+    S->>D: begin entry
+    S->>W: run(topic, path)
+    W->>K: retrieve(topic, path)
+    K->>D: FTS + vector query
+    W->>F: search_papers(topic)
+    F->>D: reserve arXiv slot (3 s rule)
+    F-->>W: SourceDocuments
+    W->>K: store_documents(...)
+    K->>D: one transaction: documents, chunks, vectors, path link
+    W->>A: ask(search template, evidence S1..S10)
+    A-->>W: SearchSummary (validated)
+    W-->>S: Output
+    S->>S: citation check, render
+    S->>D: record step, usage
+```
+
+### 8.2 `teach "RAG"`
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant T as workflows.teach
+    participant K as KnowledgeAPI
+    participant C as output_cache
+    participant A as AIClient
+    U->>T: teach "RAG"
+    T->>K: prerequisites(RAG) + learning_order
+    T->>C: intro cached?
+    C-->>T: miss
+    T->>A: intro lesson
+    T-->>U: definition + foundations [1]..[n]
+    loop each foundation on "continue"
+        T->>C: lesson cached?
+        alt miss
+            T->>A: lesson(foundation, main=RAG, taught so far)
+        end
+        T-->>U: lesson panel (progress bar)
+    end
+    T->>A: main lesson (cached if seen)
+    T-->>U: recap map (no AI)
+```
+
+## 9. Errors
+
+| Situation | Where caught | User sees | Recorded status |
+| --- | --- | --- | --- |
+| Unclosed quote, dangling operator | parser | the parse message; nothing runs | entry `failed` |
+| Unknown command (short input) | shell | `Unknown command 'serach'. Did you mean search?` | not recorded |
+| Invalid argument in a later step | validator | `Only the first command ran: …` | `partial` |
+| Unknown reference | executor | `Invalid reference` | `failed` |
+| Command not built yet | executor | `scan is planned for Phase 4 and isn't built yet.` | step `failed` |
+| No network | fetch | which source failed; stored data used where possible | step `ok` with a warning, or `failed` |
+| 429 / 503 from a source | fetch | `Semantic Scholar asked us to slow down; not asking again for 2 min`; stored data is used | `fetch_log`, `host_limits` backoff; step `ok` |
+| AI reply invalid twice | ai | `search`: the papers, with "Summary not shown: …" (the rejected text is never shown). Commands whose whole output is the answer (P7+): `The model's answer broke the answer rules twice; nothing was shown.` | `search`: step `ok`; others `failed` |
+| Citation contract broken | renderer | `Output withheld: [S7] is cited but not listed in Sources.` | step `withheld` |
+| No evidence found | workflow | "Nothing in your sources covers this yet. Try search "…"" | `ok` |
+| Missing API credentials | ai | Gemini: `Set GEMINI_API_KEY in a .env file…`; Claude: `Run ant auth login, or set ANTHROPIC_API_KEY…`; free commands still work. `search` still collects and lists papers | `search`: `ok`; others `failed` |
+| Unexpected exception | executor | short message; details in the log; the shell keeps running | `failed` |

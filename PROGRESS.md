@@ -1,0 +1,291 @@
+# VectorScout — Progress
+
+Tracks the build against `PLAN.md` §9. Updated at the end of every working
+session and whenever a phase changes state.
+
+Reference documents (read before working on a phase):
+
+- `PLAN.md`: scope, decisions, phase definitions and tests
+- `docs/REPO_STRUCTURE.md`: where code goes; layering rules
+- `docs/API_FLOW.md`: line lifecycle, interfaces, command flows, external APIs
+- `docs/DATABASE.md`: schema, migrations, query patterns
+
+## Phase status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Shell, syntax, help, rendering framework, guidance (free parts), usage log | **Done** (2026-12-20) |
+| 1 | Storage, paths, sessions | **Done** (2026-12-20) |
+| 2 | Fetch pipeline, `search` | **Done** (2026-12-20) |
+| 3 | Concept linking | Not started |
+| 4 | Feeds, `source`, `scan`, `focus` | Not started |
+| 5 | Foundation graph | Not started |
+| 6 | `foundation`, `core`, `jargon` | Not started |
+| 7 | Concept commands, AI translation of plain English | Not started |
+| 8 | `teach` | Not started |
+| 9 | `doc` | Not started |
+| 10 | `expand`, `archive`, `whatif`, `scan week` | Not started |
+| 11 | Evaluation and hardening | Not started |
+
+A phase is **Done** only when its unit, API, latency and citation tests pass
+(PLAN.md §8) and this file records the results.
+
+## Phase 0 checklist
+
+- [x] Project layout, `pyproject.toml`, `.gitignore`, `.env.example`
+- [x] Settings and API key loading (`config.py`)
+- [x] Parser: case, colons, quotes, `>` / `&&` / `;`, references `[1.2]`, `[1-3]`, `[*]`, `#3-#7` (`syntax.py`)
+- [x] Output model, numbering and references, `combine()` with citation renumbering
+- [x] Renderer (rich and plain), streaming, Sources footer, citation checks
+- [x] Command registry, argument binding, catalog of all commands with help text and examples
+- [x] Executor: failsafe, `&&` / `;` / `>`, subject resolution, `Invalid reference`, cost guard
+- [x] `help`, `help <command>`, `help combinators`, `help examples`; `exit`
+- [x] Style templates and answer-schema framework
+- [x] Guidance: plain-English patterns with confirmation, typo suggestions, next-step suggestions
+- [x] Shell: banner, tagline, prompt, history, completion, syntax hints, one-shot `-c`
+- [x] Usage log
+- [x] Tests: unit, latency, citation; ruff clean
+
+## Log
+
+### 2026-12-19
+
+- Planning: PLAN.md, FUTURE_SCOPE.md and the challenges document agreed with
+  the user. Decisions: workflows instead of agents; no chat mode (plain
+  English input, next-step suggestions and completion instead); sessions
+  independent of paths with merge and link; five default feeds checked live.
+- Reference documents written: `docs/REPO_STRUCTURE.md`, `docs/API_FLOW.md`,
+  `docs/DATABASE.md`.
+- Phase 0 started: project skeleton, settings, parser, output model,
+  renderer and citation checks.
+
+### 2026-12-20
+
+- Phase 0 finished: registry and catalog of all 27 commands (2 built, 25
+  planned with their phase), executor, help system, style templates,
+  answer-schema framework, plain-English patterns, suggestions, completion,
+  shell with banner and one-shot mode, usage log.
+- **Test results:** 234 passed (`uv run pytest`), `ruff check` clean.
+  - Unit: parser (all syntax forms and error cases), output numbering and
+    references, executor (`>`, `&&`, `;`, failsafe, invalid references,
+    fan-out, cost guard, not-built commands, exit), registry and help, every
+    example line in help parses and binds, guidance patterns (22 phrasings),
+    completion, rendering (rich and plain), AI schema retry, settings.
+  - Latency: parse ~0.04 ms; `help` render ~2 ms; process start to `help`
+    printed under 1 s (best of 3).
+  - Citation: Sources footer always shown when citing; `[S#]` markers checked
+    in every block type; uncited output withheld by the executor.
+  - API: not applicable in Phase 0 (no external calls yet).
+- Bug found by the tests and fixed: `help combinators` showed `[S1]` as an
+  example and the citation check withheld the page; it now shows `[S#]`.
+- Bug found by manual run and fixed: interactive mode crashed outside a real
+  Windows console (Git Bash, piped input); the shell now falls back to plain
+  line input.
+- Not yet verified by hand: the full-screen prompt features (tab completion
+  pop-up, syntax-hint toolbar) in a real terminal. The completer and hint
+  logic are unit-tested; the user should try `uv run vectorscout` in
+  Windows Terminal or the VS Code terminal.
+
+## Phase 1 checklist
+
+- [x] `storage/db.py`: lazy connection, pragmas, `transaction()` with `BEGIN IMMEDIATE`
+- [x] `storage/migrate.py`: numbered migrations, checksums, backup before migrating, rollback on failure
+- [x] `0001_core.sql`: workspace tables per `docs/DATABASE.md` §4 (adopts the Phase 0 `usage_log`)
+- [x] Repositories: `app_state`, `paths`, `sessions`, `usage` (the only SQL in the app)
+- [x] `workflows/workspace.py`: paths, sessions, notes, pins, recall; the Recorder
+- [x] Commands: `path create/list/merge/restore`, `switch` (picker, name, `switch > [n]`),
+      `session new/open/list/show/rename/delete/merge/restore/link/unlink`, `note`, `pin`, `recall [all]`
+- [x] Executor records every line with a recorded command through one recorder; automatic date-named session
+- [x] Active path and session survive restarts; `session open` restores references
+- [x] Prompt shows `[path / session]`; completion offers path and session names
+- [x] Tests: unit, latency; ruff clean
+
+## Phase 2 checklist
+
+- [x] Tests moved into `tests/unit`, `tests/api`, `tests/latency`, `tests/citation`
+- [x] `0002_documents.sql`: sources (9 defaults), `host_limits`, `fetch_log`, documents, identifiers,
+      `path_documents`, chunks with FTS5 and sqlite-vec vectors, the 24-hour search memo
+- [x] sqlite-vec loaded on every connection; clear error if this Python's SQLite cannot load extensions
+- [x] `fetch/`: persisted per-host limiter (atomic across processes, one connection per host, stale
+      in-flight recovery), HTTP client (conditional requests, 429/503 with `Retry-After` or exponential
+      backoff, fetch log), normalizing, scheduler
+- [x] Adapters: arXiv API and RSS, Semantic Scholar search, Hugging Face Daily Papers
+- [x] `FetchPipeline.search_papers` (providers in parallel) and `poll_due` (paper feeds; blogs in P4)
+- [x] `knowledge/`: chunking, fastembed embeddings (lazy, background preload, keyword-only fallback),
+      hybrid retrieval with reciprocal rank fusion, `KnowledgeAPI`
+- [x] `ai/`: prompts with numbered evidence, `SearchSummary`, `AIClient` (structured outputs, prompt
+      caching, effort per tier, one retry with the reason, refusal fallbacks on mid tier, usage log)
+- [x] Sentence-level citation checks; a rejected answer is never shown, not even inside an error
+- [x] `search` workflow and command; path merge carries documents; `path list` shows document counts
+- [x] Tests: unit, API (recordings), latency, citation; live smoke test on demand; ruff clean
+
+## AI provider switch (between Phases 2 and 3)
+
+- [x] `VECTORSCOUT_AI_PROVIDER` setting: `gemini` (default) or `claude`; per-provider default models;
+      unknown values refused at start-up with the choices
+- [x] `AIClient` made provider-neutral; backends in `ai/providers/` (`gemini.py`, `claude.py`) return one
+      `Reply` shape; retry, checks and usage log shared
+- [x] Gemini backend: JSON-schema output, small thinking per tier, finish reasons and errors mapped,
+      SDK not imported without a key
+- [x] `.env` created (git-ignored) with `GEMINI_API_KEY=` for the user to fill in; `.env.example` updated
+- [x] Tests: Gemini backend API tests with a fake `generate_content`; Claude tests kept
+- [x] Live test with the user's Gemini key: Gemini 2.5 is closed to new keys (404), so defaults moved to
+      `gemini-3.5-flash-lite` / `gemini-3.5-flash`; live search passed with a cited summary
+- [ ] **End of the app (Phase 11):** remove the key from `.env` and add a `key` command that stores the
+      key in the OS keyring (PLAN.md Phase 11)
+
+## Next: Phase 3 (concept linking)
+
+Start after the user confirms. Migration `0003_concepts.sql` (`concepts`,
+`aliases`, `mentions`, `ai_decisions`); Wikidata and Wikipedia adapters
+through the fetch pipeline; concept dictionary, Aho-Corasick and fuzzy
+matching, disambiguation with batched small-model close calls; link concepts
+in chunks stored by `search`; `recall` switches to concepts. Carries the
+Phase 1 tests moved here: shared concepts visible in every path, and the
+schema rejects concepts without a source.
+
+### 2026-12-20 (Phase 1)
+
+- Built the storage layer, migration 0001, the workspace workflow and the
+  six workspace commands; the usage log now writes through
+  `storage/repos/usage.py` into the shared database.
+- **Test results:** 281 passed (`uv run pytest`), `ruff check` clean.
+  - Storage (9): fresh schema and pragmas, no gaps in numbering, idempotent
+    re-run, Phase 0 database adopted with an exact backup, edited migration
+    refused, CRLF-safe checksums, failed migration rolled back, nested
+    transactions, schema constraints (unique active names, archived needs a
+    date, JSON checks, foreign keys).
+  - Workspace (33): create / duplicates / bad names / missing path; switch by
+    name, reference and picker; restart restores path and session; every
+    line and chain step recorded in order with outputs and sources; date
+    session created only by recorded lines; failed, partial, withheld and
+    parse-error lines marked; plain-English lines keep typed and run text;
+    a session that switches paths records the right path per entry and
+    step and links both; reopening a session restores references; show,
+    list (scoped and all), rename, delete; manual links never downgraded;
+    pins and `#n` ranges; session merge keeps time order, notes, pins and
+    links, and restore is exact; path merge keeps every session link, and
+    restore is exact; deleting a merged session restores its originals;
+    recall scoped to the path and across all sessions, matching output
+    text, ignoring failures, treating `%` literally; times shown in local
+    time; saved outputs round-trip with sources and numbering.
+  - Latency (5) with 20 paths, 10 sessions, 200 entries: `switch` ~0.25 ms,
+    `session list all` ~0.6 ms, `path list` ~0.7 ms, `session show` ~1.1 ms,
+    `recall all` ~1.2 ms (budget 100 ms). Start-up to `help` still under 1 s.
+  - Citation: user text shown back (notes, typed lines) can never pass as a
+    citation marker (`[S1]` → `(S1)`); withheld outputs are not stored.
+- **Phase 1 tests moved to the phase that creates their tables** (PLAN.md
+  lists them under Phase 1, but DATABASE.md puts those tables later):
+  - path merge deduplicates documents, isolation of documents between
+    paths, and "the schema rejects documents without a source" → Phase 2
+    (`path_documents`, `documents`);
+  - shared concepts visible in every path, and "the schema rejects concepts
+    without a source" → Phase 3 (`concepts`);
+  - merged learning progress → Phase 5 (`path_concepts`).
+- Bugs found by tests and fixed: the migration backup was taken after the
+  ledger table was created (not an exact copy); confirmations such as
+  `Noted as #2` replaced the last output, breaking `[n]` references; the
+  `stopped` step status reached the database before being mapped to
+  `failed`.
+- Not yet verified by hand: the arrow-key picker for `switch` in a real
+  terminal (uses prompt_toolkit's `choice`; the numbered fallback and the
+  scripted picker are tested).
+
+### 2026-12-20 (Phase 2)
+
+- Built the fetch pipeline, the Knowledge API (documents, chunks, vectors,
+  retrieval), the AI client and `search`. New dependencies: httpx,
+  anthropic (2.23), sqlite-vec (0.1.9), fastembed (0.10).
+- **Test results:** 369 passed, 1 skipped (the live test), `ruff check`
+  clean. New or changed:
+  - Unit (311 in the folder): fetch core 16 (canonical URLs, arXiv IDs,
+    dates, user agent, `Retry-After`; arXiv starts ≥ 3 s apart; one
+    connection per host across two shells; crashed in-flight requests
+    recover; backoff doubles, caps at 6 h, resets on success; **limiter
+    holds across two real processes**; scheduling floors), documents 15
+    (stored once with chunks, index and vectors; deduplication by
+    identifier, URL and content; identifiers merged; **isolation between
+    paths**; **path merge deduplicates documents and restore is exact**;
+    **schema rejects documents without a source**; all-or-nothing store;
+    delete cascades to the index and vectors; keyword-only fallback;
+    ranking; safe FTS queries; chunk overlap), search 13 (end to end
+    through the shell), storage 10 (migration tests now follow the number
+    of migrations; Phase 1 → 2 upgrade with backup).
+  - API (31): providers 17 on recorded responses (arXiv search, empty
+    weekend arXiv RSS, Hugging Face Daily Papers, Semantic Scholar 429)
+    and labelled hand-written samples (arXiv RSS with items, Semantic
+    Scholar 200): request shape, key header, 3-second gap, 429 and 503
+    backoff, timeouts, network errors, HTTP 500, conditional polling with
+    304, pausing after five failures. AI client 14: request contract,
+    strict schema, stable cached system block, retry with the reason,
+    second rejection, unknown citations, invalid JSON and truncation,
+    refusal, mid tier with fallbacks, usage rows, missing credentials (the
+    SDK is not even imported).
+  - Citation (10 new): every summary sentence cited and listed; every
+    paper has an arXiv ID or DOI and a URL; arXiv links are abstract
+    pages, never PDFs; adapters drop uncitable papers; sentence splitting.
+  - Latency (2 new) with 600 stored papers, network and model faked: cold
+    search overhead well under 1.5 s; warm search ~5 ms (budget 1 s).
+- **Live smoke test** (`VECTORSCOUT_LIVE=1`, run twice): real arXiv returned
+  25 papers with abstract-page links; Semantic Scholar's shared public pool
+  answered 429 every time today (reported, backed off, not asked again
+  during the backoff); the embedding model downloaded once (66 MB, into
+  `~/.vectorscout/models`). Cold search 3.8 s including the model load,
+  warm 0.02–0.04 s. **No Claude call was made: this machine has no API
+  credentials**, so the summary path was checked only with the fake API;
+  the user should run the live test once with credentials.
+- Bugs found by tests and fixed: backoff on a host with no limiter row
+  never counted up; the "Summary not shown" message quoted the rejected
+  uncited sentence (a withheld answer leaked through the error); importing
+  the Anthropic SDK (3.5–4 s on this machine) happened even without
+  credentials.
+- Deferred, by design: `robots.txt`, `source add` discovery and blog
+  adapters (Phase 4); the enrichment queue (embedding runs inline when a
+  document is stored; concept linking and batched AI enrichment join in
+  Phases 3–4); streaming results "as they arrive" (the summary is one
+  short call; revisit with Phase 7's longer answers).
+
+## Decisions made during development
+
+Record anything that changes or refines the plan, with the reason.
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-19 | Tokenizer is custom instead of `shlex` | Only double quotes group words, so apostrophes in plain English ("what's new") work; operators `>`, `&&`, `;` are recognised outside quotes |
+| 2026-12-19 | Session entries split into `session_entries` (one per line) and `entry_steps` (one per command) | Entry numbers `#n` refer to what the user typed; steps hold each command's output for `doc` |
+| 2026-12-19 | `path_items` from PLAN.md §6 split into `path_documents` and `path_concepts` | Documents and learning progress have different columns |
+| 2026-12-19 | Phase 0 adds a one-shot mode `vectorscout -c "<line>"` | Scripting, and a realistic start-up latency test |
+| 2026-12-19 | Commands not built yet are registered with their phase and reply "planned for Phase N" | `help`, completion and parser tests cover the full command set from day one |
+| 2026-12-20 | A line with no quotes, operators or references whose plain-English reading differs from the literal command is proposed as a translation ("teach me transformers" → `teach "transformers"`) | Natural sentences often start with a command word; bare commands like `learn attention` still run directly |
+| 2026-12-20 | Plain line-input fallback (`PlainUI`) when prompt_toolkit cannot start | Git Bash / mintty on Windows and piped input have no Windows console |
+| 2026-12-20 | Ruff line length 120 | Command catalog and pattern tables read better unwrapped |
+| 2026-12-20 | Phase 0 tests are flat `tests/test_*.py` files | REPO_STRUCTURE.md §4: they move into `unit/`, `latency/`, `citation/` folders by Phase 2 |
+| 2026-12-20 | Housekeeping commands (`help`, `exit`, `path`, `switch`, `session`, `pin`, `recall`) are not session entries on their own; `note` writes a note entry | `session new` must not land in an automatic session; the timeline shows study work, not navigation |
+| 2026-12-20 | A session is linked to a path when it records an entry there, at `session new`, or by `session link`; `switch` alone does not link (API_FLOW §6.1 said it did) | Otherwise a session gets linked to every path the user passes through, and `session list` / `recall` per path lose meaning |
+| 2026-12-20 | `Output.sets_context = False` for confirmations and the `session open` preview | References like `[1.2]` must keep pointing at the last real result |
+| 2026-12-20 | The Recorder lives in `workflows/workspace.py` (API_FLOW §3.5 named `storage/repos/sessions.py`); SQL stays in the repo | Recording also creates the automatic session and updates the active session, which is workflow logic |
+| 2026-12-20 | Added `storage/repos/app_state.py` | Active path and session need their own small repo |
+| 2026-12-20 | `recall` matches text (typed lines, notes, successful outputs) until Phase 3 links concepts | Useful now; switches to `entry_concepts` without changing the command |
+| 2026-12-20 | Deleting a merged session first restores its originals | The originals would otherwise stay archived with no way back |
+| 2026-12-20 | Times are stored in UTC and shown in local time; the automatic session is named by the local date | Matches DATABASE.md §1 and what the user sees on their clock |
+| 2026-12-20 | `host_limits.host` is a limit key; every arXiv host shares `arxiv.org` | arXiv counts all its hosts together (API, RSS, abstract pages) |
+| 2026-12-20 | The limiter's next slot is one full interval after the previous request *ended* | A slow response must not shorten the gap arXiv asks for |
+| 2026-12-20 | HTTP is synchronous httpx with a small reused thread pool (PLAN said async) | The shell is synchronous; at most two hosts are asked at once in Phase 2; each thread keeps its own SQLite connection for the limiter |
+| 2026-12-20 | Added `searches` / `search_hits` (24-hour search memo) to 0002 | API_FLOW §5 promises an identical query is not repeated within 24 h; the memo also lets another path reuse the hits without a request |
+| 2026-12-20 | A search is re-sent only when no identical query was answered in the last 24 hours (PLAN's "fewer than 8 good results" rule dropped) | Simpler and never repeats a request; a failed provider is not remembered, so it is asked again next time |
+| 2026-12-20 | Semantic Scholar papers are kept only with an abstract and an arXiv ID or DOI | Citation contract: every paper has an arXiv ID or DOI; an abstract is needed to cite anything |
+| 2026-12-20 | `documents` also checks for a non-empty title and an `http(s)` URL | Citation contract in the schema, not only "non-empty" |
+| 2026-12-20 | Answer schemas are sent as structured outputs (`output_config.format`) with `effort` low (small tier) or medium (mid tier); no sampling parameters | Replies always parse; effort controls cost; current models reject sampling parameters |
+| 2026-12-20 | A retry is a fresh single-turn request with the rejection reason, not a continued conversation | Cheaper and avoids replaying thinking blocks |
+| 2026-12-20 | Mid-tier (Sonnet) calls send `fallbacks: "default"` (server-side refusal fallback, beta) | Recommended for current Sonnet/Opus models; small-tier Haiku has no server-side fallback |
+| 2026-12-20 | `search` still collects and lists papers without credentials, or when the summary is rejected twice (step `ok` with a warning) | The library is the main result; the summary is the only AI part |
+| 2026-12-20 | The AI SDK is imported only if credentials are possible, and in the background (at shell start and when `search` begins) | Its import takes 3.5–4 s; it now overlaps with fetching and embedding |
+| 2026-12-20 | The search stack is built on first use, not at start-up | Keeps shell start under 1 s (httpx import alone is ~0.2 s) |
+| 2026-12-20 | Credentials message leads with `ant auth login`, then `ANTHROPIC_API_KEY` | The SDK reads login profiles; no key needs pasting |
+| 2026-12-20 | Tests fake HTTP with httpx's `MockTransport` (FakeWeb) instead of respx | No global patching; the same transport object records requests and times; respx removed |
+| 2026-12-20 | Hand-written samples live in `tests/fixtures` and say so; real responses live in `tests/api/recordings` | Semantic Scholar's public pool answered 429 and the arXiv RSS feed is empty at weekends when recording |
+| 2026-12-20 | Next-step suggestions for `search` are added by the command handler, not the workflow | Suggestions are command syntax; workflows must not import `guidance/` (layering rule 7) |
+| 2026-12-20 | AI provider is a setting; Gemini is the default, Claude stays as an option | The user asked for Gemini and for the choice to stay flexible; Ollama later fits as a third backend |
+| 2026-12-20 | Gemini defaults are `gemini-3.5-flash-lite` (small) and `gemini-3.5-flash` (mid), thinking level `minimal` / `low` | Gemini 2.5 answers 404 for new keys; Google points to 3.5 Flash-Lite; Flash-Lite rejects `thinking_budget`. Cost first: summaries of given evidence need little reasoning |
+| 2026-12-20 | Gemini 429s are reported at once, not retried | Free-tier quotas are per minute and per day; waiting inside a command would only stall the shell |
+| 2026-12-20 | API keys will be set by a `key` command (OS keyring) at the end of the app; `.env` stays for development | The user asked for this once the app is done |
