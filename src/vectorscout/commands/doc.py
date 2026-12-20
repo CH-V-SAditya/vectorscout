@@ -70,6 +70,9 @@ def _result(res: DocResult) -> Output:
     if res.images:
         pieces.append(f"{res.images} image{'s' if res.images != 1 else ''}")
     out.blocks.append(Note(" · ".join(pieces)))
+    if res.left_out:
+        out.blocks.append(Note(f"Made without the knowledge store (no foundations-first order, links between concepts "
+                               f"or images): {res.left_out}.", tone="warning"))
     if res.skipped_images:
         shown = "; ".join(res.skipped_images[:3]) + ("…" if len(res.skipped_images) > 3 else "")
         out.blocks.append(Note(f"{len(res.skipped_images)} image(s) left out: {shown}", tone="warning"))
@@ -80,13 +83,19 @@ def cmd_doc(ctx: CommandContext) -> Output:
     from vectorscout.workflows.doc import DocError, DocWorkflow
     from vectorscout.workflows.workspace import WorkspaceError
 
+    if ctx.step.target is not None:  # the executor would make one identical document per item
+        raise CommandError('`doc` takes no [n] reference: it uses the outputs before it on the line. '
+                           'Example: scan > doc "Stories"')
     scope, title = parse(list(ctx.step.args))
     folder = ctx.services.documents_dir
     if folder is None:
         raise CommandError("`doc` needs a documents folder, which is unavailable in this run.")
-    graphs = ctx.services.graph if ctx.services.stack_factory is not None else None
-    flow = DocWorkflow(ctx.services.workspace, graphs.knowledge if graphs else None,
-                       graphs.fetch if graphs else None, folder, ctx.services.notify)
+
+    def connect():
+        graphs = ctx.services.graph  # builds the shell's stack on first use
+        return (graphs.knowledge, graphs.fetch) if graphs is not None else (None, None)
+
+    flow = DocWorkflow(ctx.services.workspace, None, None, folder, ctx.services.notify, connect=connect)
     path = ctx.state.path
     try:
         res = flow.make(scope, title, line_outputs=ctx.line_outputs, last_output=ctx.state.last_output,

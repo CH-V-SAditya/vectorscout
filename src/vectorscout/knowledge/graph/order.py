@@ -151,23 +151,3 @@ def order_set(nodes: list[str], before: Iterable[tuple[str, str]]) -> list[str]:
     placed = set(out)
     return out + [n for n in nodes if n not in placed]
 
-
-def direct_links(pairs: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Drop (a, c) when a path a → b → … → c also exists: a map shows only the steps between neighbours."""
-    pairs = sorted(set(pairs))
-    succ: dict[str, set[str]] = defaultdict(set)
-    for a, b in pairs:
-        succ[a].add(b)
-
-    def reaches(start: str, goal: str, skip: tuple[str, str]) -> bool:
-        seen, todo = {start}, [n for n in succ[start] if (start, n) != skip]
-        while todo:
-            node = todo.pop()
-            if node == goal:
-                return True
-            if node not in seen:
-                seen.add(node)
-                todo.extend(succ[node])
-        return False
-
-    return [(a, b) for a, b in pairs if not reaches(a, b, (a, b))]

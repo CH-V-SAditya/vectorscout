@@ -32,8 +32,8 @@ tables can be re-scored without new API calls.
 | | |
 | --- | --- |
 | Status | Phases 0–9 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents); Phases 10–11 planned |
-| Code | Python 3.12, about 15,700 lines of source and 8,300 lines of tests (all lines of the `.py` files) |
-| Tests | 682 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
+| Code | Python 3.12, about 15,600 lines of source and 8,400 lines of tests (all lines of the `.py` files) |
+| Tests | 687 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
 | Data | Wikidata, Wikipedia, arXiv, Semantic Scholar, Hugging Face, five blogs, Tavily web search |
 | Storage | One local SQLite file: documents, full-text search, vectors (sqlite-vec), the concept graph, caches, the fetch queue |
@@ -249,8 +249,24 @@ Commands never fetch, query or call a model directly; they call workflows.
 
 ### 4.2 Problems found along the way
 
-Each problem below was found by a test, a measurement or a live run, and
-the fix is in the code:
+Each problem below was found by a test, a measurement, a live run or a code
+review, and the fix is in the code:
+
+- **A code review of Phase 9** (Claude Code's `/code-review`) found six bugs
+  the tests had missed, each now covered by a test:
+  - study notes spanning sessions were ordered by entry number, which
+    restarts in every session;
+  - `teach X > doc [1-2]` made one identical PDF per item;
+  - the 5 MB image cap was checked only after the whole body was in memory;
+  - the six-second image budget did not cover robots.txt or the wait for a
+    host's slot;
+  - a knowledge-store failure stopped even a plain session document;
+  - a tall concept map could print taller than the page.
+- **Dead code:** a sweep (vulture, then each candidate checked by hand)
+  removed about 30 unused functions, constants and fields, among them a
+  table write nothing read (`concept_importance`). Helpers only tests used
+  moved into the tests. The same sweep found that `fetch_log` was never
+  pruned; it is now kept to 30 days as designed.
 
 - **A withheld answer leaked:** the "summary not shown" message quoted the
   uncited sentence it had rejected. Errors no longer quote rejected text.
@@ -647,7 +663,7 @@ On reflection, it was too big for the MVP:
   - Terms of service were read before any provider was integrated, and
     Google grounding was rejected on them.
 - **Tests that mean something:**
-  - 682 automated tests, written to fail when the feature is broken;
+  - 687 automated tests, written to fail when the feature is broken;
   - recorded real responses for API tests;
   - a guard that fails any test that touches the network;
   - latency budgets;

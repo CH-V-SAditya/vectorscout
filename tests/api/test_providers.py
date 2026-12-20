@@ -21,7 +21,7 @@ from vectorscout.fetch.pipeline import FetchPipeline, limit_intervals
 from vectorscout.storage.db import Database
 from vectorscout.storage.repos import fetch_state
 
-from conftest import FakeClock, FakeWeb, recording
+from conftest import FakeClock, FakeWeb, all_sources, fetch_log, host_row, recording
 
 
 @pytest.fixture
@@ -115,13 +115,13 @@ def test_search_asks_each_provider_once_with_the_right_request(make_pipeline, we
     assert "x-api-key" not in s2_req.headers
     for req in web.requests:
         assert req.headers["user-agent"].startswith("VectorScout/")
-    assert {r["host"] for r in fetch_state.fetch_log(db.conn)} == {"export.arxiv.org", "api.semanticscholar.org"}
+    assert {r["host"] for r in fetch_log(db.conn)} == {"export.arxiv.org", "api.semanticscholar.org"}
 
 
 def test_semantic_scholar_key_is_sent_and_raises_the_rate(make_pipeline, web, db):
     make_pipeline(web, s2_key="k123").search_papers("quantization", providers=("semantic_scholar",))
     assert web.requests[0].headers["x-api-key"] == "k123"
-    assert fetch_state.host_row(db.conn, "api.semanticscholar.org")["min_interval_ms"] == 1000
+    assert host_row(db.conn, "api.semanticscholar.org")["min_interval_ms"] == 1000
 
 
 def test_repeated_arxiv_searches_keep_the_3_second_gap(make_pipeline, web, clock):
@@ -141,7 +141,7 @@ def test_429_from_the_shared_pool_backs_off_and_is_reported(make_pipeline, db, c
     results = {r.provider: r for r in make_pipeline(web).search_papers("quantization")}
     assert len(results["arxiv"].documents) == 8, "one provider failing does not stop the other"
     assert "Semantic Scholar asked us to slow down" in results["semantic_scholar"].problem
-    row = fetch_state.host_row(db.conn, "api.semanticscholar.org")
+    row = host_row(db.conn, "api.semanticscholar.org")
     assert row["backoff_level"] == 1 and row["backoff_until_ms"] > clock()
     # During the backoff the host is not asked at all.
     before = len(web.requests)
@@ -154,7 +154,7 @@ def test_503_with_retry_after_is_honoured(make_pipeline, db, clock):
                              httpx.Response(503, headers={"Retry-After": "300"}))
     res = make_pipeline(web).search_papers("x", providers=("arxiv",))[0]
     assert "5 min" in res.problem
-    assert fetch_state.host_row(db.conn, "arxiv.org")["backoff_until_ms"] == clock() + 300_000
+    assert host_row(db.conn, "arxiv.org")["backoff_until_ms"] == clock() + 300_000
 
 
 @pytest.mark.parametrize("error, text", [
@@ -165,7 +165,7 @@ def test_timeouts_and_network_errors_are_reported_and_logged(make_pipeline, db, 
     web = FakeWeb(clock).add("https://export.arxiv.org/api/query", error)
     res = make_pipeline(web).search_papers("x", providers=("arxiv",))[0]
     assert "arXiv could not be reached" in res.problem and text in res.problem
-    log = fetch_state.fetch_log(db.conn)
+    log = fetch_log(db.conn)
     assert log[-1]["status"] is None and log[-1]["error"]
 
 
@@ -220,11 +220,11 @@ def test_repeated_failures_pause_a_source(make_pipeline, db, clock):
 
 
 def test_default_sources_and_limits_are_installed(db):
-    names = {r["name"] for r in fetch_state.all_sources(db.conn)}
+    names = {r["name"] for r in all_sources(db.conn)}
     assert {"MarkTechPost", "KDnuggets", "Hugging Face Blog", "OpenAI News", "Ahead of AI",
             "arXiv cs.AI", "arXiv cs.LG", "arXiv cs.CL", "Hugging Face Daily Papers"} == names
-    assert fetch_state.host_row(db.conn, "arxiv.org")["min_interval_ms"] == 3000
-    assert all(r["poll_interval_s"] >= 3600 for r in fetch_state.all_sources(db.conn))
+    assert host_row(db.conn, "arxiv.org")["min_interval_ms"] == 3000
+    assert all(r["poll_interval_s"] >= 3600 for r in all_sources(db.conn))
 
 
 def test_fake_clock_helper_is_sane():

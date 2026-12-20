@@ -1,7 +1,7 @@
 import pytest
 from pydantic import Field
 
-from vectorscout.ai.schemas import AnswerSchema, ReplyError, parse_reply, parse_with_retry
+from vectorscout.ai.schemas import AnswerSchema, ReplyError, parse_reply
 from vectorscout.ai.templates import COMMON_RULES, TEMPLATES
 
 
@@ -20,29 +20,6 @@ def test_parse_reply_accepts_fenced_json():
 def test_parse_reply_rejects_bad_replies(bad):
     with pytest.raises(ReplyError):
         parse_reply(WorkingAnswer, bad)
-
-
-def test_retry_once_with_feedback():
-    feedback_seen = []
-
-    def ask(feedback):
-        feedback_seen.append(feedback)
-        return "oops" if feedback is None else GOOD
-
-    assert len(parse_with_retry(WorkingAnswer, ask).steps) == 6
-    assert feedback_seen[0] is None and "JSON" in feedback_seen[1]
-
-
-def test_gives_up_after_one_retry():
-    attempts = []
-
-    def ask(feedback):
-        attempts.append(feedback)
-        return "still wrong"
-
-    with pytest.raises(ReplyError, match="2 attempts"):
-        parse_with_retry(WorkingAnswer, ask)
-    assert len(attempts) == 2
 
 
 def test_templates_carry_common_rules_and_limits():

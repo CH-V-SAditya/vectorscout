@@ -58,10 +58,8 @@ class GraphReport:
     built_online: bool = False
     links_added: int = 0
     checked: int = 0  # uncertain links answered by the AI in this run
-    from_cache: int = 0  # ... answered earlier
     proposed: int = 0  # concepts whose links the model proposed in this run
     researched: int = 0  # ... researched from sources, because the model did not know them
-    links_proposed: int = 0  # links added or confirmed by proposals
     searched: int = 0  # web searches made in this run (one Tavily credit each)
     search_failed: bool = False  # no more searches this run (rate limit, refused key, credits used up)
     problems: list[str] = field(default_factory=list)
@@ -148,9 +146,8 @@ class GraphWorkflow:
             report.problems.append(f"The AI could not propose links this time ({exc})")
             return
         for proposal in proposals:
-            result = self.graph.apply_proposal(proposal, f"ai:{model}")
+            self.graph.apply_proposal(proposal, f"ai:{model}")
             self.graph.remember_proposal(proposal, "links", version, model)
-            report.links_proposed += result.agreed + result.added + result.reversed + result.related
         report.proposed += len(proposals)
 
     def _research_round(self, concept_id: str, report: GraphReport) -> None:
@@ -231,10 +228,9 @@ class GraphWorkflow:
         report.problems += [p for p in result.problems if p not in report.problems]
         if result.proposal is None:
             return  # nothing to go on, or the call failed: the structural graph stands; tried again next time
-        links = self.graph.apply_proposal(result.proposal, f"ai:{result.model}", kind="ai_research")
+        self.graph.apply_proposal(result.proposal, f"ai:{result.model}", kind="ai_research")
         self.graph.remember_proposal(result.proposal, "links_sourced", version, result.model)
         report.researched += 1
-        report.links_proposed += links.agreed + links.added + links.reversed + links.related
 
     def _research_evidence(self, row, report: GraphReport) -> list[Evidence]:
         """What VectorScout already has: the Wikipedia lead (unless switched off) and stored papers and posts."""
@@ -251,7 +247,7 @@ class GraphWorkflow:
             if intro:
                 doc = DocumentRow(-1, "encyclopedia", f"{title} (Wikipedia)", row.wikipedia_url, "Wikipedia", [],
                                   None, None, {})
-                evidence.append(Evidence(doc, -1, intro, 0.0, True))
+                evidence.append(Evidence(doc, -1, intro, 0.0))
         docs = self.knowledge.documents_mentioning(row.id)[:RESEARCH_DOCS]
         return evidence + self.knowledge.lead_evidence(docs)
 
@@ -279,7 +275,6 @@ class GraphWorkflow:
                 cached = self.graph.cached_check(pair.key)
                 if cached is not None:
                     self.graph.apply_check(pair, cached.get("first"), cached.get("model", "cached"), remember=False)
-                    report.from_cache += 1
                 elif not has_proposal(pair.post.id):
                     fresh.append(pair)
             if not fresh or self.ai_off or calls >= MAX_CHECK_CALLS:

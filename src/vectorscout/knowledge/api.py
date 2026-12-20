@@ -187,9 +187,9 @@ class KnowledgeAPI:
             except EmbeddingUnavailable as exc:
                 self.embedding_problem = str(exc)
         chosen = retrieval.diversify(retrieval.fuse(keyword, vector), k)
-        rows = docs_repo.get_many(conn, [hit.document_id for hit, _, _ in chosen])
-        return [Evidence(rows[hit.document_id], hit.chunk_id, hit.text, score, kw)
-                for hit, score, kw in chosen if hit.document_id in rows]
+        rows = docs_repo.get_many(conn, [hit.document_id for hit, _ in chosen])
+        return [Evidence(rows[hit.document_id], hit.chunk_id, hit.text, score)
+                for hit, score in chosen if hit.document_id in rows]
 
     # -- concepts (P3) ---------------------------------------------------------------
 
@@ -201,9 +201,6 @@ class KnowledgeAPI:
         """Link concepts in chunks not read yet (these documents, or this path's). Close calls are returned."""
         chunks = concept_repo.unlinked_chunks(self.db.conn, document_ids, path_id, limit)
         return self._link(chunks)
-
-    def relink(self, chunks: Sequence[ChunkText]) -> LinkReport:
-        return self._link(list(chunks))
 
     def _link(self, chunks: list[ChunkText]) -> LinkReport:
         report = LinkReport(chunks=len(chunks))
@@ -309,12 +306,6 @@ class KnowledgeAPI:
     def known_concepts(self, ids: Iterable[str]) -> set[str]:
         return set(self.concepts.get_many(ids))
 
-    def concepts_in(self, document_ids: Sequence[int], n: int = 8) -> list[tuple[ConceptRow, int]]:
-        """The concepts these documents mention most widely: (concept, number of documents)."""
-        counted = concept_repo.concepts_in_documents(self.db.conn, list(document_ids))
-        rows = self.concepts.get_many(cid for cid, _ in counted[: n * 2])
-        return [(rows[cid], k) for cid, k in counted if cid in rows][:n]
-
     def documents_mentioning(self, concept_id: str) -> list[int]:
         return concept_repo.documents_of(self.db.conn, concept_id)
 
@@ -324,7 +315,7 @@ class KnowledgeAPI:
         conn = self.db.conn
         found = concept_repo.chunks_mentioning(conn, concept_id, k)
         rows = docs_repo.get_many(conn, [d for d, _, _ in found])
-        return [Evidence(rows[d], chunk, text, 0.0, True) for d, chunk, text in found if d in rows]
+        return [Evidence(rows[d], chunk, text, 0.0) for d, chunk, text in found if d in rows]
 
     # -- feeds and stories (P4) ----------------------------------------------------------
 
@@ -384,7 +375,7 @@ class KnowledgeAPI:
         conn = self.db.conn
         rows = docs_repo.get_many(conn, document_ids)
         chunks = docs_repo.first_chunks(conn, list(rows))
-        return [Evidence(rows[d], chunks[d][0], chunks[d][1], 0.0, True) for d in document_ids
+        return [Evidence(rows[d], chunks[d][0], chunks[d][1], 0.0) for d in document_ids
                 if d in rows and d in chunks]
 
     def topic_names(self, topic: str) -> list[str]:

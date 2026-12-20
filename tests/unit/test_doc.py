@@ -345,3 +345,53 @@ def test_a_course_document_has_a_concept_map_of_the_course(search_shell, built):
     assert data["map"] is not None and "1 diagram" in out.blocks[1].text, "every teach document has a diagram"
     _, _ = saved(shell, 'teach transformer --restart > doc "Lesson one"')  # lesson 1 lists the plan
     assert [f["file"] for p in output_parts(built[-1]) for f in p["figures"]] == ["map-1.png"]
+
+
+# -- review findings (2026-12-20) ------------------------------------------------------------------------
+
+
+def test_study_notes_across_sessions_keep_reading_order_and_label_entries_with_their_session(search_shell):
+    shell = shell_with(search_shell, path=None)
+    flow = _flow(shell)
+    a = [Piece(_out("learn", "transformer", f"transformer {i}"), seq=i, session="day one") for i in (1, 5)]
+    b = [Piece(_out("deep", "transformer", "transformer, in depth"), seq=2, session="day two"),
+         NotePiece("transformer notes from day two", seq=1, session="day two")]
+    doc = flow.study_notes("Path", a + b)  # session order, as `doc path` collects them
+    parts = doc.sections[0].parts
+    assert [getattr(p, "text", None) or p.output.title for p in parts] == [
+        "transformer 1", "transformer 5", "transformer, in depth", "transformer notes from day two"
+    ], "entry numbers restart per session: reading order, not #n, decides"
+    assert parts[-1].meta == "day two #1"
+
+
+def test_doc_refuses_item_references_instead_of_making_one_copy_per_item(search_shell):
+    shell = shell_with(search_shell)
+    run_ok(shell, "teach transformer")
+    message = failure(shell, "teach transformer > doc [1-2]")  # without the guard: two identical PDFs
+    assert "takes no [n] reference" in message
+    assert not list((shell.settings.home / "documents").glob("*.pdf"))
+
+
+def test_a_document_is_still_made_when_the_knowledge_store_cannot_be_opened(search_shell, built):
+    shell = course(search_shell, 1)
+
+    def broken():
+        raise RuntimeError("embedding model missing")
+
+    shell.services._stack = None
+    shell.services.stack_factory = broken
+    out, _ = saved(shell, 'doc session "Without the store"')
+    assert "Made without the knowledge store" in out.blocks[-1].text
+    assert "embedding model missing" in out.blocks[-1].text
+    assert len(output_parts(built[-1])) == 1 and built[-1]["bibliography"], "lessons and sources kept"
+
+
+def test_a_tall_concept_map_wraps_and_never_prints_taller_than_the_page(tmp_path):
+    from vectorscout.documents.diagrams import MAX_PRINT_HEIGHT_IN, TEXT_WIDTH_IN, concept_map, page_width
+
+    nodes = [(f"c{i}", f"concept number {i}") for i in range(30)]  # no links: all in one level
+    width, height = concept_map(nodes, [], tmp_path / "tall.png")
+    share = page_width(width, height)
+    printed_height = height * (share / 100 * TEXT_WIDTH_IN) / width
+    assert printed_height <= MAX_PRINT_HEIGHT_IN and height < 9
+    assert share >= 50, "wrapping keeps it wide enough to read"

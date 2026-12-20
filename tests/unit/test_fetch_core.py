@@ -23,7 +23,7 @@ from vectorscout.fetch.normalize import (
 from vectorscout.storage.db import Database
 from vectorscout.storage.repos import fetch_state
 
-from conftest import FakeClock
+from conftest import FakeClock, host_row
 
 
 @pytest.fixture
@@ -141,7 +141,7 @@ def test_backoff_doubles_then_caps_and_success_resets(db, clock):
     assert waits[:4] == [60_000, 120_000, 240_000, 480_000]
     assert max(waits) == 6 * 3600 * 1000
     limiter.succeeded("h")
-    assert fetch_state.host_row(db.conn, "h")["backoff_level"] == 0
+    assert host_row(db.conn, "h")["backoff_level"] == 0
     limiter.close()
 
 

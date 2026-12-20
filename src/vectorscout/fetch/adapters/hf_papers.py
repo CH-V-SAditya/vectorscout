@@ -11,8 +11,6 @@ import json
 from vectorscout.fetch.adapters.base import AdapterError, SourceDocument
 from vectorscout.fetch.normalize import arxiv_abs_url, arxiv_id, clean_text, iso_utc
 
-URL = "https://huggingface.co/api/daily_papers"
-
 
 def parse(text: str) -> list[SourceDocument]:
     try:

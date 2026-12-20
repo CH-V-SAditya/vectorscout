@@ -160,3 +160,85 @@ def test_offline_documents_use_saved_images_only(search_shell, web, built):
     web.add(IMAGE, httpx.ConnectError("offline"))
     make(shell, 'doc "Offline"')
     assert len(figures(built[-1])) == 1, "the saved copy is used without the network"
+
+
+# -- review findings (2026-12-20): size and time are bounded while fetching ----------------------------
+
+
+def test_an_oversized_image_is_refused_without_reading_it_whole(search_shell, web, built, monkeypatch):
+    import vectorscout.fetch.pipeline as pipeline
+
+    monkeypatch.setattr(pipeline, "IMAGE_MAX_BYTES", 1_000)
+    sent: list[int] = []
+
+    def chunks():
+        for _ in range(100):  # 100 kB, sent without a Content-Length
+            sent.append(1)
+            yield b"\x00" * 1_000
+
+    web.add(IMAGE, lambda req: httpx.Response(200, content=chunks(), headers={"content-type": "image/png"}))
+    shell = course_shell(search_shell, 0)
+    cited_post(shell)
+    out = make(shell)
+    assert "larger than" in out.blocks[-1].text and figures(built[-1]) == []
+    assert len(sent) <= 3, "reading stopped once the body passed the limit"
+
+
+def test_a_declared_length_over_the_limit_is_refused_before_the_body(search_shell, web, built, monkeypatch):
+    import vectorscout.fetch.pipeline as pipeline
+
+    monkeypatch.setattr(pipeline, "IMAGE_MAX_BYTES", 1_000)
+    web.add(IMAGE, httpx.Response(200, content=b"\x00" * 5_000, headers={"content-type": "image/png"}))
+    shell = course_shell(search_shell, 0)
+    cited_post(shell)
+    assert "larger than" in make(shell).blocks[-1].text
+
+
+def test_no_time_left_means_no_request(search_shell, web):
+    shell = course_shell(search_shell, 0)
+    from vectorscout.fetch.pipeline import ImageUnavailable
+
+    with pytest.raises(ImageUnavailable, match="out of time"):
+        shell.services.graph.fetch.fetch_image(IMAGE, seconds=0)
+    assert image_requests(web) == [] and not any(r.url.path == "/robots.txt" for r in web.requests)
+
+
+def test_each_image_gets_only_the_time_left_in_the_documents_budget(search_shell, tmp_path):
+    from vectorscout.workflows.doc import IMAGE_SECONDS, DocWorkflow, Scope
+
+    shell = course_shell(search_shell, 0)
+    knowledge = shell.services.graph.knowledge
+    posts = [SourceDocument(kind="blog_post", title=f"Post {i}", url=f"https://blog.example.org/t/{i}",
+                            publisher="Blog", abstract=f"Post {i}.", image_url=f"https://cdn.example.org/t/{i}.png")
+             for i in range(3)]
+    knowledge.store_documents(posts, None, "test", embed=False)
+    now = [0.0]
+    given: list[float] = []
+
+    class SlowHost:
+        def fetch_image(self, url: str, seconds: float) -> bytes:
+            given.append(seconds)
+            now[0] += 4.0  # each download takes 4 s
+            return png()
+
+    out = Output(command="learn", title="t", subject="t", blocks=[Paragraph("A [S1] B [S2] C [S3].")],
+                 sources=[Source(f"S{i + 1}", p.title, p.url) for i, p in enumerate(posts)]).finalize()
+    flow = DocWorkflow(None, knowledge, SlowHost(), tmp_path, clock=lambda: now[0])
+    res = flow.make(Scope("line"), "Timed", line_outputs=[out], last_output=None, path_id=None, path_name=None)
+    assert given == [IMAGE_SECONDS, IMAGE_SECONDS - 4.0], "the second gets what the first left"
+    assert res.images == 2 and res.skipped_images == ["cdn.example.org: out of time"]
+
+
+def test_the_fetch_log_keeps_thirty_days(search_shell):
+    """DATABASE.md §12 retention: older rows go when the fetch stack is built (the dead-code check found the
+    pruning function was never called)."""
+    shell, _ = search_shell()
+    shell.handle("path list")
+    conn = shell.db.conn
+    conn.execute("INSERT INTO fetch_log (host, url, status, bytes, not_modified, duration_ms, started_at) "
+                 "VALUES ('old.example', 'https://old.example/', 200, 1, 0, 1, '2020-01-01T00:00:00.000Z')")
+    conn.execute("INSERT INTO fetch_log (host, url, status, bytes, not_modified, duration_ms) "
+                 "VALUES ('new.example', 'https://new.example/', 200, 1, 0, 1)")
+    assert shell.services.graph is not None  # builds the stack
+    hosts = {r[0] for r in conn.execute("SELECT host FROM fetch_log")}
+    assert "old.example" not in hosts and "new.example" in hosts

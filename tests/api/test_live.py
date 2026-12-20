@@ -20,6 +20,8 @@ from vectorscout.config import load_settings
 from vectorscout.rendering.citations import citation_problems, uncited_sentences
 from vectorscout.rendering.model import ItemList, Note, Paragraph
 
+from conftest import fetch_log
+
 pytestmark = pytest.mark.skipif(os.environ.get("VECTORSCOUT_LIVE") != "1",
                                 reason="live test: set VECTORSCOUT_LIVE=1 to run")
 
@@ -195,7 +197,7 @@ def test_live_research_graph(tmp_path):
         print(f"\nTavily: {len(found)} results in {took:.1f}s: {[r.url for r in found]}")
         assert found and all(r.url.startswith("https://") and r.content for r in found)
         assert all("wikipedia.org" not in r.url for r in found)
-        logged = [tuple(r) for r in fetch_state.fetch_log(db.conn, "api.tavily.com")]
+        logged = [tuple(r) for r in fetch_log(db.conn, "api.tavily.com")]
         assert logged and all(settings.tavily_api_key not in str(r) for r in logged), "the key is never logged"
 
         kb = KnowledgeAPI(db, HashingEmbedder())

@@ -79,10 +79,6 @@ def count(conn: sqlite3.Connection) -> int:
     return conn.execute("SELECT count(*) FROM concepts WHERE status <> 'merged'").fetchone()[0]
 
 
-def alias_count(conn: sqlite3.Connection) -> int:
-    return conn.execute("SELECT count(*) FROM aliases").fetchone()[0]
-
-
 def dictionary_version(conn: sqlite3.Connection) -> tuple[int, int, int]:
     """Changes whenever an alias is added or moved, or a concept is merged: the matcher must be rebuilt."""
     row = conn.execute("SELECT (SELECT count(*) FROM aliases), (SELECT COALESCE(max(rowid), 0) FROM aliases), "
@@ -234,19 +230,6 @@ def mention_counts(conn: sqlite3.Connection, concept_ids: Iterable[str]) -> dict
     return {r[0]: r[1] for r in rows}
 
 
-def concepts_in_documents(conn: sqlite3.Connection, document_ids: Sequence[int]) -> list[tuple[str, int]]:
-    """(concept, number of documents mentioning it), most widespread first."""
-    if not document_ids:
-        return []
-    rows = conn.execute(
-        "SELECT m.concept_id, count(DISTINCT c.document_id) AS n FROM mentions m JOIN chunks c ON c.id = m.chunk_id "
-        f"WHERE c.document_id IN ({','.join('?' * len(document_ids))}) GROUP BY m.concept_id "
-        "ORDER BY n DESC, m.concept_id",
-        list(document_ids),
-    ).fetchall()
-    return [(r[0], r[1]) for r in rows]
-
-
 def documents_of(conn: sqlite3.Connection, concept_id: str) -> list[int]:
     rows = conn.execute("SELECT DISTINCT c.document_id FROM mentions m JOIN chunks c ON c.id = m.chunk_id "
                         "WHERE m.concept_id = ? ORDER BY c.document_id", (concept_id,)).fetchall()
@@ -264,13 +247,6 @@ def chunks_mentioning(conn: sqlite3.Connection, concept_id: str, limit: int) -> 
         "SELECT doc, chunk, text FROM ranked WHERE r = 1 ORDER BY total DESC, doc DESC LIMIT ?",
         (concept_id, limit)).fetchall()
     return [(r[0], r[1], r[2]) for r in rows]
-
-
-def unbacked_provisional(conn: sqlite3.Connection) -> list[str]:
-    """Provisional concepts without a single mention: a citation-contract violation."""
-    rows = conn.execute("SELECT id FROM concepts WHERE status = 'provisional' AND NOT EXISTS "
-                        "(SELECT 1 FROM mentions m WHERE m.concept_id = concepts.id)").fetchall()
-    return [r[0] for r in rows]
 
 
 def delete_unbacked_provisional(conn: sqlite3.Connection) -> int:

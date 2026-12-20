@@ -369,9 +369,9 @@ class Workspace:
             raise WorkspaceError(f"No session named '{name}'. See them all with: session list all")
         return row
 
-    def path_session_ids(self, path_id: int) -> list[int]:
+    def path_sessions(self, path_id: int) -> list[SessionRow]:
         """The active sessions linked to a path, oldest first (`doc path`)."""
-        return sorted(s.session.id for s in session_repo.list_sessions(self.conn, path_id))
+        return sorted((s.session for s in session_repo.list_sessions(self.conn, path_id)), key=lambda r: r.id)
 
     def record_document(self, *, title: str, file_path: str, scope: str, format: str,
                         session_id: int | None) -> None:

@@ -33,7 +33,7 @@ from vectorscout.documents.model import (
     cited_urls,
     to_data,
 )
-from vectorscout.knowledge.graph.order import direct_links, order_set
+from vectorscout.knowledge.graph.order import Edge, order_set, reduce
 from vectorscout.rendering.model import ItemList, Output, output_from_dict
 
 if TYPE_CHECKING:
@@ -82,6 +82,7 @@ class Piece:
     when: str | None = None  # stored UTC time
     typed: str | None = None  # the line as typed (first step of an entry only)
     path: str | None = None
+    session: str | None = None  # entry numbers restart in each session: `doc path` labels them with it
 
 
 @dataclass
@@ -90,6 +91,7 @@ class NotePiece:
     seq: int | None = None
     when: str | None = None
     path: str | None = None
+    session: str | None = None
 
 
 @dataclass
@@ -103,6 +105,7 @@ class DocResult:
     diagrams: int
     images: int
     skipped_images: list[str] = field(default_factory=list)
+    left_out: str | None = None  # why ordering, concept links and images are missing (the store failed to open)
 
 
 def _local(stamp: str | None) -> dt.datetime | None:
@@ -118,22 +121,58 @@ def _heading(out: Output) -> str:
     return out.title or " ".join(x for x in (out.command, out.subject) if x)
 
 
+def _direct(pairs) -> list[tuple[str, str]]:
+    """(foundation, concept) pairs without the ones another route already shows."""
+    return [(e.pre, e.post) for e in reduce(Edge(a, b, 1.0) for a, b in sorted(set(pairs)))]
+
+
 def _norm(text: str) -> str:
     return " ".join(text.lower().split())
+
+
+def _ref(piece: Piece | NotePiece, sessions: bool) -> str | None:
+    """`#4`, or `2026-12-19 #4` when the document spans several sessions (each numbers its entries from 1)."""
+    if not piece.seq:
+        return None
+    return f"{piece.session} #{piece.seq}" if sessions and piece.session else f"#{piece.seq}"
 
 
 class DocWorkflow:
     def __init__(self, workspace: Workspace | None, knowledge: KnowledgeAPI | None, fetch: FetchPipeline | None,
                  folder: Path, notify: Callable[[str], None] | None = None,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic,
+                 connect: Callable[[], tuple[KnowledgeAPI | None, FetchPipeline | None]] | None = None) -> None:
+        """`connect` opens the knowledge store and fetch pipeline on first use instead (the shell's stack); if
+        that fails the document is still made, without foundations-first order, links between concepts or images."""
         self.workspace = workspace
-        self.knowledge = knowledge
-        self.fetch = fetch
+        self._knowledge = knowledge
+        self._fetch = fetch
+        self._connect = connect
+        self.left_out: str | None = None
         self.folder = folder
         self.notify = notify
         self.clock = clock
         self._resolved: dict[str, tuple[str, str] | None] = {}
         self._diagrams: dict[str, tuple] = {}  # asset name → what to draw
+
+    def _open(self) -> None:
+        if self._connect is None:
+            return
+        connect, self._connect = self._connect, None
+        try:
+            self._knowledge, self._fetch = connect()
+        except Exception as exc:  # any failure to build the stack: the document is still worth making
+            self.left_out = f"the knowledge store could not be opened ({exc.__class__.__name__}: {exc})"
+
+    @property
+    def knowledge(self) -> KnowledgeAPI | None:
+        self._open()
+        return self._knowledge
+
+    @property
+    def fetch(self) -> FetchPipeline | None:
+        self._open()
+        return self._fetch
 
     # -- 1. scope ----------------------------------------------------------------------------------
 
@@ -155,8 +194,9 @@ class DocWorkflow:
             if path_id is None:
                 raise DocError('No active path. Switch to one first (switch <path>), or use: doc session "<title>"')
             pieces: list[Piece | NotePiece] = []
-            for sid in ws.path_session_ids(path_id):
-                pieces += self._pieces([e for e in ws.timeline(sid) if e.entry.path_id == path_id])
+            for session in ws.path_sessions(path_id):
+                pieces += self._pieces([e for e in ws.timeline(session.id) if e.entry.path_id == path_id],
+                                       session.name)
             if not any(isinstance(p, Piece) for p in pieces):
                 raise DocError("This path's sessions have no outputs to put in a document yet.")
             return pieces, None, None
@@ -173,7 +213,7 @@ class DocWorkflow:
             if not pinned:
                 raise DocError("Nothing is pinned in this session. Pin entries first: pin #3")
             timeline = [e for e in timeline if e.entry.pinned or e.entry.kind == "note"]
-        pieces = self._pieces(timeline)
+        pieces = self._pieces(timeline, session.name)
         if not any(isinstance(p, Piece) for p in pieces):
             what = "These entries have" if scope.kind == "entries" else "This session has"
             raise DocError(f"{what} no outputs to put in a document (failed commands are left out).")
@@ -185,12 +225,12 @@ class DocWorkflow:
         return self.workspace
 
     @staticmethod
-    def _pieces(timeline: list[TimelineEntry]) -> list[Piece | NotePiece]:
+    def _pieces(timeline: list[TimelineEntry], session: str | None = None) -> list[Piece | NotePiece]:
         out: list[Piece | NotePiece] = []
         for t in timeline:
             e = t.entry
             if e.kind == "note":
-                out.append(NotePiece(e.typed_text, e.seq, e.created_at, e.path_name))
+                out.append(NotePiece(e.typed_text, e.seq, e.created_at, e.path_name, session))
                 continue
             if e.status not in ("ok", "partial"):
                 continue  # failed and cancelled lines are left out
@@ -199,7 +239,7 @@ class DocWorkflow:
                 if step.status != "ok" or not step.output or step.command in SKIPPED_COMMANDS:
                     continue
                 out.append(Piece(output_from_dict(step.output), e.seq, e.created_at,
-                                 e.typed_text if first else None, e.path_name))
+                                 e.typed_text if first else None, e.path_name, session))
                 first = False
         return out
 
@@ -224,13 +264,13 @@ class DocWorkflow:
         doc = Document(title=title, format="outputs")
         for p in pieces:
             if isinstance(p, NotePiece):
-                note = NotePart(p.text, f"#{p.seq}" if p.seq else None)
+                note = NotePart(p.text, _ref(p, False))
                 if doc.sections:
                     doc.sections[-1].parts.append(note)
                 else:
                     doc.sections.append(Section(NOTES, [note]))
                 continue
-            meta = f"#{p.seq} · {p.typed}" if entries and p.seq and p.typed else None
+            meta = f"{_ref(p, False)} · {p.typed}" if entries and p.seq and p.typed else None
             doc.sections.append(Section(_heading(p.output), [Part(p.output, meta=meta)]))
         return doc
 
@@ -273,14 +313,16 @@ class DocWorkflow:
         order = order_set([k for k in first_seen if k not in ("other", NOTES)], pairs)
         order += [k for k in ("other", NOTES) if k in groups]
         paths = {p.path for p in pieces if p.path}
+        sessions = len({p.session for p in pieces if p.session}) > 1
+        position = {id(p): i for i, p in enumerate(pieces)}  # reading order (entry numbers restart per session)
         doc = Document(title=title, format="study_notes", contents=True, breaks=True)
         for key in order:
-            members = sorted(groups[key], key=lambda p: p.seq or 0)
+            members = sorted(groups[key], key=lambda p: position[id(p)])
             label = ", ".join(sorted({p.path for p in members if p.path})) if len(paths) > 1 else None
             section = Section(names[key], label=label or None)
             for p in members:
                 if isinstance(p, NotePiece):
-                    section.parts.append(NotePart(p.text, f"#{p.seq}" if p.seq else None))
+                    section.parts.append(NotePart(p.text, _ref(p, sessions)))
                 else:
                     heading = _heading(p.output)
                     section.parts.append(Part(p.output, heading=None if heading == names[key] else heading))
@@ -346,7 +388,7 @@ class DocWorkflow:
         if len(found) < 2:
             return
         nodes = list(found.items())
-        links = direct_links(self._foundations_among(list(found)))
+        links = _direct(self._foundations_among(list(found)))
         doc.map = Figure("map.png", "Concept map: everything covered, foundations on the left.")
         self._diagrams["map.png"] = (doc.map, "map", nodes, links, None)
 
@@ -377,7 +419,7 @@ class DocWorkflow:
                         nodes.setdefault(item.concept_id, item.label)
         if not tree:
             ids = [n for n in nodes if not n.startswith(("subject:", "label:"))]
-            links = direct_links(self._foundations_among(ids))
+            links = _direct(self._foundations_among(ids))
         if len(nodes) < 2 or not out.subject:
             return None
         return list(nodes.items()), links, root_id
@@ -426,10 +468,10 @@ class DocWorkflow:
             path = work / name
             if kind == "map":
                 nodes, links, highlight = spec
-                inches = diagrams.concept_map(nodes, links, path, highlight=highlight)
+                size = diagrams.concept_map(nodes, links, path, highlight=highlight)
             else:
-                inches = diagrams.timeline(spec[0], path)
-            figure.width = diagrams.page_width(inches)
+                size = diagrams.timeline(spec[0], path)
+            figure.width = diagrams.page_width(*size)
             assets[name] = path
         return assets
 
@@ -466,8 +508,10 @@ class DocWorkflow:
                     continue
                 from vectorscout.fetch.pipeline import ImageUnavailable
 
+                left = deadline - self.clock()
+                fetch = self.fetch
                 try:
-                    path = cache.get(image, self.fetch.fetch_image)
+                    path = cache.get(image, lambda u, left=left, fetch=fetch: fetch.fetch_image(u, seconds=left))
                 except (ImageUnavailable, BrokenImage) as exc:
                     skipped.append(f"{host}: {exc}")
                     continue
@@ -518,7 +562,7 @@ class DocWorkflow:
                                            format=doc.format, session_id=session_id)
         return DocResult(file=file, title=title, format=doc.format, pages=pages, sections=len(doc.sections),
                          sources=len(data["bibliography"]), diagrams=len(self._diagrams), images=len(image_assets),
-                         skipped_images=skipped)
+                         skipped_images=skipped, left_out=self.left_out)
 
     @staticmethod
     def _default_title(scope: Scope, outputs: list[Piece], session: str | None, path: str | None) -> str:

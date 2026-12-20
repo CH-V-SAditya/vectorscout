@@ -27,10 +27,6 @@ _COLOURS = ["#22d3ee", "#22c5f0", "#38bdf8", "#3ba8f5", "#3b82f6", "#4f7cf5",
 BANNER_WIDTH = sum(len(_FONT[c][0]) + 1 for c in _WORD)
 
 
-def banner_lines() -> list[str]:
-    return [" ".join(_FONT[c][row] for c in _WORD) for row in range(5)]
-
-
 def render_banner(console: Console, plain: bool = False) -> None:
     hint = "Type help for commands, or just ask in plain English."
     if plain or console.width < BANNER_WIDTH + 2:

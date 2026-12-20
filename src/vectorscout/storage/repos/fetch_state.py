@@ -81,10 +81,6 @@ def clear_backoff(conn: sqlite3.Connection, host: str) -> None:
     conn.execute("UPDATE host_limits SET backoff_level = 0 WHERE host = ? AND backoff_level > 0", (host,))
 
 
-def host_row(conn: sqlite3.Connection, host: str) -> sqlite3.Row | None:
-    return conn.execute("SELECT * FROM host_limits WHERE host = ?", (host,)).fetchone()
-
-
 # -- fetch_log -------------------------------------------------------------------
 
 
@@ -101,12 +97,6 @@ def prune_fetch_log(conn: sqlite3.Connection, days: int = 30) -> int:
     cur = conn.execute("DELETE FROM fetch_log WHERE started_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)",
                        (f"-{int(days)} days",))
     return cur.rowcount
-
-
-def fetch_log(conn: sqlite3.Connection, host: str | None = None) -> list[sqlite3.Row]:
-    if host is None:
-        return list(conn.execute("SELECT * FROM fetch_log ORDER BY id"))
-    return list(conn.execute("SELECT * FROM fetch_log WHERE host = ? ORDER BY id", (host,)))
 
 
 # -- sources ---------------------------------------------------------------------
@@ -139,10 +129,6 @@ def due_sources(conn: sqlite3.Connection, now_iso: str, kinds: set[str] | None =
     return [s for s in out if kinds is None or s.kind in kinds]
 
 
-def all_sources(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    return list(conn.execute("SELECT * FROM sources ORDER BY id"))
-
-
 def record_poll(conn: sqlite3.Connection, source_id: int, *, status: int | None, next_poll_at: str,
                 etag: str | None, last_modified: str | None, failed: bool, pause_after: int = 5) -> None:
     with transaction(conn):
@@ -162,11 +148,6 @@ def source_by_name(conn: sqlite3.Connection, name: str) -> sqlite3.Row | None:
 
 def source_by_url(conn: sqlite3.Connection, url: str) -> sqlite3.Row | None:
     return conn.execute("SELECT * FROM sources WHERE url = ?", (url,)).fetchone()
-
-
-def get_source(conn: sqlite3.Connection, source_id: int) -> SourceRow | None:
-    row = conn.execute("SELECT * FROM sources WHERE id = ?", (source_id,)).fetchone()
-    return _source(row) if row else None
 
 
 def add_source(conn: sqlite3.Connection, *, name: str, kind: str, url: str, site_url: str | None, host: str,

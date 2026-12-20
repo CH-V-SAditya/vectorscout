@@ -118,10 +118,6 @@ class Address:
     start: tuple[int, ...] = ()
     end: tuple[int, ...] | None = None
 
-    @property
-    def is_multi(self) -> bool:
-        return self.all or self.end is not None
-
 
 @dataclass(frozen=True)
 class EntryRef:

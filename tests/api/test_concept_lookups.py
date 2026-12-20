@@ -26,7 +26,7 @@ from vectorscout.storage.db import Database
 from vectorscout.storage.repos import fetch_state, paths
 from vectorscout.workflows.concepts import ConceptWorkflow, LinkSummary
 
-from conftest import FakeGemini, FakeWeb, HashingEmbedder, recording
+from conftest import FakeGemini, FakeWeb, HashingEmbedder, host_row, recording
 
 KAN = "Q136697096"
 KAN_PAPER = "Q134718058"
@@ -157,7 +157,7 @@ def test_wikimedia_429_is_reported_and_backed_off(kb, make_pipeline, web, db):
     row = flow.topic_concept("Mamba", flow.start_lookup("Mamba"), summary)
     assert row is None
     assert any("Wikidata" in p and "slow down" in p for p in summary.problems)
-    assert fetch_state.host_row(db.conn, wikidata.HOST)["backoff_level"] == 1
+    assert host_row(db.conn, wikidata.HOST)["backoff_level"] == 1
     assert not kb.concept_lookup_cached("Mamba", 86400)[0], "not remembered: asked again later"
 
 

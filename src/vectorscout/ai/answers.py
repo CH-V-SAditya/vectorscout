@@ -51,7 +51,6 @@ class PrereqVerdicts(AnswerSchema):
     verdicts: list[PrereqVerdict] = Field(description="One verdict per item, in item order.")
 
 
-RELATIONS = ("part of", "variant of", "used with", "alternative to", "applied in")
 MAX_LINKS = 8
 
 
@@ -101,7 +100,6 @@ class SourcedLinks(AnswerSchema):
     related: list[SourcedRelated] = Field(description="Up to 8 closely related concepts the evidence names.")
 
 
-CATEGORIES = ("Models", "Research", "Tools", "Industry", "Infrastructure")
 
 
 class StoryCard(AnswerSchema):

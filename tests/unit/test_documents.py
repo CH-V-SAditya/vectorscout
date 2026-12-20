@@ -198,7 +198,7 @@ def test_fts_queries_are_safe_and_fusion_rewards_agreement():
     kw = [ChunkHit(1, 1, "a", -2.0), ChunkHit(2, 2, "b", -1.0)]
     vec = [ChunkHit(2, 2, "b", 0.1), ChunkHit(3, 3, "c", 0.2)]
     fused = fuse(kw, vec)
-    assert fused[0][0].chunk_id == 2 and fused[0][2] is True
+    assert fused[0][0].chunk_id == 2, "found by both ranks first"
 
 
 def test_chunking_keeps_abstracts_whole_and_overlaps_long_text():

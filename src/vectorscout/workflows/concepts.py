@@ -113,7 +113,7 @@ class ConceptWorkflow:
         evidence: list[Evidence] = []
         for c in calls:
             if c.chunk.document_id in docs and all(e.chunk_id != c.chunk.id for e in evidence):
-                evidence.append(Evidence(docs[c.chunk.document_id], c.chunk.id, c.chunk.text, 0.0, True))
+                evidence.append(Evidence(docs[c.chunk.document_id], c.chunk.id, c.chunk.text, 0.0))
         sid = {ne.evidence.chunk_id: ne.id for ne in prompts.number_evidence(evidence)}
         lines = ["Which concept does each name mean in its passage?"]
         options: dict[int, set[str]] = {}

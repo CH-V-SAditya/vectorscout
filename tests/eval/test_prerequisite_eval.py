@@ -437,7 +437,7 @@ def research_scored(home: Path) -> dict[str, tuple[Score, Score]]:
                     if intro:
                         doc = DocumentRow(-1, "encyclopedia", f"{title} (Wikipedia)", row.wikipedia_url,
                                           "Wikipedia", [], None, None, {})
-                        base = [Evidence(doc, -1, intro, 0.0, True)]
+                        base = [Evidence(doc, -1, intro, 0.0)]
                 start = time.perf_counter()
                 result = ResearchGraph(flow.ai, pipe, flow._resolve, exclude_wikipedia=lead).run(
                     cid, row.label, row.description, base)

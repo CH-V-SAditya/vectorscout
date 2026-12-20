@@ -15,10 +15,9 @@ from __future__ import annotations
 import os
 import re
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 
 from rich.console import Console, Group, RenderableType
-from rich.live import Live
 from rich.panel import Panel
 from rich.table import Table as RichTable
 from rich.text import Text
@@ -255,18 +254,3 @@ class Renderer:
             return
         style = {"error": "bold red", "warning": "yellow", "success": "green", "dim": "dim"}.get(tone, "")
         self.console.print(styled(text, style))
-
-    def stream(self, chunks: Iterable[str]) -> str:
-        """Show text as it arrives (long AI replies). Returns the full text."""
-        received: list[str] = []
-        if self.plain:
-            for chunk in chunks:
-                received.append(chunk)
-                self.console.print(chunk, end="", markup=False, highlight=False, soft_wrap=True)
-            self.console.print()
-            return "".join(received)
-        with Live(Text(), console=self.console, refresh_per_second=12, transient=False) as live:
-            for chunk in chunks:
-                received.append(chunk)
-                live.update(styled("".join(received)))
-        return "".join(received)

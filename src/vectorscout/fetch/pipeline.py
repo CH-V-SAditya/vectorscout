@@ -26,7 +26,7 @@ from urllib.parse import urlsplit
 from vectorscout.fetch import discovery, robots, scheduler
 from vectorscout.fetch.adapters import arxiv, feeds, hf_papers, semantic_scholar, tavily, wikidata, wikipedia, wordpress
 from vectorscout.fetch.adapters.base import AdapterError, SourceDocument
-from vectorscout.fetch.http import FetchError, HttpClient
+from vectorscout.fetch.http import FetchError, HttpClient, TooLarge
 from vectorscout.fetch.limiter import RateLimited
 from vectorscout.fetch.normalize import limit_key
 from vectorscout.storage.db import Database
@@ -37,7 +37,6 @@ PROVIDER_NAMES = {"arxiv": "arXiv", "semantic_scholar": "Semantic Scholar", "wik
                   "wikipedia": "Wikipedia", "tavily": "Tavily"}
 SITE_KINDS = {"rss", "atom", "wordpress"}  # websites: robots.txt applies
 BUILT_KINDS = {"arxiv_rss", "hf_daily_papers", *SITE_KINDS}
-MAX_PARALLEL_HOSTS = 4
 NEW_SOURCE_INTERVAL_S = 6 * 3600
 
 ARXIV_INTERVAL_MS = 3000
@@ -262,16 +261,26 @@ class FetchPipeline:
 
     # -- images for `doc` (P9) ---------------------------------------------------------------
 
-    def fetch_image(self, url: str) -> bytes:
+    def fetch_image(self, url: str, seconds: float = 6.0) -> bytes:
         """The bytes of a source's image, fetched like any page: robots.txt, the host's limit, the fetch log.
-        Raises ImageUnavailable with the reason."""
+        Everything (robots.txt, waiting for the host, the download) fits in `seconds`; the body is read only up to
+        IMAGE_MAX_BYTES. Raises ImageUnavailable with the reason."""
+        deadline = time.monotonic() + seconds
         host = urlsplit(url).hostname or ""
         if urlsplit(url).scheme not in ("http", "https") or not host:
             raise ImageUnavailable("not a web address")
-        if not self.robots_rules(url).allows(url):
+        if seconds <= 0:
+            raise ImageUnavailable("out of time")
+        if not self.robots_rules(url, time_left_s=seconds).allows(url):
             raise ImageUnavailable(f"the robots.txt of {host} does not allow it")
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise ImageUnavailable(f"{host}: out of time")
         try:
-            res = self.http.get(url, headers={"Accept": IMAGE_ACCEPT}, max_wait_ms=6_000)
+            res = self.http.get(url, headers={"Accept": IMAGE_ACCEPT}, max_wait_ms=int(left * 1000),
+                                timeout_s=left, max_bytes=IMAGE_MAX_BYTES)
+        except TooLarge as exc:
+            raise ImageUnavailable(f"the image from {host} is {exc.args[0].split(': ', 1)[-1]}") from exc
         except FetchError as exc:
             raise ImageUnavailable(str(exc)) from exc
         except RateLimited as exc:
@@ -279,31 +288,33 @@ class FetchPipeline:
         kind = res.headers.get("content-type", "").split(";")[0].strip().lower()
         if not kind.startswith("image/") or not res.content:
             raise ImageUnavailable(f"{host} did not send an image")
-        if len(res.content) > IMAGE_MAX_BYTES:
-            raise ImageUnavailable(f"the image from {host} is larger than {IMAGE_MAX_BYTES // 1_000_000} MB")
         return res.content
 
     # -- robots.txt ----------------------------------------------------------------------
 
-    def fetch_robots(self, url: str) -> tuple[str, int | None, str]:
-        """(host, status, body) of the site's robots.txt; status None when it could not be reached."""
+    def fetch_robots(self, url: str, time_left_s: float | None = None) -> tuple[str, int | None, str]:
+        """(host, status, body) of the site's robots.txt; status None when it could not be reached (or not within
+        `time_left_s`)."""
         host = urlsplit(url).hostname or ""
+        wait_ms = 10_000 if time_left_s is None else max(0, min(10_000, int(time_left_s * 1000)))
         try:
-            res = self.http.get(robots.robots_url(url), max_wait_ms=10_000)
+            res = self.http.get(robots.robots_url(url), max_wait_ms=wait_ms, timeout_s=time_left_s)
             return host, res.status, res.text
         except FetchError as exc:
             return host, exc.status, ""
         except RateLimited:
             return host, None, ""
 
-    def robots_rules(self, url: str, max_age_s: int = robots.MAX_AGE_S) -> robots.Rules:
+    def robots_rules(self, url: str, max_age_s: int = robots.MAX_AGE_S, *,
+                     time_left_s: float | None = None) -> robots.Rules:
         """Cached rules for the URL's host (fetched and stored when missing or older than a day)."""
         host = urlsplit(url).hostname or ""
         cached = fetch_state.robots_get(self.db.conn, host, max_age_s)
         if cached is not None:
             return robots.Rules(*cached)
-        host, status, body = self.fetch_robots(url)
-        self._store_robots(host, status, body)
+        host, status, body = self.fetch_robots(url, time_left_s)
+        if status is not None or time_left_s is None:  # a check cut short by its time limit is not remembered
+            self._store_robots(host, status, body)
         return robots.Rules(status, body)
 
     def _store_robots(self, host: str, status: int | None, body: str) -> None:

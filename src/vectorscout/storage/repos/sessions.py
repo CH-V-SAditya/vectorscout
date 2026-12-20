@@ -10,9 +10,6 @@ from typing import Any
 from vectorscout.storage.db import transaction
 from vectorscout.storage.repos.paths import NOW, NameTaken
 
-ENTRY_STATUSES = ("ok", "partial", "failed", "cancelled")
-STEP_STATUSES = ("ok", "failed", "skipped", "withheld")
-
 
 @dataclass(frozen=True)
 class SessionRow:
@@ -186,11 +183,6 @@ def link(conn: sqlite3.Connection, session_id: int, path_id: int, kind: str = "a
 def unlink(conn: sqlite3.Connection, session_id: int, path_id: int) -> bool:
     cur = conn.execute("DELETE FROM session_paths WHERE session_id = ? AND path_id = ?", (session_id, path_id))
     return cur.rowcount > 0
-
-
-def linked_path_ids(conn: sqlite3.Connection, session_id: int) -> list[int]:
-    rows = conn.execute("SELECT path_id FROM session_paths WHERE session_id = ? ORDER BY path_id", (session_id,))
-    return [r["path_id"] for r in rows]
 
 
 # -- entries and steps ----------------------------------------------------------

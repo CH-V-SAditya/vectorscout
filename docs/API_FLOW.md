@@ -616,24 +616,31 @@ session entry (Phase 9's `doc` builds the course document from them).
    [name] | path. R session_entries + entry_steps.output_json via Workspace.timeline: steps with status ok
    only, entries ok or partial, notes; `doc`, `help` and `stop` outputs left out.
    doc path: every active session linked to the path, only the entries recorded in that path.
+   A [n] reference before `doc` is refused (it would make one identical PDF per item).
 2. study notes: subject → concept (KnowledgeAPI.resolve_concept, exact) → one group per concept (else per
    subject) → groups ordered by graph.foundations_among(covered concepts, 3 levels) with order.order_set
    (first-seen order otherwise) → the later of two outputs with the same command and title kept → notes go to
    the group whose concept they name, else after the output they followed. Path label per group when the
-   session spans several paths.
+   session spans several paths. Order and note labels follow the timeline (entry numbers restart per
+   session; a note's entry is shown as "<session> #n" when the document spans sessions).
    journal: one section per local day; each entry with #n, time and the command typed.
    outputs (line, last, entries, pinned): one section per output.
 3. Diagrams (matplotlib): per foundation/core/jargon/teach output in output documents (a foundation tree
    keeps its shape; otherwise links from foundations_among); one map of everything covered in session and
    path documents; a timeline for dated timeline lists.
 4. Images: cited source URLs → KnowledgeAPI.image_urls (stored documents' image_url) → at most 6, within 6 s:
-   documents/.images cache, else FetchPipeline.fetch_image (robots.txt, host limit, fetch log, ≤ 5 MB) →
+   documents/.images cache, else FetchPipeline.fetch_image(url, seconds left) — the budget covers the
+   robots.txt fetch, the host-slot wait and the download; the body streams and stops past 5 MB (a declared
+   larger Content-Length is refused unread) →
    Pillow check, PNG, ≤ 1600 px → figure captioned with the source, its citation and a link. Failures listed.
 5. documents.model.to_data: JSON for the template; sources numbered in reading order, one per URL, only
    what is cited; [S#] markers naming no source dropped.
 6. documents.build: template + doc.json + assets in a temporary folder → typst.compile (bundled fonts) →
    documents/<title>.pdf (never overwriting) → W generated_docs → print the file path.
-0 AI calls.
+0 AI calls. The knowledge store (graph, concept lookup, images) is opened lazily; if it cannot be opened the
+PDF is made without it and the confirmation says what was left out.
+Figures: concept-map levels longer than 10 wrap into extra columns; every figure is scaled to fit the text
+width and at most 8 in of height.
 ```
 
 ### 6.8 Research commands (P10)

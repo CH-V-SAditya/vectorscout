@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import sqlite3
 
-FORMATS = ("study_notes", "journal", "outputs")
-
 
 def record(conn: sqlite3.Connection, *, title: str, file_path: str, scope: str, format: str,
            session_id: int | None) -> int:

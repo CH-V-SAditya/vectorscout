@@ -579,3 +579,19 @@ def course_shell(search_shell, lessons: int = 2, path: str | None = "study"):
     for _ in range(lessons - 1):
         run_ok(shell, "continue")
     return shell
+
+
+# -- database reads only tests need (the app never reads these rows back this way) --------------
+
+def host_row(conn, host: str):
+    return conn.execute("SELECT * FROM host_limits WHERE host = ?", (host,)).fetchone()
+
+
+def fetch_log(conn, host: str | None = None) -> list:
+    if host is None:
+        return list(conn.execute("SELECT * FROM fetch_log ORDER BY id"))
+    return list(conn.execute("SELECT * FROM fetch_log WHERE host = ? ORDER BY id", (host,)))
+
+
+def all_sources(conn) -> list:
+    return list(conn.execute("SELECT * FROM sources ORDER BY id"))

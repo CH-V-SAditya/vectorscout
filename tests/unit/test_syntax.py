@@ -54,7 +54,7 @@ def test_inline_reference_is_target():
 
 def test_range_reference():
     addr = parse_line("learn [1-3]").first_step.target
-    assert addr.start == (1,) and addr.end == (3,) and addr.is_multi
+    assert addr.start == (1,) and addr.end == (3,)
 
 
 def test_compare_args():

@@ -189,8 +189,7 @@ def test_domain_members_exclude_its_broader_concepts():
 def test_importance_ranks_foundations_and_use():
     member_ids = {"cnn", "detection", "segmentation", "yolo", "optical flow"}
     prereqs = [E("cnn", "detection"), E("cnn", "segmentation"), E("detection", "yolo")]
-    ranked = importance.rank("cv", member_ids, prereqs, {"detection"}, {"cnn": 9, "yolo": 30, "optical flow": 1},
-                             {"cnn": 3})
+    ranked = importance.rank("cv", member_ids, prereqs, {"detection"}, {"cnn": 9, "yolo": 30, "optical flow": 1})
     assert ranked[0].concept_id == "cnn" and ranked[0].dependents == 3
     assert {r.concept_id for r in ranked[-2:]} == {"segmentation", "optical flow"}
     assert [r.concept_id for r in ranked].index("detection") < [r.concept_id for r in ranked].index("segmentation")
@@ -281,8 +280,6 @@ def test_core_concepts_rank_a_domain(kb, db):
     ranked = kb.graph.core_concepts(ML, n=3)
     ids = [r.concept_id for r in ranked]
     assert ML not in ids and ids, "the domain itself is not one of its key concepts"
-    stored = kb.graph.stored_importance(ML)
-    assert [r.concept_id for r in stored][:3] == ids
 
 
 # -- the workflow (AI checks) ------------------------------------------------------------------
@@ -451,7 +448,7 @@ def test_an_unknown_concept_is_researched_from_sources_and_uncited_items_dropped
                "related": [{"name": "computer vision", "relation": "applied in", "why": "use", "sources": []}]}
     fake = FakeGemini([graph_answer(known=False), sourced, *[graph_answer()] * 5])
     flow = GraphWorkflow(kb, None, AIClient(Settings(home=None, gemini_api_key="k"), create=fake))
-    monkeypatch.setattr(flow, "_research_evidence", lambda row, report: [Evidence(doc, -1, "A CNN ...", 0, True)])
+    monkeypatch.setattr(flow, "_research_evidence", lambda row, report: [Evidence(doc, -1, "A CNN ...", 0)])
     report = flow.prerequisites(CNN)
     assert report.problems == []
     sourced_calls = calls_for(fake, "links_sourced")

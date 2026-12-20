@@ -272,6 +272,7 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
       captioned; missing or broken images left out and reported
 - [x] Tests: unit, API, latency, citation; ruff clean
 - [ ] Figures from arXiv's HTML pages (not built; see the log)
+- [x] Review fixes from `/code-review` (six findings) and a dead-code sweep; see the log
 
 ## Next: Phase 10 (`expand`, `archive`, `whatif`, `scan week`)
 
@@ -876,6 +877,37 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
   would use most of the 10-second budget; feed and Hugging Face images are used instead.
 - No live API calls were made in this phase (`doc` makes no AI calls).
 
+### 2026-12-20 (Phase 9 review fixes and dead code)
+
+- **`/code-review` findings, all fixed with a test each:**
+  1. Study notes across sessions were sorted by entry number, which restarts per session: order is now the
+     timeline's, and a note's entry is labelled `<session> #n` when the document spans sessions.
+  2. `teach X > doc [1-2]` made one identical PDF per item: `doc` now refuses a `[n]` reference.
+  3. The 5 MB image cap was checked after the whole body was read: `HttpClient.get(max_bytes=…)` streams and
+     stops at the cap, and refuses a larger declared `Content-Length` unread (`TooLarge`).
+  4. `IMAGE_SECONDS` did not cover robots.txt, the host-slot wait or the download: `fetch_image(url,
+     seconds)` passes the time left to each (`robots_rules(time_left_s=…)`, `max_wait_ms`, `timeout_s`);
+     a robots.txt fetch cut short is not cached.
+  5. Every `doc` opened the whole knowledge stack: it is now opened lazily; if it fails the PDF is made
+     without it and the confirmation says what was left out.
+  6. A tall concept map could overflow the page: levels longer than 10 wrap into extra columns, and figures
+     are scaled to fit 8 in of height as well as the text width.
+- **Dead code removed** (vulture over `src` alone, then each candidate checked by hand): `KnowledgeAPI.relink`,
+  `concepts_in`; `concepts_in_documents`, `alias_count`, `unbacked_provisional` (moved into its test);
+  `banner_lines`; `db.table_exists`, `Database.is_open`; `cache.cached_subjects`; `fetch_state.get_source`
+  (and `host_row`, `fetch_log`, `all_sources` moved to `tests/conftest.py`); `graph.demote`;
+  `sessions.linked_path_ids`, `ENTRY_STATUSES`, `STEP_STATUSES`; `answers.RELATIONS`, `CATEGORIES`;
+  `hf_papers.URL`; `pipeline.MAX_PARALLEL_HOSTS`; `docs.FORMATS`; `GraphReport.from_cache`, `links_proposed`;
+  `Evidence.keyword_hit` (`fuse`/`diversify` return (hit, score)); `schemas.parse_with_retry`;
+  `Renderer.stream`; `order.direct_links` (duplicated `reduce`); `Address.is_multi`; the importance cache
+  (`stored_importance`, `save_importance`, `ImportanceRow`, `Importance.source_count`; the doc-count query
+  no longer joins documents). Kept: library callbacks, row fields, and report counters the tests assert on.
+- **Found by the sweep:** `prune_fetch_log` existed but was never called; the shell now prunes `fetch_log`
+  to 30 days when it builds its stack (DATABASE.md §12).
+- **Test results:** 687 passed, 8 skipped (live tests); `ruff check` clean; latency 27 passed. Nine tests added
+  (four unit, five API); four removed with the code they tested (`parse_with_retry`, `Renderer.stream`).
+- No live API calls were made.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -981,3 +1013,7 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Lessons on paper leave out the progress bar and "type continue" lines | They are instructions for the keyboard, not content |
 | 2026-12-20 | Study-notes groups are ordered by accepted prerequisite links up to three levels apart, among the concepts the document covers | A foundation two steps away still belongs before what builds on it; links outside the document do not matter |
 | 2026-12-20 | Images only from cited sources that came with one (feeds, Hugging Face papers), at most six, six seconds of fetching, cached locally; no arXiv HTML figures yet | Keeps `doc` under its 10-second budget and polite to hosts; arXiv's 3-second slot per page would dominate |
+| 2026-12-20 | `doc` refuses a `[n]` reference | It documents the outputs before it on the line; fan-out made identical PDFs |
+| 2026-12-20 | `doc` opens the knowledge store lazily and works without it | A session document needs only the session tables; a store problem should cost the map links and images, not the PDF |
+| 2026-12-20 | `concept_importance` is no longer written; the table is kept | `core` ranks in milliseconds on request, and a stored ranking goes stale as documents arrive |
+| 2026-12-20 | Functions only tests use live in the tests | Source code carries only what the app runs |

@@ -137,6 +137,7 @@ class Shell:
         intervals = limit_intervals(self.settings.semantic_scholar_api_key, self.settings.contact)
         options = {"intervals": intervals, **self._limiter_options}
         limiter = HostLimiter(self.db.path, **options)
+        fetch_state.prune_fetch_log(limiter.conn)  # DATABASE.md §12: the fetch log keeps 30 days
         http = HttpClient(limiter, contact=self.settings.contact, transport=self._http_transport,
                           log=lambda **kw: fetch_state.log_fetch(limiter.conn, **kw))
         self.fetch = FetchPipeline(http, self.db, s2_api_key=self.settings.semantic_scholar_api_key,

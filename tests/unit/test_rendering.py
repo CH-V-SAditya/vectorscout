@@ -47,18 +47,6 @@ def test_rich_mode_renders_tree_cards_and_footer():
         assert expected in text, expected
 
 
-def test_streaming_plain_returns_full_text():
-    console, buffer = make_console()
-    full = Renderer(console).stream(iter(["Hello ", "world"]))
-    assert full == "Hello world"
-    assert "Hello world" in buffer.getvalue()
-
-
-def test_streaming_rich_returns_full_text():
-    console, _ = make_console(terminal=True)
-    assert Renderer(console).stream(iter(["a", "b", "c"])) == "abc"
-
-
 def test_render_refuses_broken_citations():
     console, buffer = make_console()
     out = Output(command="ask", blocks=[Paragraph("Claim [S2].")])

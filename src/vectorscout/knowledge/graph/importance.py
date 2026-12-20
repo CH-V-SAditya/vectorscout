@@ -32,7 +32,6 @@ class Importance:
     score: float
     dependents: int  # members that build on it
     doc_count: int
-    source_count: int
 
 
 def members(domain: str, hierarchy: Iterable[tuple[str, str]], linked: Iterable[str]) -> set[str]:
@@ -56,7 +55,7 @@ def members(domain: str, hierarchy: Iterable[tuple[str, str]], linked: Iterable[
 
 
 def rank(domain: str, member_ids: set[str], prerequisites: Iterable[Edge], lead: set[str],
-         doc_counts: Mapping[str, int], source_counts: Mapping[str, int]) -> list[Importance]:
+         doc_counts: Mapping[str, int]) -> list[Importance]:
     succ: dict[str, set[str]] = defaultdict(set)
     for e in prerequisites:
         if e.pre in member_ids and e.post in member_ids:
@@ -80,6 +79,6 @@ def rank(domain: str, member_ids: set[str], prerequisites: Iterable[Edge], lead:
         docs = doc_counts.get(m, 0)
         use = math.log1p(docs) / math.log1p(max_docs) if max_docs else 0.0
         score = W_FOUNDATION * deps[m] / max_deps + W_USE * use + W_LEAD * (m in lead)
-        out.append(Importance(m, round(score, 4), deps[m], docs, source_counts.get(m, 0)))
+        out.append(Importance(m, round(score, 4), deps[m], docs))
     out.sort(key=lambda i: (-i.score, -i.doc_count, i.concept_id))
     return out

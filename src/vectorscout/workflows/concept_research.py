@@ -99,7 +99,7 @@ def web_evidence(results: Sequence[tavily.WebResult]) -> list[Evidence]:
     for r in results:
         host = r.url.split("/")[2].removeprefix("www.")
         doc = DocumentRow(-1, "web", r.title, r.url, host, [], r.published_at, None, {})
-        out.append(Evidence(doc, -1, r.content, r.score, True))
+        out.append(Evidence(doc, -1, r.content, r.score))
     return out
 
 

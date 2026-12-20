@@ -62,10 +62,17 @@ def test_provisional_concepts_are_backed_by_the_documents_they_came_from(kb):
     conn = kb.db.conn
     provisional = [r[0] for r in conn.execute("SELECT id FROM concepts WHERE status = 'provisional'")]
     assert sorted(provisional) == ["vs:mixture-of-depths", "vs:speculative-cascades"]
-    assert repo.unbacked_provisional(conn) == []
+    assert unbacked_provisional(conn) == []
     for concept_id in provisional:
         docs = kb.documents(kb.documents_mentioning(concept_id))
         assert docs and all(d.url.startswith("https://arxiv.org/abs/") for d in docs.values())
+
+
+def unbacked_provisional(conn) -> list[str]:
+    """Provisional concepts without a single mention: a citation-contract violation."""
+    rows = conn.execute("SELECT id FROM concepts WHERE status = 'provisional' AND NOT EXISTS "
+                        "(SELECT 1 FROM mentions m WHERE m.concept_id = concepts.id)").fetchall()
+    return [r[0] for r in rows]
 
 
 def test_a_provisional_concept_whose_sources_disappear_is_removed(kb):
@@ -78,7 +85,7 @@ def test_a_provisional_concept_whose_sources_disappear_is_removed(kb):
     from vectorscout.storage.repos import documents as docs_repo
 
     docs_repo.delete(kb.db.conn, doc)
-    assert repo.unbacked_provisional(kb.db.conn) == ["vs:mixture-of-depths"]
+    assert unbacked_provisional(kb.db.conn) == ["vs:mixture-of-depths"]
     repo.delete_unbacked_provisional(kb.db.conn)
     assert kb.concepts.get("vs:mixture-of-depths") is None
 

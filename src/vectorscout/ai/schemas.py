@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -36,22 +35,3 @@ def parse_reply[T: AnswerSchema](schema: type[T], text: str) -> T:
         return schema.model_validate(data)
     except ValidationError as exc:
         raise ReplyError(f"Reply does not match {schema.__name__}: {exc.error_count()} problem(s)") from exc
-
-
-def parse_with_retry[T: AnswerSchema](
-    schema: type[T], ask: Callable[[str | None], str], retries: int = 1
-) -> T:
-    """Call `ask(None)`; if the reply is invalid, call `ask(feedback)` up to `retries` times.
-
-    `feedback` describes what was wrong so the model can correct it.
-    """
-    feedback: str | None = None
-    last: ReplyError | None = None
-    for _attempt in range(retries + 1):
-        reply = ask(feedback)
-        try:
-            return parse_reply(schema, reply)
-        except ReplyError as exc:
-            feedback = f"{exc}. Reply again with JSON that matches the schema exactly."
-            last = exc
-    raise ReplyError(f"Invalid reply after {retries + 1} attempts: {last}")

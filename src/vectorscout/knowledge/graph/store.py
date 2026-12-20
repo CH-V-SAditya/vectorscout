@@ -410,18 +410,12 @@ class ConceptGraph:
         member_ids = importance.members(domain_id, hierarchy, linked) - foundations
         if not member_ids:
             return []
-        counts = repo.usage_counts(self.conn, sorted(member_ids))
+        counts = repo.doc_counts(self.conn, sorted(member_ids))
         prereqs = [order.Edge(e.from_concept, e.to_concept, e.confidence)
                    for e in repo.edges_of_type(self.conn, "prerequisite_of")]
         ranked = importance.rank(domain_id, member_ids, prereqs, set(evidence.lead) if evidence else set(),
-                                 {k: v[0] for k, v in counts.items()}, {k: v[1] for k, v in counts.items()})
-        repo.save_importance(self.conn, domain_id, [(i.concept_id, i.score, i.doc_count, i.source_count)
-                                                    for i in ranked])
+                                 counts)
         return ranked[:n]
-
-    def stored_importance(self, domain_id: str) -> list[repo.ImportanceRow]:
-        return repo.importance(self.conn, domain_id)
-
 
 def is_confirmed(kinds: set[str], verified_by: str | None, second: str = SECOND_RESEARCH) -> bool:
     """The model's own proposal and a second, independent source name the link (measured on the gold set:

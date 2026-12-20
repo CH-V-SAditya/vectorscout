@@ -189,7 +189,7 @@ class ConceptCommands:
             return None
         doc = DocumentRow(-1, "encyclopedia", f"{stored.title} (Wikipedia)", stored.url, "Wikipedia", [], None,
                           None, {})
-        return Evidence(doc, -1, stored.text, 0.0, True)
+        return Evidence(doc, -1, stored.text, 0.0)
 
     # -- the commands --------------------------------------------------------------------------------
 

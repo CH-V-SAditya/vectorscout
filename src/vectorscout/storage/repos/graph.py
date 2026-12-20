@@ -229,13 +229,6 @@ def insert(conn: sqlite3.Connection, edge_: NewEdge) -> int | None:
         return _insert(conn, edge_)
 
 
-def demote(conn: sqlite3.Connection, edge_ids: Sequence[int]) -> None:
-    """Accepted structural links that formed a cycle become pending: the AI decides them."""
-    with transaction(conn):
-        conn.executemany("UPDATE concept_edges SET status = 'pending', verified_by = NULL "
-                         "WHERE id = ? AND verified_by = 'structure'", [(i,) for i in edge_ids])
-
-
 # -- builds -------------------------------------------------------------------------------
 
 
@@ -260,37 +253,14 @@ def save_build(conn: sqlite3.Connection, concept_id: str, status: str, depth: in
 # -- importance -----------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class ImportanceRow:
-    concept_id: str
-    score: float
-    doc_count: int
-    source_count: int
-    computed_at: str
-
-
-def importance(conn: sqlite3.Connection, domain_id: str) -> list[ImportanceRow]:
-    rows = conn.execute("SELECT concept_id, score, doc_count, source_count, computed_at FROM concept_importance "
-                        "WHERE domain_id = ? ORDER BY score DESC, doc_count DESC, concept_id", (domain_id,))
-    return [ImportanceRow(*r) for r in rows]
-
-
-def save_importance(conn: sqlite3.Connection, domain_id: str, rows: Iterable[tuple[str, float, int, int]]) -> None:
-    with transaction(conn):
-        conn.execute("DELETE FROM concept_importance WHERE domain_id = ?", (domain_id,))
-        conn.executemany("INSERT INTO concept_importance (domain_id, concept_id, score, doc_count, source_count) "
-                         "VALUES (?, ?, ?, ?, ?)", [(domain_id, *r) for r in rows])
-
-
-def usage_counts(conn: sqlite3.Connection, concept_ids: Sequence[str]) -> dict[str, tuple[int, int]]:
-    """Concept → (documents mentioning it, distinct sources of those documents)."""
-    out: dict[str, tuple[int, int]] = {}
+def doc_counts(conn: sqlite3.Connection, concept_ids: Sequence[str]) -> dict[str, int]:
+    """Concept → documents mentioning it."""
+    out: dict[str, int] = {}
     for start in range(0, len(concept_ids), 500):
         part = list(concept_ids[start:start + 500])
         rows = conn.execute(f"""
-            SELECT m.concept_id, count(DISTINCT c.document_id),
-                   count(DISTINCT coalesce(d.source_id, d.publisher, d.kind))
-            FROM mentions m JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id
+            SELECT m.concept_id, count(DISTINCT c.document_id)
+            FROM mentions m JOIN chunks c ON c.id = m.chunk_id
             WHERE m.concept_id IN ({','.join('?' * len(part))}) GROUP BY m.concept_id""", part).fetchall()
-        out.update({r[0]: (r[1], r[2]) for r in rows})
+        out.update({r[0]: r[1] for r in rows})
     return out

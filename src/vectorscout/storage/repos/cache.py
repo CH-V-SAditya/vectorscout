@@ -38,16 +38,6 @@ def put_output(conn: sqlite3.Connection, command: str, subject_key: str, version
                  (command, subject_key, version, json.dumps(output, ensure_ascii=False), fingerprint, model))
 
 
-def cached_subjects(conn: sqlite3.Connection, command: str, version: int, keys: list[str]) -> set[str]:
-    """Which of these subjects already have a cached answer (for the cost guard's "already free" count)."""
-    if not keys:
-        return set()
-    marks = ",".join("?" * len(keys))
-    rows = conn.execute(f"SELECT subject_key FROM output_cache WHERE command = ? AND template_version = ? "
-                        f"AND subject_key IN ({marks})", (command, version, *keys))
-    return {r[0] for r in rows}
-
-
 # -- plain-English translations ---------------------------------------------------------------------
 
 

@@ -27,7 +27,7 @@ from vectorscout.storage.repos import fetch_state
 from vectorscout.storage.repos import graph as graph_repo
 from vectorscout.workflows.graph import GraphWorkflow
 
-from conftest import FakeGemini, FakeWeb, HashingEmbedder, calls_for, graph_answer, recording
+from conftest import FakeGemini, FakeWeb, HashingEmbedder, calls_for, fetch_log, graph_answer, recording
 
 KEY = "tvly-test-secret"
 KAN, GD = "Q136697096", "Q1199743"
@@ -108,7 +108,7 @@ def test_search_posts_json_with_the_key_in_a_header_only(pipeline, web, db):
     assert req.method == "POST" and req.headers["authorization"] == f"Bearer {KEY}"
     assert json.loads(req.content)["query"] == "Kolmogorov–Arnold network"
     assert KEY not in str(req.url)
-    logged = fetch_state.fetch_log(db.conn, tavily.HOST)
+    logged = fetch_log(db.conn, tavily.HOST)
     assert len(logged) == 1 and all(KEY not in str(tuple(row)) for row in logged)
 
 
@@ -297,7 +297,7 @@ def test_unsaved_sources_get_their_own_citation_ids():
     from vectorscout.storage.repos.documents import DocumentRow
 
     def ev(doc_id: int, url: str) -> Evidence:
-        return Evidence(DocumentRow(doc_id, "web", "t", url, None, [], None, None, {}), -1, "text", 0.0, True)
+        return Evidence(DocumentRow(doc_id, "web", "t", url, None, [], None, None, {}), -1, "text", 0.0)
 
     numbered = number_evidence([ev(-1, "https://a.org"), ev(-1, "https://b.org"), ev(-1, "https://a.org"),
                                 ev(7, "https://c.org"), ev(7, "https://c.org")])

@@ -383,8 +383,8 @@ CREATE TABLE fetch_log (
 CREATE INDEX fetch_log_by_host_time ON fetch_log(host, started_at);
 ```
 
-Kept for 30 days; used by tests ("no host exceeded its rate") and by
-`source list` (last result per source).
+Kept for 30 days (pruned each time the shell builds its service stack); used by tests ("no host exceeded
+its rate") and by `source list` (last result per source).
 
 ## 6. Documents, chunks and search (0002, Phase 2)
 
@@ -853,6 +853,9 @@ Recomputed on request (no AI, milliseconds): members are the concepts under
 the domain in the hierarchy and the concepts its article links to; the score
 mixes how many members build on a concept, how often stored documents
 mention it, and whether the domain's lead names it.
+
+*As built:* the ranking is computed on request and not written here (it takes milliseconds and would go
+stale as documents arrive); the table is kept, empty, for a later cache.
 
 ### 9.4 Learning progress: `path_concepts` and `entry_concepts`
 

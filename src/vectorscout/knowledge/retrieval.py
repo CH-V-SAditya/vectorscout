@@ -31,7 +31,6 @@ class Evidence:
     chunk_id: int
     text: str
     score: float
-    keyword_hit: bool
 
 
 def fts_query(text: str) -> str | None:
@@ -56,20 +55,19 @@ def phrase_query(names: list[str]) -> str | None:
     return " OR ".join(phrases) or None
 
 
-def fuse(keyword: list[ChunkHit], vector: list[ChunkHit]) -> list[tuple[ChunkHit, float, bool]]:
-    """Reciprocal rank fusion. Returns (hit, fused score, had a keyword match), best first."""
+def fuse(keyword: list[ChunkHit], vector: list[ChunkHit]) -> list[tuple[ChunkHit, float]]:
+    """Reciprocal rank fusion. Returns (hit, fused score), best first."""
     scores: dict[int, float] = {}
     hits: dict[int, ChunkHit] = {}
-    keyword_ids = {h.chunk_id for h in keyword}
     for ranked in (keyword, vector):
         for rank, hit in enumerate(ranked, start=1):
             scores[hit.chunk_id] = scores.get(hit.chunk_id, 0.0) + 1.0 / (RRF_K + rank)
             hits.setdefault(hit.chunk_id, hit)
     order = sorted(scores, key=lambda cid: (-scores[cid], cid))
-    return [(hits[cid], scores[cid], cid in keyword_ids) for cid in order]
+    return [(hits[cid], scores[cid]) for cid in order]
 
 
-def diversify(fused: list[tuple[ChunkHit, float, bool]], k: int) -> list[tuple[ChunkHit, float, bool]]:
+def diversify(fused: list[tuple[ChunkHit, float]], k: int) -> list[tuple[ChunkHit, float]]:
     """Best chunk of each document first, then second-best chunks, up to k."""
     firsts, rest, seen = [], [], set()
     for entry in fused:

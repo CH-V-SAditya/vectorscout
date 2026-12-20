@@ -32,6 +32,10 @@ class FetchError(Exception):
         super().__init__(f"{host}: {message}")
 
 
+class TooLarge(FetchError):
+    """The body is larger than the caller allows; reading stopped there."""
+
+
 @dataclass
 class FetchResult:
     url: str
@@ -111,13 +115,18 @@ class HttpClient:
         etag: str | None = None,
         last_modified: str | None = None,
         max_wait_ms: int = 15_000,
+        timeout_s: float | None = None,
+        max_bytes: int | None = None,
     ) -> FetchResult:
+        """`timeout_s` bounds the whole request once it has its slot; with `max_bytes` the body is streamed and
+        reading stops (TooLarge) as soon as it is longer, or its declared length is."""
         send_headers = dict(headers or {})
         if etag:
             send_headers["If-None-Match"] = etag
         if last_modified:
             send_headers["If-Modified-Since"] = last_modified
-        return self._send("GET", url, params=params, headers=send_headers, max_wait_ms=max_wait_ms)
+        return self._send("GET", url, params=params, headers=send_headers, max_wait_ms=max_wait_ms,
+                          timeout_s=timeout_s, max_bytes=max_bytes)
 
     def post(self, url: str, *, json: dict, headers: dict[str, str] | None = None,
              max_wait_ms: int = 15_000) -> FetchResult:
@@ -125,13 +134,22 @@ class HttpClient:
         return self._send("POST", url, json=json, headers=dict(headers or {}), max_wait_ms=max_wait_ms)
 
     def _send(self, method: str, url: str, *, headers: dict[str, str], max_wait_ms: int,
-              params: dict | None = None, json: dict | None = None) -> FetchResult:
+              params: dict | None = None, json: dict | None = None, timeout_s: float | None = None,
+              max_bytes: int | None = None) -> FetchResult:
         host = urlsplit(url).hostname or url
         key = limit_key(host)
         with self.limiter.slot(key, max_wait_ms=max_wait_ms):
             started = time.perf_counter()
             try:
-                resp = self._client.request(method, url, params=params, json=json, headers=headers)
+                if max_bytes is None:
+                    timeout = httpx.Timeout(timeout_s) if timeout_s is not None else httpx.USE_CLIENT_DEFAULT
+                    resp = self._client.request(method, url, params=params, json=json, headers=headers,
+                                                timeout=timeout)
+                else:
+                    resp = self._read_capped(method, url, host, headers, max_bytes, timeout_s)
+            except TooLarge as exc:
+                self._log(host, url, None, str(exc), 0, False, started)
+                raise
             except httpx.TimeoutException as exc:
                 self._log(host, url, None, f"timeout: {exc}", 0, False, started)
                 raise FetchError(host, "timed out") from exc
@@ -153,6 +171,32 @@ class HttpClient:
             self.limiter.succeeded(key)
             return result
         raise FetchError(host, f"HTTP {resp.status_code}", resp.status_code)
+
+    def _read_capped(self, method: str, url: str, host: str, headers: dict[str, str], max_bytes: int,
+                     timeout_s: float | None) -> httpx.Response:
+        """Stream the body, stopping as soon as it (or its declared length) passes `max_bytes`, or the time is up.
+        Returns a response whose content is what was read."""
+        deadline = time.monotonic() + timeout_s if timeout_s is not None else None
+        timeout = httpx.Timeout(timeout_s) if timeout_s is not None else httpx.USE_CLIENT_DEFAULT
+        request = self._client.build_request(method, url, headers=headers, timeout=timeout)
+        streamed = self._client.send(request, stream=True)
+        try:
+            declared = streamed.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > max_bytes:
+                raise TooLarge(host, f"larger than {max_bytes // 1_000_000} MB")
+            body = bytearray()
+            for chunk in streamed.iter_bytes():
+                body += chunk
+                if len(body) > max_bytes:
+                    raise TooLarge(host, f"larger than {max_bytes // 1_000_000} MB")
+                if deadline is not None and time.monotonic() > deadline:
+                    raise httpx.ReadTimeout("the time for this request ran out", request=request)
+        finally:
+            streamed.close()
+        # The body is already decoded: drop the headers that would make httpx decode or measure it again.
+        kept = [(k, v) for k, v in streamed.headers.multi_items()
+                if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
+        return httpx.Response(streamed.status_code, headers=kept, content=bytes(body), request=request)
 
     def _log(self, host: str, url: str, status: int | None, error: str | None, size: int, not_modified: bool,
              started: float) -> None:

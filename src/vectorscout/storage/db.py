@@ -73,11 +73,6 @@ def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     conn.execute("COMMIT")
 
 
-def table_exists(conn: sqlite3.Connection, name: str) -> bool:
-    row = conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone()
-    return row is not None
-
-
 class Database:
     """Lazily opened, migrated database. `conn` opens it on first use."""
 
@@ -98,10 +93,6 @@ class Database:
                 raise
             self._conn = conn
         return self._conn
-
-    @property
-    def is_open(self) -> bool:
-        return self._conn is not None
 
     def transaction(self):
         return transaction(self.conn)

@@ -1167,6 +1167,24 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - One bibliography: sources numbered in reading order, one entry per URL, only what the text cites.
 - Not built: figures from arXiv's HTML pages (each paper page costs a 3-second arXiv slot; left for later).
 
+**Review fixes (2026-12-20, after `/code-review`):**
+
+- Study notes across sessions (`doc path`, or a session resumed in another) keep timeline order; entry
+  numbers restart in each session, so notes that point at an entry are labelled with its session
+  (`<session> #4`) when the document covers more than one.
+- `doc` refuses a `[n]` reference (`teach X > doc [1-2]` used to make one identical PDF per item): it
+  documents the outputs before it on the line.
+- Images: the 5 MB cap is enforced while the body streams (a declared larger length is refused before
+  reading); the six-second budget covers the robots.txt fetch, the wait for the host's slot and the download,
+  and each image gets only the time left.
+- The knowledge store is opened only when the document needs it; if it cannot be opened, the PDF is still
+  made (no foundations-first order, links between concepts or images) and the confirmation says so.
+- Concept maps wider than ten concepts on a level wrap into extra columns, and every figure is scaled to fit
+  both the text width and 8 inches of height.
+- Dead code removed across the codebase (unused functions, constants, fields and test-only helpers; see
+  PROGRESS.md). `concept_importance` is no longer written (`core` ranks on request in milliseconds); the
+  table stays for a later cache. `fetch_log` is now pruned to 30 days when the shell starts.
+
 #### Tests
 
 - Unit: each output type converts to the template; study-notes grouping and
