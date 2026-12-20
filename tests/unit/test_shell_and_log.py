@@ -10,7 +10,7 @@ def test_one_shot_exit_codes(shell_factory):
     shell, _, _ = shell_factory()
     assert shell.run_once("help") == 0
     shell, _, _ = shell_factory()
-    assert shell.run_once("scan") == 1
+    assert shell.run_once('whatif "agents"') == 1, "a planned command fails"
     shell, _, _ = shell_factory()
     assert shell.run_once("exit") == 0
 

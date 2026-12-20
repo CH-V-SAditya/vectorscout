@@ -18,7 +18,7 @@ Reference documents (read before working on a phase):
 | 1 | Storage, paths, sessions | **Done** (2026-12-20) |
 | 2 | Fetch pipeline, `search` | **Done** (2026-12-20) |
 | 3 | Concept linking | **Done** (2026-12-20) |
-| 4 | Feeds, `source`, `scan`, `focus` | Not started |
+| 4 | Feeds, `source`, `scan`, `focus` | **Done** (2026-12-20) |
 | 5 | Foundation graph | Not started |
 | 6 | `foundation`, `core`, `jargon` | Not started |
 | 7 | Concept commands, AI translation of plain English | Not started |
@@ -155,7 +155,32 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] Phase 1 tests carried here: concepts are shared by every path; the schema rejects concepts without a source
 - [x] Tests: unit, API (recordings), latency, citation; ruff clean
 
-## Next: Phase 4 (feeds, `source`, `scan`, `focus`)
+## Phase 4 checklist
+
+- [x] `0004_feeds.sql`: source weights, `document_sources` (every source that carried a document, first
+      seen, upvotes), `stories` / `story_documents` (one story per document, cached cards),
+      `robots_rules`, `documents_by_fetched`
+- [x] Feed adapter (feedparser: RSS, Atom, malformed feeds), WordPress REST adapter, feed discovery
+      (`<link rel="alternate">`, common paths, presets for sites without advertised feeds)
+- [x] robots.txt per RFC 9309 (2xx rules apply, 4xx allow, 5xx try later), cached 24 h, Crawl-delay
+      honoured; checked for websites only, not documented APIs
+- [x] `poll_due`: hosts in parallel (≤ 4), each host's sources in turn, conditional requests,
+      Cache-Control max-age with a 1 h floor, 429 backoff; database written on the main thread
+- [x] Feed items stored keyword-indexed only; vectors made on first use (opening chunk for grouping,
+      all chunks when linked to a path); chunked text capped at 3000 words
+- [x] Stories: cosine ≥ 0.90 same story, 0.80–0.90 marks an update to an earlier story; ranking without
+      AI (sources, weight, upvotes, recency) with at most 2 stories per source in the shortlist of 8
+- [x] One batched small-model call writes cards for shortlisted stories without one; cards cached per
+      story and never paid for twice; invented or missing IDs rejected and asked again
+- [x] `scan` (48 h, 3–5 cards, High/Medium first), `focus "<topic>"` (7 days, topic and its concept's
+      names, arXiv lists included, never padded), `scan week` reported as planned for Phase 10
+- [x] `source add` (discover, show the latest titles, confirm, follow), `source list`, `source remove`;
+      `source` is not recorded in sessions
+- [x] `search` links stored posts that name its topic into the path
+- [x] arXiv-list-only papers unused for 30 days are pruned at each scan
+- [x] Tests: unit, API (recordings), latency, citation; a test guard blocks real network access; ruff clean
+
+## Next: Phase 5 (foundation graph)
 
 Start after the user confirms.
 
@@ -290,6 +315,34 @@ Start after the user confirms.
   arXiv answered 429 and then took 28 s per request (over the 15 s timeout) on a Sunday; the app
   reported it and carried on. Semantic Scholar's shared pool answered 429, as usual without a key.
 
+### 2026-12-20 (Phase 4)
+
+- Built feeds, `source`, `scan` and `focus`. New dependencies: feedparser (6.0.14), numpy.
+- **Test results:** 482 passed, 2 skipped (the two live tests), `ruff check` clean.
+  - Unit (374 in the folder): feeds 24 (RSS, Atom, malformed and non-feeds, items without links, item
+    cap, WordPress, discovery, robots.txt rules, polling intervals, robots cache, disallow, 5xx, 429
+    backoff, story grouping and updates, title fallback, ranking diversity, document sources, vectors on
+    first use, pruning); scan 16 (cold scan cards and sources; a warm scan sends no requests and makes
+    no AI call; no credentials; one story per document; focus filter, no padding, alias match; source
+    add, decline, robots refusal, no feed, remove, not recorded; `search` adds posts).
+  - API (4 new): story cards with the Gemini schema and caching; an invented story ID is asked again;
+    failed answers are not saved; Claude.
+  - Citation (4 new): every card shows its URL, source and date; no card without a stored document;
+    arXiv items link to abstract pages; `focus` follows the same contract.
+  - Latency (3 new): cold scan over 600 arXiv-list papers adds 0.63 s and embeds fewer than 40 chunks;
+    warm scan under 3 s; `source add` under 5 s.
+- Measured: local embedding runs at 19–21 chunks a second on this CPU, which is why feed items are not
+  embedded when stored.
+- Problems found and fixed: a planned-command test ran a real `scan` against live sites (now an
+  offline shell and a network guard); time windows used SQLite's clock, so tests would drift (now the
+  workflow's clock); Hugging Face papers carry old arXiv dates (a paper counts as recent when a curated
+  source first carried it in the window); Hugging Face papers dominated the ranking (smaller upvote
+  weight, at most 2 stories per source).
+- **Live test** (`scan`, Gemini, real feeds): passed. 9 of 9 sources checked, 190 new items, 65 stories
+  in 48 h, 65 chunks embedded; cold 20.0 s including the model load (budget 30 s); a second scan sent
+  no requests. Gemini accepted the nested card schema. MarkTechPost's robots.txt answers 403, which
+  RFC 9309 treats as "allow".
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -341,3 +394,16 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Wikimedia interval 6 s by default, 1 s with `VECTORSCOUT_CONTACT` | Wikimedia's 2026 policy: 10/min without contact details, 200/min with them; nothing personal is sent unless the user sets it |
 | 2026-12-20 | `recall` uses a concept's names as whole words instead of joining `entry_concepts` | Entries do not record concepts until Phases 6–7; this already makes "RAG" find "retrieval-augmented generation" |
 | 2026-12-20 | Close calls go to the AI only when embedding similarity is unclear, batched (≤ 12) and cached forever | Most shared names resolve by context; on real papers no AI call was needed |
+| 2026-12-20 | Feed items are stored keyword-indexed only; vectors are made on first use | Embedding runs at ~21 chunks/s; a cold scan would otherwise embed thousands of chunks |
+| 2026-12-20 | Chunked text is capped at 3000 words (full body still stored) | Long posts would dominate embedding time; the opening carries the news |
+| 2026-12-20 | arXiv-list-only papers unused for 30 days are pruned at each scan | Keeps the library near DATABASE §13's estimate; papers in a path, story or search stay |
+| 2026-12-20 | arXiv-list-only papers are left out of `scan` stories but included in `focus` | Hundreds a day would drown curated news; a topic filter makes them useful |
+| 2026-12-20 | robots.txt follows RFC 9309 (4xx = allow, 5xx = try later) and is checked for websites only | The RFC's rules; documented APIs (arXiv, Hugging Face) have their own terms |
+| 2026-12-20 | Hosts are polled in parallel (≤ 4); the database is written only on the main thread | Feeds sit on different hosts; SQLite writes stay on one connection |
+| 2026-12-20 | Story cards are cached per story; scan and focus share one template | A story is never paid for twice |
+| 2026-12-20 | At most 2 stories per source in the shortlist; sources carry weights | Hugging Face papers otherwise filled every slot |
+| 2026-12-20 | Scan items live in the shared library, not in a path; `search` links matching posts into the path | Resolves PLAN §11's open item; paths stay what the user chose |
+| 2026-12-20 | `source` is not recorded in sessions | Managing sources is setup, not learning |
+| 2026-12-20 | Tests block real network access unless `VECTORSCOUT_LIVE=1` | A test once ran a real scan by accident |
+| 2026-12-20 | Committed feed recordings are trimmed to three short items | Avoids redistributing articles in a public repository |
+| 2026-12-20 | `documents.story_id` is unused; `story_documents` holds membership | A document belongs to one story through a unique index |

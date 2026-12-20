@@ -66,3 +66,38 @@ def test_live_search(tmp_path):
     else:
         print("No summary:", [n.text for n in out.blocks if isinstance(n, Note)])
         assert not settings.has_api_key, "a key is set, so the summary should have been written"
+
+
+def test_live_scan(tmp_path):
+    """Real feeds (the nine default sources and their robots.txt), real embedding model, one small AI call."""
+    from dataclasses import replace
+
+    from vectorscout.knowledge.embeddings import FastEmbedder
+    from vectorscout.shell.app import Shell
+    from vectorscout.shell.ui import ScriptedUI
+
+    from conftest import make_console
+
+    real = load_settings()
+    settings = replace(real, home=tmp_path)
+    console, buffer = make_console(width=140)
+    shell = Shell(settings, console, ui=ScriptedUI(), plain=True)
+    shell._embedder = FastEmbedder(real.models_dir)
+    try:
+        start = time.perf_counter()
+        step = shell.handle("scan").steps[0]
+        cold = time.perf_counter() - start
+        start = time.perf_counter()
+        shell.handle("scan")
+        warm = time.perf_counter() - start
+        vectors = shell.db.conn.execute("SELECT count(*) FROM chunk_vectors").fetchone()[0]
+        docs = shell.db.conn.execute("SELECT count(*) FROM documents").fetchone()[0]
+    finally:
+        shell.close()
+    print(buffer.getvalue())
+    print(f"\ncold {cold:.2f}s, warm {warm:.2f}s; {docs} documents stored, {vectors} chunks embedded")
+    assert step.status == "ok", step.message
+    out = step.output
+    items = [b for b in out.blocks if isinstance(b, ItemList)]
+    assert items and 1 <= len(items[0].items) <= 5
+    assert all(s.url.startswith("http") and s.date for s in out.sources)

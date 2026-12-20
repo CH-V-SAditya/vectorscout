@@ -35,6 +35,14 @@ so VectorScout waits 6 seconds between them. Setting `VECTORSCOUT_CONTACT` to
 an email address or URL of your choice raises the limit (one request a
 second). Nothing personal is sent unless you set it.
 
+`scan` checks the followed feeds (arXiv lists, Hugging Face daily papers and
+blogs, OpenAI News, Ahead of AI, KDnuggets, MarkTechPost), groups items that
+report the same news, and shows 3–5 cited cards from one small AI call; a
+second `scan` with nothing new sends no requests and makes no AI call.
+`focus "<topic>"` shows the last week's items about one topic.
+`source add <site or feed URL>` finds a site's feed, checks its robots.txt and
+follows it after you confirm; `source list` and `source remove` manage them.
+
 One line without the interactive shell:
 
 ```bash
@@ -62,7 +70,8 @@ The bundled concept dictionary (`src/vectorscout/knowledge/data/concepts.json.gz
 is built by `scripts/build_concepts.py` from [Wikidata](https://www.wikidata.org)
 (CC0) and English Wikipedia redirect titles. Paper metadata comes from arXiv
 and Semantic Scholar; VectorScout links to arXiv abstract pages and does not
-redistribute PDFs.
+redistribute PDFs. Feeds are read only from published RSS/Atom or WordPress
+endpoints, robots.txt is respected, and every card links to the original post.
 
 ## Documents
 

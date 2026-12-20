@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?><!-- Recorded 2026-12-20 from https://www.marktechpost.com/feed/; trimmed to the first 3 items, long texts shortened. -->
+<rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	 xmlns:media="http://search.yahoo.com/mrss/" >
+
+<channel>
+	<title>MarkTechPost</title>
+	<atom:link href="https://www.marktechpost.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.marktechpost.com/</link>
+	<description>An Artificial Intelligence News Platform</description>
+	<lastBuildDate>Sat, 19 Dec 2026 19:11:06 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://www.marktechpost.com/wp-content/uploads/2022/04/cropped-Favicon-512-x-512-1-1-32x32.png</url>
+	<title>MarkTechPost</title>
+	<link>https://www.marktechpost.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">127842392</site>	<item>
+		<title>Mixture of Experts Explained: Why a 1.1T Model Only Uses 55B Parameters</title>
+		<link>https://www.marktechpost.com/2026/12/19/mixture-of-experts-explained/</link>
+		
+		<dc:creator><![CDATA[Asif Razzaq]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 19:11:05 +0000</pubDate>
+				<category><![CDATA[Agentic AI]]></category>
+		<category><![CDATA[AI Infrastructure]]></category>
+		<category><![CDATA[AI Shorts]]></category>
+		<category><![CDATA[Applications]]></category>
+		<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Editors Pick]]></category>
+		<category><![CDATA[Language Model]]></category>
+		<category><![CDATA[Large Language Model]]></category>
+		<category><![CDATA[Machine Learning]]></category>
+		<category><![CDATA[Tech News]]></category>
+		<category><![CDATA[Technology]]></category>
+		<category><![CDATA[Uncategorized]]></category>
+		<guid isPermaLink="false">https://www.marktechpost.com/?p=84368</guid>
+
+					<description><![CDATA[<p>A complete guide to mixture of experts (MoE). Learn how routers, shared experts and load balancing let Amazon Ergo run 55B of its 1.1T parameters per token, and why memory still scales with the full model.</p>
+<p>The post <a href="https://www.marktechpost.com/2026/12/19/mixture-of-experts-explained/">Mixture of Experts Explained: Why a 1.1T Model Only Uses 55B Parameters</a> appeared first on <a href="https://www.marktechpost.com">MarkTechPost</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><a target="_blank" rel="noopener" href="https://huggingface.co/Amazon-FMR/Ergo">Amazon Ergo</a> has 1.1T parameters, yet each token touches only 55B of them. That gap comes from <strong>mixture of experts</strong> (MoE). It is the design behind most large open-weight models of 2026. Examples include Ergo, MiniMax M4, Mistral 5 and Qwen4.</p>
+
+
+
+<p class="wp-block-paragraph">Mixture of experts is a design where a router sends each token to a few specialist sub-netwo …]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">84368</post-id>
+		<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-89d8fbd6-150x150.png" />
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-89d8fbd6.png" medium="image">
+			<media:title type="html">image-89d8fbd6</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-89d8fbd6-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e0578c0c.png" medium="image">
+			<media:title type="html">image-e0578c0c</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e0578c0c-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-240b17e6.png" medium="image">
+			<media:title type="html">image-240b17e6</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-240b17e6-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-92aa329d.png" medium="image">
+			<media:title type="html">image-92aa329d</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-92aa329d-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-ddd58427.png" medium="image">
+			<media:title type="html">image-ddd58427</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-ddd58427-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-92a64b40.png" medium="image">
+			<media:title type="html">image-92a64b40</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-92a64b40-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-4d5fdc99.png" medium="image">
+			<media:title type="html">image-4d5fdc99</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-4d5fdc99-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-922bde7f.png" medium="image">
+			<media:title type="html">image-922bde7f</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-922bde7f-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-160f6d13.png" medium="image">
+			<media:title type="html">image-160f6d13</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-160f6d13-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-73717fea.png" medium="image">
+			<media:title type="html">image-73717fea</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-73717fea-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-1732cff5.png" medium="image">
+			<media:title type="html">image-1732cff5</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-1732cff5-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-08f65683.png" medium="image">
+			<media:title type="html">image-08f65683</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-08f65683-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e930add4.png" medium="image">
+			<media:title type="html">image-e930add4</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e930add4-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e0932113.png" medium="image">
+			<media:title type="html">image-e0932113</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-e0932113-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-6d75a839.png" medium="image">
+			<media:title type="html">image-6d75a839</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-6d75a839-150x150.png" />
+		</media:content>
+		<media:content url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-fc9334e7.png" medium="image">
+			<media:title type="html">image-fc9334e7</media:title>
+			<media:thumbnail url="https://www.marktechpost.com/wp-content/uploads/2026/12/image-fc9334e7-150x150.png" />
+		</media:content>
+	</item>
+<item>
+		<title>Inworld AI Releases Realtime STT-1.5: 58 ms Speech-to-Text at $0.10 an Hour</title>
+		<link>https://www.marktechpost.com/2026/12/19/inworld-realtime-stt-1-5-speech-to-text/</link>
+		
+		<dc:creator><![CDATA[Asif Razzaq]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 18:34:00 +0000</pubDate>
+				<category><![CDATA[Agentic AI]]></category>
+		<category><![CDATA[AI Infrastructure]]></category>
+		<category><![CDATA[AI Shorts]]></category>
+		<category><![CDATA[Applications]]></category>
+		<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Audio Language Model]]></category>
+		<category><![CDATA[Editors Pick]]></category>
+		<category><![CDATA[Enterprise AI]]></category>
+		<category><![CDATA[For Devs]]></category>
+		<category><![CDATA[Harness]]></category>
+		<category><![CDATA[Language Model]]></category>
+		<category><![CDATA[Large Language Model]]></category>
+		<category><![CDATA[Machine Learning]]></category>
+		<category><![CDATA[New Releases]]></category>
+		<category><![CDATA[Staff]]></category>
+		<category><![CDATA[Tech News]]></category>
+		<category><![CDATA[Technology]]></category>
+		<guid isPermaLink="false">https://www.marktechpost.com/?p=84365</guid>
+
+					<description><![CDATA[<p>Inworld AI released Realtime STT-1.5, a streaming speech-to-text model for voice agents. It cuts conversational English errors 34%, adds SAVA turn detection, and costs $0.10 per audio hour on every plan.</p>
+<p>The post <a href="https://www.marktechpost.com/2026/12/19/inworld-realtime-stt-1-5-speech-to-text/">Inworld AI Releases Realtime STT-1.5: 58 ms Speech-to-Text at $0.10 an Hour</a> appeared first on <a href="https://www.marktechpost.com">MarkTechPost</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Inworld AI has released <a href="https://inworld.ai/blog/introducing-realtime-stt-1-5">Realtime STT-1.5</a>, a streaming speech-to-text model built for voice agents. Inworld Realtime STT-1.5 is a speech-to-text model that pairs updated recognition with SAVA, Inworld&#8217;s open-source turn detector. Inworld reports 34% fewer word errors on conversational English than STT-1. It transcribes 30 languages and costs $0.10 per audio hour on every plan. </p>
+
+
+
+ …]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">84365</post-id>
+	</item>
+<item>
+		<title>Liquid AI&#8217;s ParaTTT Trains 7.3× Faster Than TTT-MLP With Stronger Recall</title>
+		<link>https://www.marktechpost.com/2026/12/19/liquid-ai-parattt-parallel-test-time-training/</link>
+		
+		<dc:creator><![CDATA[Asif Razzaq]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 09:26:59 +0000</pubDate>
+				<category><![CDATA[Agentic AI]]></category>
+		<category><![CDATA[AI Infrastructure]]></category>
+		<category><![CDATA[AI Shorts]]></category>
+		<category><![CDATA[Applications]]></category>
+		<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[Editors Pick]]></category>
+		<category><![CDATA[Enterprise AI]]></category>
+		<category><![CDATA[For Devs]]></category>
+		<category><![CDATA[Harness]]></category>
+		<category><![CDATA[Language Model]]></category>
+		<category><![CDATA[Large Language Model]]></category>
+		<category><![CDATA[Machine Learning]]></category>
+		<category><![CDATA[New Releases]]></category>
+		<category><![CDATA[Staff]]></category>
+		<category><![CDATA[Tech News]]></category>
+		<category><![CDATA[Technology]]></category>
+		<category><![CDATA[Uncategorized]]></category>
+		<guid isPermaLink="false">https://www.marktechpost.com/?p=84361</guid>
+
+					<description><![CDATA[<p>Liquid AI released ParaTTT, a method that parallelizes test-time training layers with deep MLP memories. Its 340M model trains 7.3× faster than TTT-MLP and beats Gated DeltaNet and Mamba-2 on SWDE and FDA document extraction.</p>
+<p>The post <a href="https://www.marktechpost.com/2026/12/19/liquid-ai-parattt-parallel-test-time-training/">Liquid AI&#8217;s ParaTTT Trains 7.3× Faster Than TTT-MLP With Stronger Recall</a> appeared first on <a href="https://www.marktechpost.com">MarkTechPost</a>. …]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><a href="https://www.liquid.ai/blog/parattt">Liquid AI</a> has released ParaTTT, a way to parallelize test-time training (TTT) layers that use deep, nonlinear memories. ParaTTT test-time training targets an old trade-off in recurrent language models: expressive memories recall more but train slowly. </p>
+
+
+
+<h2 id="h-tl-dr" class="wp-block-heading"><strong>TL;DR</strong></h2>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Size:</strong> 340M and 1.3B research models. Re …]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">84361</post-id>
+	</item>
+	</channel>
+</rss>

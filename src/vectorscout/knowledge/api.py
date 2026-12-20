@@ -2,7 +2,8 @@
 
 Phase 2: documents (store, deduplicate, chunk, embed, link to paths) and
 hybrid retrieval. Phase 3: concepts (dictionary, linking, resolution).
-The graph (P5) and progress join later.
+Phase 4: feed items (stored keyword-indexed; vectors made on first use),
+stories and topic matching. The graph (P5) and progress join later.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from dataclasses import dataclass, field
 
 from vectorscout.fetch.adapters.base import SourceDocument
 from vectorscout.fetch.normalize import canonical_url, content_hash, query_key
-from vectorscout.knowledge import linking, retrieval
+from vectorscout.knowledge import linking, retrieval, stories
 from vectorscout.knowledge.chunking import chunk_text
 from vectorscout.knowledge.concepts import ConceptIndex, Resolution, provisional
 from vectorscout.knowledge.dictionary import normalize
@@ -22,8 +23,10 @@ from vectorscout.storage.db import Database
 from vectorscout.storage.repos import app_state
 from vectorscout.storage.repos import concepts as concept_repo
 from vectorscout.storage.repos import documents as docs_repo
+from vectorscout.storage.repos import stories as story_repo
 from vectorscout.storage.repos.concepts import ChunkText, ConceptRow, NewConcept, NewMention
 from vectorscout.storage.repos.documents import DocumentRow, NewChunk, NewDocument
+from vectorscout.storage.repos.stories import FeedDocument, StoryRow, StorySignals
 
 EMBEDDING_MODEL_KEY = "embedding_model"
 LINK_BATCH = 2000  # chunks linked per call; older libraries catch up over a few searches
@@ -76,8 +79,12 @@ class KnowledgeAPI:
         return vectors
 
     def store_documents(self, documents: Sequence[SourceDocument], path_id: int | None, added_by: str,
-                        source_id: int | None = None) -> StoreResult:
-        """Store each document once (identifier, URL or content hash) and link it to the path."""
+                        source_id: int | None = None, *, embed: bool = True) -> StoreResult:
+        """Store each document once (identifier, URL or content hash) and link it to the path.
+
+        `embed=False` (feed polls) stores chunks keyword-indexed only; `ensure_vectors` adds vectors when a
+        document is first used. With a source, every document records that the source carried it.
+        """
         conn = self.db.conn
         result = StoreResult()
         prepared: list[tuple[NewDocument, list[NewChunk]]] = []
@@ -89,12 +96,12 @@ class KnowledgeAPI:
                 image_url=doc.image_url, tags=doc.tags, identifiers=doc.identifiers, source_id=source_id,
             )
             chunks = [NewChunk(c.seq, c.text, c.char_start, c.char_end, c.token_count)
-                      for c in chunk_text(doc.text, doc.title)]
+                      for c in chunk_text(doc.lead, doc.title)]
             prepared.append((new, chunks))
 
         # Embed only what is new (one batch), before the write transaction.
         todo = [(new, chunks) for new, chunks in prepared if docs_repo.find_existing(conn, new) is None]
-        texts = [c.text for _, chunks in todo for c in chunks]
+        texts = [c.text for _, chunks in todo for c in chunks] if embed else []
         vectors = self._vectors(texts)
         if vectors is None and texts:
             result.keyword_only = True
@@ -105,18 +112,41 @@ class KnowledgeAPI:
                     c.vector = next(it)
 
         in_path = docs_repo.path_document_ids(conn, path_id) if path_id is not None else set()
-        for new, chunks in prepared:
+        existing: list[int] = []
+        for (new, chunks), doc in zip(prepared, documents, strict=True):
             doc_id, created = docs_repo.store(conn, new, chunks, path_id=path_id, added_by=added_by)
+            if source_id is not None:
+                docs_repo.add_document_source(conn, doc_id, source_id, doc.upvotes)
             if doc_id not in result.ids:
                 result.ids.append(doc_id)
                 result.created += int(created)
+                if not created:
+                    existing.append(doc_id)
             if path_id is not None and doc_id not in in_path:
                 in_path.add(doc_id)
                 result.linked += 1
+        if embed and existing:
+            self.ensure_vectors(existing)  # e.g. a feed paper that a search now brings into a path
         return result
 
+    def ensure_vectors(self, document_ids: Sequence[int], *, first_only: bool = False) -> int:
+        """Embed the chunks of these documents that have no vector yet (feed items, on first use).
+
+        `first_only`: just each document's opening chunk (enough to group stories, ~20 chunks/s on CPU).
+        """
+        if self.embedder is None or not document_ids:
+            return 0
+        missing = docs_repo.chunks_without_vectors(self.db.conn, document_ids, first_only)
+        vectors = self._vectors([text for _, text in missing])
+        if vectors is None:
+            return 0
+        docs_repo.save_vectors(self.db.conn, [(cid, v) for (cid, _), v in zip(missing, vectors, strict=True)])
+        return len(missing)
+
     def link_documents(self, path_id: int, ids: Sequence[int], added_by: str) -> int:
-        return docs_repo.link_many(self.db.conn, path_id, ids, added_by)
+        linked = docs_repo.link_many(self.db.conn, path_id, ids, added_by)
+        self.ensure_vectors(list(ids))  # retrieval in the path needs them
+        return linked
 
     def documents(self, ids: Sequence[int]) -> dict[int, DocumentRow]:
         return docs_repo.get_many(self.db.conn, ids)
@@ -280,3 +310,100 @@ class KnowledgeAPI:
 
     def documents_mentioning(self, concept_id: str) -> list[int]:
         return concept_repo.documents_of(self.db.conn, concept_id)
+
+    # -- feeds and stories (P4) ----------------------------------------------------------
+
+    def store_feed_items(self, items: Sequence[tuple[int, SourceDocument]]) -> dict[int, StoreResult]:
+        """Store polled items per source, keyword-indexed only (vectors come on first use)."""
+        by_source: dict[int, list[SourceDocument]] = {}
+        for source_id, doc in items:
+            by_source.setdefault(source_id, []).append(doc)
+        return {sid: self.store_documents(docs, None, "feed", sid, embed=False) for sid, docs in by_source.items()}
+
+    def build_stories(self, since: str, *, ids: Sequence[int] | None = None,
+                      include_list_only: bool = False, history_since: str | None = None) -> list[int]:
+        """Group recent documents without a story into stories; returns the new story IDs.
+
+        Only the documents being grouped (and the recent stories' leads) are embedded.
+        """
+        conn = self.db.conn
+        docs = story_repo.unassigned_documents(conn, since, include_list_only=include_list_only, ids=ids)
+        if not docs:
+            return []
+        recent = story_repo.recent_stories(conn, history_since or since)  # to merge with, or to build on
+        self.ensure_vectors([d.id for d in docs] + [s.lead_document_id for s in recent], first_only=True)
+        vectors = docs_repo.lead_vectors(conn, [d.id for d in docs] + [s.lead_document_id for s in recent])
+        existing = [(s.id, s.title, vectors.get(s.lead_document_id)) for s in recent]
+        grouping = stories.group(docs, {d.id: vectors[d.id] for d in docs if d.id in vectors}, existing)
+        for story_id, joined in grouping.joins.items():
+            story_repo.add_documents(conn, story_id, [d.id for d in joined])
+        created = []
+        for new in grouping.new:
+            lead = new.lead
+            created.append(story_repo.create(conn, lead.title, lead.id, [d.id for d in new.documents], new.follows))
+        return created
+
+    def stories(self, ids: Sequence[int]) -> dict[int, StoryRow]:
+        return story_repo.get_many(self.db.conn, ids)
+
+    def recent_story_ids(self, since: str) -> list[int]:
+        return [s.id for s in story_repo.recent_stories(self.db.conn, since)]
+
+    def story_signals(self, ids: Sequence[int]) -> dict[int, StorySignals]:
+        return story_repo.signals(self.db.conn, ids)
+
+    def stories_of(self, document_ids: Sequence[int]) -> dict[int, int]:
+        return story_repo.stories_of_documents(self.db.conn, document_ids)
+
+    def source_names(self, document_ids: Sequence[int]) -> dict[int, list[str]]:
+        return story_repo.source_names(self.db.conn, document_ids)
+
+    def save_story_summaries(self, rows: Sequence[tuple[int, dict, str, str, str]]) -> None:
+        story_repo.save_summaries(self.db.conn, rows)
+
+    def mark_stories_shown(self, ids: Sequence[int]) -> None:
+        story_repo.mark_shown(self.db.conn, ids)
+
+    def lead_evidence(self, document_ids: Sequence[int]) -> list[Evidence]:
+        """Each document's opening chunk as evidence (title, date and source come with the document)."""
+        conn = self.db.conn
+        rows = docs_repo.get_many(conn, document_ids)
+        chunks = docs_repo.first_chunks(conn, list(rows))
+        return [Evidence(rows[d], chunks[d][0], chunks[d][1], 0.0, True) for d in document_ids
+                if d in rows and d in chunks]
+
+    def topic_names(self, topic: str) -> list[str]:
+        """The topic and, if it names a known concept, that concept's other names (for matching)."""
+        res = self.resolve_concept(topic)
+        names = [topic]
+        if res.found:
+            names += [res.concept.label] + self.concepts.aliases(res.concept.id)
+        return list(dict.fromkeys(n for n in names if n.strip()))[:25]
+
+    def documents_about(self, topic: str, since: str, limit: int = 60) -> list[int]:
+        """Recent followed-source documents that name the topic (or one of its names), best match first."""
+        match = retrieval.phrase_query(self.topic_names(topic))
+        if not match:
+            return []
+        hits = docs_repo.keyword_search(self.db.conn, match, None, 400)
+        order = list(dict.fromkeys(h.document_id for h in hits))
+        recent = set(docs_repo.recent_feed_documents(self.db.conn, order, since))
+        return [d for d in order if d in recent][:limit]
+
+    def posts_about(self, topic: str, limit: int = 10) -> list[int]:
+        """Stored blog posts that name the topic, for `search` to add to a path."""
+        match = retrieval.phrase_query(self.topic_names(topic))
+        if not match:
+            return []
+        hits = docs_repo.keyword_search(self.db.conn, match, None, 200)
+        order = list(dict.fromkeys(h.document_id for h in hits))
+        return docs_repo.of_kind(self.db.conn, order, "blog_post")[:limit]
+
+    def prune_feed_papers(self, days: int = 30) -> int:
+        removed = docs_repo.prune_unused_feed_papers(self.db.conn, days)
+        if removed:
+            concept_repo.delete_unbacked_provisional(self.db.conn)
+        return removed
+
+
+__all__ = ["FeedDocument", "KnowledgeAPI", "LinkReport", "StoreResult"]

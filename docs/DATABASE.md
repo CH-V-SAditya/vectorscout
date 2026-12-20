@@ -302,9 +302,11 @@ are not rows here; they are called on demand but still go through
 `cs.LG`, `cs.CL`, daily) and Hugging Face Daily Papers (every 6 hours) are
 inserted by the migration with `is_default = 1` (PLAN.md §4.4).
 
-Phase 2 polls only the kinds whose adapters exist (`arxiv_rss`,
-`hf_daily_papers`); `rss`, `atom` and `wordpress` sources are skipped until
-Phase 4. After a poll, `next_poll_at` = now + the largest of the source's
+Phase 4 adds `weight` (how much the source counts when `scan` ranks
+stories: OpenAI News 1.5, Hugging Face Daily Papers 1.3, Hugging Face Blog and
+Ahead of AI 1.2, MarkTechPost 1.0, KDnuggets 0.8, the arXiv lists 0.6, new
+sources 1.0). `source remove` sets `state = 'removed'` and keeps the
+documents; `source add` with the same URL follows it again. After a poll, `next_poll_at` = now + the largest of the source's
 interval, the response's `Cache-Control: max-age` and one hour. After a
 failure it is 1, 2, 4… hours (capped at the interval and 6 hours), or the
 host's backoff; five failures in a row set `state = 'paused'`.
@@ -402,7 +404,7 @@ CREATE TABLE documents (
     content_hash   TEXT    NOT NULL,                 -- sha256 of normalized title + abstract/body
     image_url      TEXT,
     tags_json      TEXT    NOT NULL DEFAULT '[]' CHECK (json_valid(tags_json)),
-    story_id       INTEGER,                          -- set in Phase 4 (stories)
+    story_id       INTEGER,                          -- unused: story_documents holds membership (P4)
     CHECK (length(url) > 0),                         -- citation contract: no document without a source
     CHECK (url LIKE 'https://%' OR url LIKE 'http://%')
 );
@@ -646,30 +648,91 @@ Notes:
 - The dictionary is rebuilt when `(alias count, max alias rowid, merged
   count)` changes.
 
-## 8. Stories: merging the same news across sources (0004, Phase 4)
+## 8. Feeds and stories (0004, Phase 4)
+
+The full migration, as built:
 
 ```sql
+-- How much a source counts when ranking (lab news and curated papers above the raw arXiv lists).
+ALTER TABLE sources ADD COLUMN weight REAL NOT NULL DEFAULT 1.0 CHECK (weight > 0);
+UPDATE sources SET weight = 1.5 WHERE name = 'OpenAI News';
+UPDATE sources SET weight = 1.3 WHERE name = 'Hugging Face Daily Papers';
+UPDATE sources SET weight = 1.2 WHERE name IN ('Hugging Face Blog', 'Ahead of AI');
+UPDATE sources SET weight = 0.8 WHERE name = 'KDnuggets';
+UPDATE sources SET weight = 0.6 WHERE kind = 'arxiv_rss';
+
+-- Every source that carried a document: the same paper in arXiv's list and
+-- Hugging Face Daily Papers is one document with two sources.
+CREATE TABLE document_sources (
+    document_id    INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    source_id      INTEGER NOT NULL REFERENCES sources(id),
+    first_seen_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    upvotes        INTEGER CHECK (upvotes IS NULL OR upvotes >= 0),   -- Hugging Face Daily Papers
+    PRIMARY KEY (document_id, source_id)
+);
+CREATE INDEX document_sources_by_source ON document_sources(source_id, first_seen_at);
+INSERT INTO document_sources (document_id, source_id, first_seen_at)
+    SELECT id, source_id, fetched_at FROM documents WHERE source_id IS NOT NULL;
+
+-- The same news from several sources is one story; its AI card is written once.
 CREATE TABLE stories (
     id                  INTEGER PRIMARY KEY,
-    title               TEXT NOT NULL,
+    title               TEXT NOT NULL CHECK (length(trim(title)) > 0),
     first_seen_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    lead_document_id    INTEGER NOT NULL REFERENCES documents(id),   -- strongest source
-    follows_story_id    INTEGER REFERENCES stories(id),              -- "UPDATE: builds on ..."
+    lead_document_id    INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,  -- strongest source
+    follows_story_id    INTEGER REFERENCES stories(id) ON DELETE SET NULL,            -- "UPDATE: builds on ..."
     category            TEXT CHECK (category IN ('Models', 'Research', 'Tools', 'Industry', 'Infrastructure')),
     relevance           TEXT CHECK (relevance IN ('Low', 'Medium', 'High')),
-    summary_json        TEXT CHECK (summary_json IS NULL OR json_valid(summary_json))
+    summary_json        TEXT CHECK (summary_json IS NULL OR json_valid(summary_json)),
+    summary_model       TEXT,
+    shown_at            TEXT,             -- last time scan or focus showed it
+    CHECK ((summary_json IS NULL) = (summary_model IS NULL))
 );
+CREATE INDEX stories_by_first_seen ON stories(first_seen_at);
 
 CREATE TABLE story_documents (
     story_id     INTEGER NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
     document_id  INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
     PRIMARY KEY (story_id, document_id)
 );
+CREATE UNIQUE INDEX story_documents_one_story ON story_documents(document_id);
+
+CREATE INDEX documents_by_fetched ON documents(fetched_at);
+
+-- robots.txt per host, checked at most once a day (RFC 9309).
+CREATE TABLE robots_rules (
+    host        TEXT    PRIMARY KEY,
+    status      INTEGER,                 -- HTTP status; 4xx = no rules, 5xx or NULL = unreachable
+    body        TEXT    NOT NULL DEFAULT '',
+    checked_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 ```
 
-`documents.story_id` points to the story a document belongs to. The AI
-summary for a story is stored once in `summary_json`, so `scan` never pays
-twice for the same story.
+Notes:
+
+- **Feed items are stored keyword-indexed only.** Their chunks get vectors on
+  first use: an item considered for a story gets its opening chunk embedded
+  (enough to compare stories), and a document linked to a path gets all of its
+  chunks embedded (path retrieval needs them). Local embedding runs at about
+  20 chunks a second on a laptop CPU, and arXiv's daily lists bring hundreds of
+  papers.
+- `document_sources` replaces the single `documents.source_id` for counting:
+  the same paper in arXiv's list and Hugging Face Daily Papers is one document
+  with two rows here, and stories count distinct sources. `documents.source_id`
+  still records the first source; `documents.story_id` is unused
+  (`story_documents` holds the link, one story per document).
+- A document is **recent** if published in the window, or, for a paper, if a
+  curated source (not an arXiv list) first carried it in the window: Hugging
+  Face often picks a paper days after arXiv announced it.
+- Stories are written once: `summary_json` holds the card (`headline`, `why`,
+  up to five `details`), with `category`, `relevance` and `summary_model`.
+- **Pruning:** papers that only arXiv's daily lists carried, older than 30
+  days, in no path, story or search result, are deleted at each `scan`
+  (`search` can fetch them again). This keeps the database near the size in
+  §13.
+- `robots_rules` follows RFC 9309: a 4xx answer means no rules, 5xx or no
+  answer means the site is not fetched this time. A `Crawl-delay` is copied
+  to `host_limits.crawl_delay_ms`, which the limiter already honours.
 
 ## 9. Knowledge graph (0005, Phase 5)
 

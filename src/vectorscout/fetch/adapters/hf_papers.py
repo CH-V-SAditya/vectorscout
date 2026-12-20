@@ -40,5 +40,10 @@ def parse(text: str) -> list[SourceDocument]:
             image_url=entry.get("thumbnail") or None,
             tags=["hf-daily"],
             identifiers=[("arxiv", ident), ("hf", ident)],
+            upvotes=_int(paper.get("upvotes")),
         ))
     return docs
+
+
+def _int(value) -> int | None:
+    return value if isinstance(value, int) and value >= 0 else None

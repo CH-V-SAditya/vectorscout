@@ -190,14 +190,14 @@ def test_poll_due_uses_conditional_requests_and_handles_304(make_pipeline, db, c
     day1 = datetime(2026, 12, 21, 12, tzinfo=UTC)
     pipe = make_pipeline(web, now=lambda: day1)
 
-    report = pipe.poll_due()
-    assert set(report.polled) == {"arXiv cs.AI", "arXiv cs.LG", "arXiv cs.CL", "Hugging Face Daily Papers"}
-    assert set(report.skipped) == {"MarkTechPost", "KDnuggets", "Hugging Face Blog", "OpenAI News", "Ahead of AI"}
+    papers = {"arXiv cs.AI", "arXiv cs.LG", "arXiv cs.CL", "Hugging Face Daily Papers"}  # blogs: test_feeds.py
+    report = pipe.poll_due(only=papers)
+    assert set(report.polled) == papers and report.skipped == []
     assert len(report.documents) == 2 + 5
     arxiv_times = [t for host, t in web.request_times if host == "rss.arxiv.org"]
     assert all(b - a >= 3000 for a, b in zip(arxiv_times, arxiv_times[1:], strict=False)), "one arXiv queue"
 
-    assert pipe.poll_due(now=day1 + timedelta(hours=2)).polled == [], "nothing is due again within the interval"
+    assert pipe.poll_due(now=day1 + timedelta(hours=2), only=papers).polled == [], "nothing is due again"
     day2 = day1 + timedelta(days=1, minutes=1)
     clock.advance(86_460)
     report2 = pipe.poll_due(now=day2, only={"arXiv cs.AI"})

@@ -4,7 +4,8 @@
    (no request) or ask the provider once (arXiv and Semantic Scholar in
    parallel, each within its rate limit).
 2. Store new papers once (deduplicated), chunk and embed them, and link
-   everything found to the active path. Concepts in them are linked (Phase 3):
+   everything found to the active path, with stored posts from followed blogs
+   that name the topic (Phase 4). Concepts in them are linked (Phase 3):
    dictionary first, AI only for close calls; a topic the dictionary does
    not know is looked up on Wikidata while the papers are fetched.
 3. Retrieve the best evidence from the path (keyword + vector).
@@ -50,6 +51,7 @@ class SearchReport:
     reused: list[str] = field(default_factory=list)  # providers answered from the 24-hour memo
     created: int = 0
     linked: int = 0
+    posts: int = 0  # stored blog posts on the topic added to the path (P4)
     problems: list[str] = field(default_factory=list)
     concepts: LinkSummary | None = None
     topic_concept: str | None = None
@@ -68,6 +70,10 @@ class SearchWorkflow:
 
     def collect(self, topic: str, path: PathRef) -> SearchReport:
         report = SearchReport()
+        posts = self.knowledge.posts_about(topic)  # posts from followed blogs that name the topic (P4)
+        if posts:
+            report.posts = self.knowledge.link_documents(path.id, posts, "search")
+            report.linked += report.posts
         to_fetch: list[str] = []
         for provider in PROVIDERS:
             ids = self.knowledge.recent_search(provider, topic, MEMO_SECONDS)
@@ -145,7 +151,8 @@ class SearchWorkflow:
         if problem:
             out.blocks.append(Note(problem, "warning"))
 
-        out.blocks.append(ItemList(_items(numbered), title="Papers"))
+        kinds = {ne.evidence.document.kind for ne in numbered}
+        out.blocks.append(ItemList(_items(numbered), title="Papers and posts" if "blog_post" in kinds else "Papers"))
         out.blocks.append(Note(_activity(report, self.knowledge.document_count(path.id))))
         out.blocks.extend(Note(p, "warning") for p in report.problems)
         seen: set[str] = set()
@@ -188,6 +195,8 @@ def _activity(report: SearchReport, total: int) -> str:
     if report.reused:
         parts.append("reused today's results from " + ", ".join(PROVIDER_NAMES[p] for p in report.reused))
     parts.append(f"{report.created} new paper{'s' if report.created != 1 else ''} stored")
+    if report.posts:
+        parts.append(f"{report.posts} post{'s' if report.posts != 1 else ''} from your sources added")
     if report.concepts is not None and report.concepts.concepts:
         n, new = len(report.concepts.concepts), len(report.concepts.new_concepts)
         parts.append(f"{n} concept{'s' if n != 1 else ''} recognised" + (f" ({new} new)" if new else ""))

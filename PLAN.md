@@ -931,7 +931,9 @@ Phases 9–11 complete the MVP.
 
 ## 11. Open items
 
-- How the default graph from `scan` relates to user paths (§3.8).
+- ~~How the default graph from `scan` relates to user paths (§3.8).~~ Resolved in
+  Phase 4: scan items live in the shared library, not in any path; `search`
+  links stored posts that name its topic into the active path.
 - Anthropic and The Batch have no feed at the usual paths: leave them out,
   or use the scraping fallback after the MVP.
 - Exact default depth for `teach` after the first user tests.

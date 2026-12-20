@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Recorded 2026-12-20 from https://www.kdnuggets.com/feed; trimmed to the first 3 items, long texts shortened. -->
+<rss version="2.0" 
+    xmlns:atom="http://www.w3.org/2005/Atom" 
+    xmlns:media="http://search.yahoo.com/mrss/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>KDnuggets</title>
+        <link>https://www.kdnuggets.com</link>
+        <description>Data Science, Machine Learning, AI &#38; Analytics</description>
+        <atom:link href="https://www.kdnuggets.com/feed" rel="self" type="application/rss+xml" />
+            	<item>
+                	<title>You’re Probably Not Using ChatGPT to Its Full Potential: 10 Plugins Worth Installing</title>
+               		<description><![CDATA[Discover 10 ChatGPT plugins for creating visuals and diagrams, accessing the latest documentation, researching, personalizing writing, scraping websites, analyzing data, managing notes, building apps, and generating videos.]]></description>
+                	<link>https://www.kdnuggets.com/youre-probably-not-using-chatgpt-to-its-full-potential-10-plugins-worth-installing</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=212204</guid>
+                	<pubDate>Sat, 19 Dec 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Abid Ali Awan]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/awan_youre_probably_chatgpt_full_potential_10_plugins_worth_installing_11.png" medium="image" />
+		</item>
+<item>
+                	<title>The Data Scientist Who Never Built a Model</title>
+               		<description><![CDATA[SQL, statistics, and clear metrics answer many business questions without machine learning.]]></description>
+                	<link>https://www.kdnuggets.com/the-data-scientist-who-never-built-a-model</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211967</guid>
+                	<pubDate>Fri, 18 Dec 2026 15:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Nate Rosidi]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/Rosidi-Data-Scientist-Who-Never-Built-a-Model-1.png" medium="image" />
+		</item>
+<item>
+                	<title>Cursor vs. GitHub Copilot vs. Windsurf for Data Science: Here&#8217;s My Verdict</title>
+               		<description><![CDATA[The AI coding tool space has never been more crowded, and for data scientists, picking the wrong one costs real time. Here’s a direct comparison of the three leading contenders in 2026.]]></description>
+                	<link>https://www.kdnuggets.com/cursor-vs-github-copilot-vs-windsurf-for-data-science-heres-my-verdict</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211728</guid>
+                	<pubDate>Fri, 18 Dec 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Vinod Chugani]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kdn-chugani-cursor-vs-github-copilot-vs-windsurf-data-science-verdict-feature.png" medium="image" />
+		</item>
+        </channel>
+</rss>

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 
+import httpx
 import pytest
 
 from vectorscout.commands.catalog import build_registry
@@ -12,7 +13,7 @@ from vectorscout.commands.help import _overview
 from vectorscout.rendering.render import Renderer
 from vectorscout.syntax import parse_line
 
-from conftest import make_console
+from conftest import FakeWeb, feed_web, make_console, recording
 
 pytestmark = pytest.mark.latency
 
@@ -183,3 +184,56 @@ def test_dictionary_build_and_name_resolution_are_fast(linking_library, benchmar
     Dictionary(repo.all_aliases(kb.db.conn), 0)
     assert time.perf_counter() - start < 0.2, "rebuilding the matcher after new aliases"
     assert mean_seconds(benchmark, lambda: kb.resolve_concept("retreival augmented generaton"), runs=20) < 0.05
+
+
+# -- Phase 4: scan and source add (network faked; limiter waits on a fake clock) ---------------------------
+
+
+def big_arxiv_list(n: int = 600) -> str:
+    """A busy day's arXiv list, in the rss.arxiv.org format (generated, not a real feed)."""
+    items = "".join(
+        f"<item><title>Generated paper {i} on sparse attention and agents</title>"
+        f"<link>https://arxiv.org/abs/2612.{i:05d}</link>"
+        f"<description>arXiv:2612.{i:05d}v1 Announce Type: new \nAbstract: We study topic {i % 37} with "
+        f"transformers, retrieval and reinforcement learning across {i} benchmarks.</description>"
+        f"<pubDate>Sat, 19 Dec 2026 00:00:00 -0500</pubDate><arxiv:announce_type>new</arxiv:announce_type>"
+        f"<dc:creator>Author {i}</dc:creator></item>" for i in range(1, n + 1))
+    return ('<?xml version="1.0"?><rss xmlns:arxiv="http://arxiv.org/schemas/atom" '
+            'xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0"><channel><title>cs.LG</title>'
+            f"{items}</channel></rss>")
+
+
+def test_cold_scan_overhead_and_only_opening_chunks_are_embedded(scan_shell, clock):
+    web = feed_web(clock)
+    web.routes[("rss.arxiv.org", "/rss/cs.LG")] = [httpx.Response(200, text=big_arxiv_list())]
+    shell, _, _ = scan_shell(web=web)
+    start = time.perf_counter()
+    step = shell.handle("scan").steps[0]
+    elapsed = time.perf_counter() - start
+    assert step.status == "ok"
+    print(f"\ncold scan with 600 list papers: {elapsed:.2f} s (fake network and embedder)")
+    assert elapsed < 10, "budget 30 s includes real network; our own work must be a small part"
+    conn = shell.db.conn
+    docs = conn.execute("SELECT count(*) FROM documents").fetchone()[0]
+    vectors = conn.execute("SELECT count(*) FROM chunk_vectors").fetchone()[0]
+    assert docs > 600 and vectors < 40, "list papers are not embedded; recent items only their opening chunk"
+
+
+def test_warm_scan_under_3s(scan_shell, benchmark):
+    shell, _, web = scan_shell()
+    shell.handle("scan")
+    requests = len(web.requests)
+    assert mean_seconds(benchmark, lambda: shell.handle("scan"), runs=10) < 3
+    assert len(web.requests) == requests
+
+
+def test_source_add_under_5s(scan_shell, clock):
+    web = FakeWeb(clock)
+    web.add("https://example-ai.org/robots.txt", httpx.Response(404))
+    web.add("https://example-ai.org/", httpx.Response(200, text='<head><link rel="alternate" '
+                                                               'type="application/rss+xml" href="/feed/"></head>'))
+    web.add("https://example-ai.org/feed/", httpx.Response(200, text=recording("feed_marktechpost.xml")))
+    shell, _, _ = scan_shell(web=web, confirm=[True])
+    start = time.perf_counter()
+    step = shell.handle("source add example-ai.org").steps[0]
+    assert step.status == "ok" and time.perf_counter() - start < 5

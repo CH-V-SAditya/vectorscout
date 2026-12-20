@@ -63,8 +63,7 @@ src/vectorscout/
 │   ├── builtin.py              # exit (P0)
 │   ├── workspace.py            # path, switch, session, note, pin, recall (P1)
 │   ├── search.py               # search (P2)
-│   ├── sources.py              # source add/list/remove (P4)
-│   ├── discovery.py            # scan, scan week, focus (P4, P10)
+│   ├── scan.py                 # scan, focus, source add/list/remove (P4; scan week P10)
 │   ├── map.py                  # foundation, core, jargon (P6)
 │   ├── concept.py              # isolate, learn, explain, deep, working, compare, ask (P7)
 │   ├── teach.py                # teach and its continue/skip/stop controls (P8)
@@ -85,7 +84,7 @@ src/vectorscout/
 ├── ai/                         # everything that talks to the language model
 │   ├── templates.py            # style templates per command: tone, length, tier (P0)
 │   ├── schemas.py              # answer-schema base and parse-with-retry (P0)
-│   ├── answers.py              # answer schemas (P2: SearchSummary; P3: SenseChoices; grows per phase)
+│   ├── answers.py              # answer schemas (P2: SearchSummary; P3: SenseChoices; P4: StoryCards)
 │   ├── client.py               # provider-neutral contract: schema, check, one retry, usage, warm-up (P2)
 │   ├── errors.py               # AIUnavailable, AIError (P2)
 │   ├── providers/              # the only code that calls a model API (P2)
@@ -103,27 +102,29 @@ src/vectorscout/
 │       ├── app_state.py        # active path and session (P1)
 │       ├── paths.py
 │       ├── sessions.py
-│       ├── fetch_state.py      # sources, host_limits (limiter slots, backoff), fetch_log (P2)
-│       ├── documents.py        # documents, chunks, vectors, path links, search memo, retrieval SQL (P2)
+│       ├── fetch_state.py      # sources, host_limits, fetch_log (P2); follow/remove, robots_rules (P4)
+│       ├── documents.py        # documents, chunks, vectors, path links, search memo, retrieval SQL (P2);
+│       │                       #   document_sources, vectors on first use, pruning (P4)
 │       ├── concepts.py         # concepts, aliases, mentions, decisions, lookups, linking state (P3)
+│       ├── stories.py          # stories, story_documents, ranking signals, recent feed documents (P4)
 │       ├── graph.py
 │       ├── cache.py
 │       └── usage.py
 │
 ├── fetch/                      # the only package that calls external HTTP APIs (P2, P4)
-│   ├── pipeline.py             # FetchPipeline: search_papers, poll_due (P2)
+│   ├── pipeline.py             # FetchPipeline: search_papers, poll_due (P2); lookups (P3); discover, follow (P4)
 │   ├── scheduler.py            # next poll / retry times (P2)
 │   ├── limiter.py              # per-host rate limits persisted in SQLite (P2)
 │   ├── http.py                 # httpx client: conditional requests, 429/503 backoff, user agent, fetch log (P2)
-│   ├── robots.py               # robots.txt checks and Crawl-delay (P4)
-│   ├── discovery.py            # find a site's feed or WordPress API (`source add`, P4)
+│   ├── robots.py               # robots.txt rules (RFC 9309) and Crawl-delay (P4)
+│   ├── discovery.py            # <link rel="alternate">, common feed paths, presets (`source add`, P4)
 │   ├── normalize.py            # canonical URLs, arXiv IDs, dates, HTML to text, content hashes (P2)
 │   └── adapters/               # one parser per source type → SourceDocument
 │       ├── base.py
 │       ├── arxiv.py            # arXiv API and RSS (P2)
 │       ├── semantic_scholar.py # (P2)
 │       ├── hf_papers.py        # Hugging Face Daily Papers (P2)
-│       ├── rss.py              # RSS and Atom (P4)
+│       ├── feeds.py            # RSS and Atom via feedparser, malformed feeds included (P4)
 │       ├── wordpress.py        # WordPress REST API (P4)
 │       ├── wikidata.py         # wbsearchentities / wbgetentities requests and parsing (P3)
 │       └── wikipedia.py        # redirect titles as aliases (P3)
@@ -137,6 +138,7 @@ src/vectorscout/
 │   ├── linking.py              # link_chunks: weak hits, context similarity, close calls, acronyms (P3)
 │   ├── concepts.py             # ConceptIndex: seed install, resolve (exact/fuzzy), add, merge (P3)
 │   ├── data/concepts.json.gz   # bundled seed: ~555 concepts, ~4k aliases (Wikidata CC0) (P3)
+│   ├── stories.py              # grouping into stories, follow-ups, ranking without AI (P4)
 │   └── graph/                  # prerequisite graph (P5)
 │       ├── candidates.py       # Wikidata, lead links, RefD, citation order
 │       ├── scoring.py          # combine evidence, choose what the AI checks
@@ -147,7 +149,8 @@ src/vectorscout/
 │   ├── workspace.py            # paths, sessions, notes, pins, recall; the Recorder (P1)
 │   ├── search.py               # collect → store → link → retrieve → one cited summary (P2, P3)
 │   ├── concepts.py             # ConceptWorkflow: link, AI close calls, topic lookup (P3)
-│   ├── scan.py                 # scan, focus, scan week (P4, P10)
+│   ├── scan.py                 # scan, focus: poll → stories → rank → one card call → 3–5 cards (P4; week P10)
+│   ├── sources.py              # source add (discover, confirm, follow), list, remove (P4)
 │   ├── concept.py              # shared engine for concept commands (P7)
 │   ├── teach.py                # (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
@@ -208,7 +211,13 @@ tests/
 
 - Phase 0 and 1 tests moved into these folders at the start of Phase 2.
 - The normal test run sends **no** network requests. Live smoke tests are
-  marked and run only on demand.
+  marked and run only on demand. Since Phase 4 an autouse fixture in
+  `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 4 adds `unit/test_feeds.py`, `unit/test_scan.py`,
+  `api/test_story_cards.py` and `citation/test_scan_citations.py`. Feed and
+  robots.txt recordings (`recordings/feed_*.xml`, `recordings/robots_*.txt`)
+  are trimmed to three short items so the public repository does not
+  redistribute articles.
 
 ## 5. Runtime data (not in the repository)
 

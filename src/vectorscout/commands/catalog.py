@@ -444,12 +444,12 @@ def _specs() -> list[CommandSpec]:
 
 # Housekeeping commands are not recorded as session entries on their own
 # (`note` records itself as a note entry). See PLAN.md §3.9.
-UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pin", "recall"})
+UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pin", "recall", "source"})
 
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, search, workspace
+    from vectorscout.commands import builtin, scan, search, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -457,7 +457,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search):
+    for module in (workspace, search, scan):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

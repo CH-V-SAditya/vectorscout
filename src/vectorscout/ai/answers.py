@@ -7,6 +7,8 @@ command adds its own content checks (for example: every sentence cited).
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field
 
 from vectorscout.ai.schemas import AnswerSchema
@@ -34,3 +36,26 @@ class SenseChoices(AnswerSchema):
     """Concept linking close calls: which meaning a name has in its passage (batched, small tier)."""
 
     choices: list[SenseChoice] = Field(description="One choice per item, in item order.")
+
+
+CATEGORIES = ("Models", "Research", "Tools", "Industry", "Infrastructure")
+
+
+class StoryCard(AnswerSchema):
+    story: str = Field(description="The story's evidence ID exactly as given, such as S3.")
+    headline: str = Field(description="One plain line, at most 14 words, saying what happened.")
+    why_it_matters: str = Field(description=(
+        "One or two sentences on the technical or industry impact, using only the story's own text; no hype."))
+    details: list[str] = Field(description=(
+        "Up to 5 short concrete facts from the story's text (numbers, names, what changed); fewer if the text "
+        "has fewer."))
+    category: Literal["Models", "Research", "Tools", "Industry", "Infrastructure"]
+    relevance: Literal["Low", "Medium", "High"] = Field(description=(
+        "How much an AI engineer should care: High for major releases or results, Low for minor or "
+        "promotional items."))
+
+
+class StoryCards(AnswerSchema):
+    """`scan` and `focus`: one card per story given (cached per story, so each is paid for once)."""
+
+    cards: list[StoryCard] = Field(description="Exactly one card per story, in the order given.")

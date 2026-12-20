@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 from rich.console import Console
 
 from vectorscout.commands.catalog import build_registry
-from vectorscout.commands.context import ExitShell, Services, ShellState
+from vectorscout.commands.context import ExitShell, Services, ShellState, Stack
 from vectorscout.commands.executor import Executor, LineResult, StepResult
 from vectorscout.commands.registry import Registry
 from vectorscout.config import Settings
@@ -36,7 +36,6 @@ if TYPE_CHECKING:
 
     from vectorscout.fetch.pipeline import FetchPipeline
     from vectorscout.knowledge.embeddings import Embedder
-    from vectorscout.workflows.search import SearchWorkflow
 
 _NAME_RE = re.compile(r"^[A-Za-z?][\w-]*")
 
@@ -94,12 +93,12 @@ class Shell:
         self._started = True
         try:
             self.workspace.load()
-            self.services.search_factory = self._build_search
+            self.services.stack_factory = self._build_stack
             self._preload_embedder()
         except (sqlite3.Error, MigrationError, ExtensionError, OSError) as exc:
             self.services.workspace = None
             self.services.recorder = None
-            self.services.search_factory = None
+            self.services.stack_factory = None
             self.renderer.message(f"Database unavailable ({exc}); paths, sessions and search are off.", "error")
 
     def _embedder_instance(self) -> Embedder:
@@ -118,8 +117,8 @@ class Shell:
         if isinstance(embedder, FastEmbedder) and documents.has_chunks(self.db.conn):
             embedder.preload()
 
-    def _build_search(self) -> SearchWorkflow:
-        """The Phase 2 stack, built on first use: knowledge, fetch pipeline, AI client."""
+    def _build_stack(self) -> Stack:
+        """The fetching stack, built on first use: knowledge, fetch pipeline, AI client, workflows."""
         from vectorscout.ai.client import AIClient
         from vectorscout.fetch.http import HttpClient
         from vectorscout.fetch.limiter import HostLimiter
@@ -127,7 +126,9 @@ class Shell:
         from vectorscout.knowledge.api import KnowledgeAPI
         from vectorscout.storage.repos import fetch_state
         from vectorscout.workflows.concepts import ConceptWorkflow
+        from vectorscout.workflows.scan import ScanWorkflow
         from vectorscout.workflows.search import SearchWorkflow
+        from vectorscout.workflows.sources import SourceWorkflow
 
         knowledge = KnowledgeAPI(self.db, self._embedder_instance())
         intervals = limit_intervals(self.settings.semantic_scholar_api_key, self.settings.contact)
@@ -137,7 +138,10 @@ class Shell:
                           log=lambda **kw: fetch_state.log_fetch(limiter.conn, **kw))
         self.fetch = FetchPipeline(http, self.db, s2_api_key=self.settings.semantic_scholar_api_key)
         ai = AIClient(self.settings, create=self._ai_create, usage=self.usage.record)
-        return SearchWorkflow(knowledge, self.fetch, ai, ConceptWorkflow(knowledge, self.fetch, ai))
+        concepts = ConceptWorkflow(knowledge, self.fetch, ai)
+        return Stack(search=SearchWorkflow(knowledge, self.fetch, ai, concepts),
+                     scan=ScanWorkflow(knowledge, self.fetch, ai, concepts),
+                     sources=SourceWorkflow(knowledge, self.fetch))
 
     def _warm_up(self) -> None:
         """While the user types: build the search stack and import the AI SDK (seconds, once)."""

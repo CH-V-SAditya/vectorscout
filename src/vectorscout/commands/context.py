@@ -13,7 +13,9 @@ from vectorscout.workflows.workspace import PathRef, SessionRef
 if TYPE_CHECKING:
     from vectorscout.commands.registry import BoundArgs, Registry
     from vectorscout.rendering.model import Item, Output
+    from vectorscout.workflows.scan import ScanWorkflow
     from vectorscout.workflows.search import SearchWorkflow
+    from vectorscout.workflows.sources import SourceWorkflow
     from vectorscout.workflows.workspace import Workspace
 
 __all__ = ["PathRef", "SessionRef"]
@@ -59,6 +61,15 @@ class ShellState:
 
 
 @dataclass
+class Stack:
+    """The fetching workflows, built together on first use (they share one fetch pipeline)."""
+
+    search: SearchWorkflow
+    scan: ScanWorkflow
+    sources: SourceWorkflow
+
+
+@dataclass
 class Services:
     """Everything handlers may use; each phase adds the workflows it builds."""
 
@@ -66,16 +77,28 @@ class Services:
     ui: UI
     workspace: Workspace | None = None
     recorder: Recorder | None = None
-    search_factory: Callable[[], SearchWorkflow] | None = None  # P2, built on first use (keeps start-up fast)
-    _search: SearchWorkflow | None = field(default=None, repr=False)
+    stack_factory: Callable[[], Stack] | None = None  # P2+, built on first use (keeps start-up fast)
+    _stack: Stack | None = field(default=None, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @property
-    def search(self) -> SearchWorkflow | None:
+    def stack(self) -> Stack | None:
         with self._lock:  # the shell may build it in the background while the user types
-            if self._search is None and self.search_factory is not None:
-                self._search = self.search_factory()
-            return self._search
+            if self._stack is None and self.stack_factory is not None:
+                self._stack = self.stack_factory()
+            return self._stack
+
+    @property
+    def search(self) -> SearchWorkflow | None:
+        return self.stack.search if self.stack else None
+
+    @property
+    def scan(self) -> ScanWorkflow | None:
+        return self.stack.scan if self.stack else None
+
+    @property
+    def sources(self) -> SourceWorkflow | None:
+        return self.stack.sources if self.stack else None
 
 
 @dataclass

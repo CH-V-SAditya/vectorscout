@@ -175,27 +175,38 @@ class FetchPipeline:
     def search_papers(self, query: str, *, limit: int = 25,
                       providers: tuple[str, ...] = ("arxiv", "semantic_scholar")) -> list[ProviderResult]
     def poll_due(self, *, now: datetime | None = None, only: set[str] | None = None) -> PollReport
+    # P3
+    def lookup_concept(self, name: str) -> list[WikidataItem]
+    def wikipedia_redirects(self, title: str, max_wait_ms: int = 1500) -> list[str]
+    # P4
+    def discover(self, text: str) -> Discovery              # source add: URL, feed URL or preset name
+    def follow(self, found: Discovery) -> int
+    def unfollow(self, source_id: int) -> None
+    def sources(self) -> list[Row]
+    def robots_rules(self, url: str) -> robots.Rules         # cached a day per host
     # later
-    def fetch_full_text(self, document_id: int) -> str                                 # on demand (P7)
-    def discover(self, url: str) -> DiscoveredSource                                   # source add (P4)
-    def get_json(self, url: str, *, params: dict | None = None) -> Any                 # Wikidata etc. (P3)
+    def fetch_full_text(self, document_id: int) -> str      # on demand (P7)
 ```
 
-Every request goes through `fetch/http.HttpClient.get`: (robots check for
-blogs, P4) → `host_limits` slot (`fetch/limiter.py`) → conditional GET →
-fetch log. Adapters turn the body into `SourceDocument`s; deduplication
+Every request goes through `fetch/http.HttpClient.get`: robots check (blogs
+and other websites, P4) → `host_limits` slot (`fetch/limiter.py`) →
+conditional GET → fetch log. Adapters turn the body into `SourceDocument`s; deduplication
 against the database happens when the Knowledge API stores them.
 
 - `search_papers` asks each provider once, in parallel on a small reused
   thread pool (different hosts, separate limits). A provider that is down,
   rate-limited or in backoff becomes `ProviderResult.problem` instead of an
   exception, so the other provider's results still count.
-- `poll_due` polls due sources whose adapter exists (P2: arXiv RSS and
-  Hugging Face Daily Papers) with `If-None-Match` / `If-Modified-Since`,
-  records the result on the source, and returns the documents for the
-  caller to store (`scan`, P4).
+- `poll_due` polls every due source (arXiv lists, Hugging Face Daily
+  Papers, RSS, Atom, WordPress) with `If-None-Match` / `If-Modified-Since`.
+  Different hosts are fetched in parallel (at most 4), each host's sources
+  one after another. Worker threads only fetch and parse; robots rules,
+  poll results and documents are written on the caller's thread.
+- Websites (`rss`, `atom`, `wordpress`) are checked against `robots.txt`
+  (RFC 9309: 4xx = no rules; 5xx or no answer = try later). Documented APIs
+  are used under their own terms and not checked.
 - HTTP is synchronous `httpx` with threads, not async: the shell is
-  synchronous, and at most two hosts are asked at once in P2.
+  synchronous.
 
 ### 3.4 AIClient (`ai/client.py`, P2)
 
@@ -358,8 +369,9 @@ limits in PLAN.md §4.3. Recorded responses for each live in
 | **arXiv OAI-PMH** | `GET https://export.arxiv.org/oai2?verb=ListRecords…` | Only if bulk backfill is ever needed | Same arXiv queue | — |
 | **Semantic Scholar** | `GET /graph/v1/paper/search?query=…&fields=…`; `POST /graph/v1/paper/batch?fields=…` (up to many IDs per call); `GET /graph/v1/paper/{id}/references` | `search`, prerequisite candidates (citation order), `archive` (year + citation filters), `whatif` | 1 / 3 s without key, 1 / s with key | Stored on documents; references cached in `fetch_log`-backed memo for 7 days |
 | **Hugging Face Daily Papers** | `GET https://huggingface.co/api/daily_papers` | `scan`, `focus` | Every 6 h | `next_poll_at` |
-| **RSS / Atom feeds** | e.g. `https://www.marktechpost.com/feed/` | `scan`, `focus`, `search` (stored posts) | robots, `max-age`, 1 h floor, per-source interval | ETag / Last-Modified → 304 |
-| **WordPress REST** | `GET /wp-json/wp/v2/posts?after=…&per_page=…&_fields=id,date,link,title,excerpt,content,featured_media` | `source add` discovery, backfill | Same host limits | Stored documents |
+| **RSS / Atom feeds** | e.g. `https://www.marktechpost.com/feed/` (parsed with feedparser, malformed feeds included) | `scan`, `focus`, `search` (stored posts) | robots.txt (a day's cache), `max-age`, 1 h floor, per-source interval; 1 request / s per host unless `Crawl-delay` says more | ETag / Last-Modified → 304; GUIDs |
+| **Site pages** | the URL given to `source add`, once | `source add` discovery (`<link rel="alternate">`, then `/feed`, `/rss`, `/feed.xml`, `/atom.xml`, `/rss.xml`, `/index.xml`) | Same host limits; robots.txt | — |
+| **WordPress REST** | `GET /wp-json/wp/v2/posts?per_page=…&_fields=id,date_gmt,link,title,excerpt,content` | `source add` when a site has no feed; polling such a source | Same host limits; robots.txt | Stored documents |
 | **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities`; SPARQL `https://query.wikidata.org/sparql` for subclass/based-on/uses | concept dictionary (build script), online lookup of unknown search topics (P3), prerequisite candidates (P5) | One connection; 1 request / 6 s without contact details in the user agent (Wikimedia: 10/min), 1 / s with `VECTORSCOUT_CONTACT` (200/min allowed); 429 honours `Retry-After` | Permanent in `concepts`, `aliases`, `edge_evidence`; lookups in `concept_lookups` (misses retried after 30 days) |
 | **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects, P3), lead-paragraph links, RefD link counts (P5) | Same Wikimedia limits as Wikidata; the redirect request is skipped if its slot is not free within 1.5 s | Permanent |
 | **Images** | URLs from feeds, WordPress `featured_media`, arXiv HTML figures | `doc` | Same host limits | Files in the documents folder |
@@ -409,6 +421,7 @@ Each flow lists the steps in order. "R" = database reads, "W" = writes,
        store new papers once, link all to the path                       W documents, identifiers, chunks, vectors, path_documents
        remember the search (only if the provider answered)               W searches, search_hits
      a provider that fails or is in backoff → a warning; the rest goes on
+     (P4) stored posts from followed blogs that name the topic → linked to the path
      (P3) link concepts in the path's unlinked chunks (see 6.2.1)        R aliases; W mentions, concepts
    (P3) wait at most 3 s more for the topic lookup; accept it if named
      like the topic and about AI; add it and backfill older chunks        W concepts, aliases, mentions, concept_lookups
@@ -452,21 +465,34 @@ pages. Deduplication merges the same paper from both providers.
 ```text
 scan:
 1. FetchPipeline.poll_due(now)                                   Net only sources whose next_poll_at passed
-     per source: robots → slot → conditional GET (304 = done) → adapter → normalize → dedupe → store
-2. New documents → stories: merge near-duplicates by embedding similarity (≥ 0.9) into one story;
-   similar to an older story (0.8–0.9) → follows_story_id ("UPDATE: builds on ...")     W stories
-3. Pre-rank stories from the last 48 h (no AI): sources covering it, source weight,
-   HF upvotes, recency, user topic history → shortlist of 8
-4. Stories without summary_json → one batched AIClient.ask(template=scan, schema=ScanItems)
-     returns per story: headline, why it matters, ≤5 details, category, relevance, concept mentions   AI 1 × small
-     W stories.summary_json; mentions → linking (P3)
-5. Output: top 3–5 as cards [1]..[5] with source name and date; Sources
-6. Suggestions: deep > [1], jargon > [1], focus "<top category>"
+     per host in parallel: robots (cached a day) → slot → conditional GET (304 = done) → adapter
+   KnowledgeAPI.store_feed_items: store once, keyword-indexed only    W documents, chunks, document_sources
+   prune arXiv-list papers older than 30 days that nothing used      W documents (delete)
+2. build_stories(last 48 h): recent documents without a story (arXiv-list-only papers left out)
+     embed their opening chunks (only those)                       W chunk_vectors
+     cosine ≥ 0.90 to a story (new or from the last 14 days) → same story
+     0.80–0.90 to an earlier story → new story with follows_story_id ("UPDATE: builds on ...")
+     without vectors: identical normalized titles merge            W stories, story_documents
+3. Rank stories with news in the last 48 h (no AI): (sources − 1) + source weight + 0.3·ln(1+upvotes)
+   + recency; at most 2 per source in the shortlist of 8
+4. Stories without a card → one batched AIClient.ask(scan template, StoryCards, opening chunks)
+     one card per story: headline, why it matters, ≤ 5 details, category, relevance      AI 1 × small
+     check: every story answered once, no invented IDs; rejected twice → cards skipped (titles shown)
+     W stories.summary_json (never paid for again); concepts linked in the shortlist's documents
+5. Output: 3–5 cards [1]..[5] (High and Medium first; Low only to reach 3) with source(s), date,
+   category, "UPDATE: builds on …"; activity note; Sources (S1…)
+6. Suggestions: deep > [1], jargon > [1] (once built), source list
 
-focus <topic>: same steps 1–2; step 3 filters stories to the topic (keyword + vector match
-on the topic, threshold) before ranking; never pads with unrelated items (may return fewer than 3).
+focus <topic>: same step 1; documents of the last 7 days (arXiv lists included) whose text names
+the topic or one of its concept's names (FTS phrase match) → stories for those → rank with a boost
+for the best matches → cards as in step 4 → shows High and Medium only, never pads with unrelated
+items; nothing matched → "Nothing from your sources in the last 7 days mentions …" (no AI call).
 
-scan week: stories of the last 7 days → cluster by embedding (no AI) → one AIClient.ask
+source add <url | feed URL | preset>: robots.txt → the page once → feed? use it : <link rel="alternate">
+feeds → common paths → WordPress API; disallowed by robots → refused; show the latest 3 titles and ask;
+confirmed → follow (next poll one interval away) and store the fetched items.   Net 2–4 requests
+
+scan week (P10): stories of the last 7 days → cluster by embedding (no AI) → one AIClient.ask
 (template=scan_week) names clusters and describes "what is changing" → numbered clusters.
 ```
 

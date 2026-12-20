@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import struct
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 from vectorscout.storage.db import transaction
@@ -58,6 +58,7 @@ class DocumentRow:
     published_at: str | None
     abstract: str | None
     identifiers: dict[str, str]
+    fetched_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -100,10 +101,10 @@ def get_many(conn: sqlite3.Connection, ids: Iterable[int]) -> dict[int, Document
                           f"WHERE document_id IN ({marks})", ids):
         idents.setdefault(r[0], {})[r[1]] = r[2]
     out = {}
-    for r in conn.execute(f"SELECT id, kind, title, url, publisher, authors_json, published_at, abstract "
-                          f"FROM documents WHERE id IN ({marks})", ids):
+    for r in conn.execute(f"SELECT id, kind, title, url, publisher, authors_json, published_at, abstract, "
+                          f"fetched_at FROM documents WHERE id IN ({marks})", ids):
         out[r[0]] = DocumentRow(r[0], r[1], r[2], r[3], r[4], json.loads(r[5]), r[6], r[7],
-                                idents.get(r[0], {}))
+                                idents.get(r[0], {}), r[8])
     return out
 
 
@@ -192,28 +193,135 @@ def delete(conn: sqlite3.Connection, doc_id: int) -> None:
 # -- retrieval (docs/DATABASE.md §6.3) -----------------------------------------
 
 
-def keyword_search(conn: sqlite3.Connection, match: str, path_id: int, limit: int = 30) -> list[ChunkHit]:
+def keyword_search(conn: sqlite3.Connection, match: str, path_id: int | None, limit: int = 30) -> list[ChunkHit]:
+    """BM25 keyword search over one path's documents, or over the whole library (path_id None)."""
+    scope = "JOIN path_documents pd ON pd.document_id = c.document_id AND pd.path_id = ? " if path_id else ""
+    params = ((path_id,) if path_id else ()) + (match, limit)
     rows = conn.execute(
         "SELECT c.id, c.document_id, c.text, bm25(chunks_fts) AS score "
-        "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
-        "JOIN path_documents pd ON pd.document_id = c.document_id AND pd.path_id = ? "
-        "WHERE chunks_fts MATCH ? ORDER BY score LIMIT ?",
-        (path_id, match, limit),
-    )
+        "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid " + scope +
+        "WHERE chunks_fts MATCH ? ORDER BY score LIMIT ?", params)
     return [ChunkHit(r[0], r[1], r[2], r[3]) for r in rows]
 
 
-def vector_search(conn: sqlite3.Connection, vector: Sequence[float], path_id: int, limit: int = 30,
+def vector_search(conn: sqlite3.Connection, vector: Sequence[float], path_id: int | None, limit: int = 30,
                   k: int = 200) -> list[ChunkHit]:
+    scope = "JOIN path_documents pd ON pd.document_id = c.document_id AND pd.path_id = ? " if path_id else ""
+    params = (pack_vector(vector), k) + ((path_id,) if path_id else ()) + (limit,)
     rows = conn.execute(
         "WITH knn AS (SELECT chunk_id, distance FROM chunk_vectors WHERE embedding MATCH ? AND k = ?) "
         "SELECT c.id, c.document_id, c.text, knn.distance FROM knn "
-        "JOIN chunks c ON c.id = knn.chunk_id "
-        "JOIN path_documents pd ON pd.document_id = c.document_id AND pd.path_id = ? "
-        "ORDER BY knn.distance LIMIT ?",
-        (pack_vector(vector), k, path_id, limit),
-    )
+        "JOIN chunks c ON c.id = knn.chunk_id " + scope + "ORDER BY knn.distance LIMIT ?", params)
     return [ChunkHit(r[0], r[1], r[2], r[3]) for r in rows]
+
+
+# -- vectors made on first use (P4) -------------------------------------------------
+
+
+def chunks_without_vectors(conn: sqlite3.Connection, doc_ids: Sequence[int],
+                           first_only: bool = False) -> list[tuple[int, str]]:
+    """(chunk_id, text) of these documents' chunks that have no vector yet (only opening chunks if asked)."""
+    out: list[tuple[int, str]] = []
+    first = "AND c.seq = 0 " if first_only else ""
+    for part in _batches(list(doc_ids)):
+        marks = ",".join("?" * len(part))
+        out += [(r[0], r[1]) for r in conn.execute(
+            f"SELECT c.id, c.text FROM chunks c WHERE c.document_id IN ({marks}) " + first +
+            "AND NOT EXISTS (SELECT 1 FROM chunk_vectors v WHERE v.chunk_id = c.id) ORDER BY c.id", part)]
+    return out
+
+
+def save_vectors(conn: sqlite3.Connection, vectors: Sequence[tuple[int, Sequence[float]]]) -> None:
+    with transaction(conn):
+        for chunk_id, vector in vectors:
+            conn.execute("DELETE FROM chunk_vectors WHERE chunk_id = ?", (chunk_id,))
+            conn.execute("INSERT INTO chunk_vectors (chunk_id, embedding) VALUES (?, ?)",
+                         (chunk_id, pack_vector(vector)))
+
+
+def lead_vectors(conn: sqlite3.Connection, doc_ids: Sequence[int]) -> dict[int, list[float]]:
+    """Each document's first-chunk vector (title and opening), where it has one."""
+    out: dict[int, list[float]] = {}
+    for part in _batches(list(doc_ids)):
+        marks = ",".join("?" * len(part))
+        for doc_id, blob in conn.execute(
+                f"SELECT c.document_id, v.embedding FROM chunks c JOIN chunk_vectors v ON v.chunk_id = c.id "
+                f"WHERE c.seq = 0 AND c.document_id IN ({marks})", part):
+            out[doc_id] = list(struct.unpack(f"{len(blob) // 4}f", blob))
+    return out
+
+
+def _batches(ids: list[int], size: int = 500) -> Iterator[list[int]]:
+    for i in range(0, len(ids), size):
+        yield ids[i:i + size]
+
+
+def first_chunks(conn: sqlite3.Connection, doc_ids: Sequence[int]) -> dict[int, tuple[int, str]]:
+    out: dict[int, tuple[int, str]] = {}
+    for part in _batches(list(doc_ids)):
+        marks = ",".join("?" * len(part))
+        for doc_id, chunk_id, text in conn.execute(
+                f"SELECT document_id, id, text FROM chunks WHERE seq = 0 AND document_id IN ({marks})", part):
+            out[doc_id] = (chunk_id, text)
+    return out
+
+
+def recent_feed_documents(conn: sqlite3.Connection, doc_ids: Sequence[int], since: str) -> list[int]:
+    """Those of these documents a followed source carried recently (published, or first seen by a curated
+    source, since `since`)."""
+    out: list[int] = []
+    for part in _batches(list(doc_ids)):
+        marks = ",".join("?" * len(part))
+        out += [r[0] for r in conn.execute(
+            f"SELECT d.id FROM documents d JOIN document_sources ds ON ds.document_id = d.id "
+            f"JOIN sources s ON s.id = ds.source_id WHERE d.id IN ({marks}) GROUP BY d.id "
+            "HAVING max(coalesce(d.published_at, d.fetched_at) >= ? "
+            "   OR (d.kind = 'paper' AND s.kind <> 'arxiv_rss' AND ds.first_seen_at >= ?))", part + [since, since])]
+    return out
+
+
+def of_kind(conn: sqlite3.Connection, doc_ids: Sequence[int], kind: str) -> list[int]:
+    """These documents that are of `kind`, in the given order."""
+    keep: set[int] = set()
+    for part in _batches(list(doc_ids)):
+        marks = ",".join("?" * len(part))
+        keep |= {r[0] for r in conn.execute(f"SELECT id FROM documents WHERE kind = ? AND id IN ({marks})",
+                                             [kind] + part)}
+    return [d for d in doc_ids if d in keep]
+
+
+# -- which sources carried a document (P4) ----------------------------------------------
+
+
+def add_document_source(conn: sqlite3.Connection, doc_id: int, source_id: int, upvotes: int | None) -> bool:
+    """Returns True the first time this source carries the document."""
+    cur = conn.execute("INSERT OR IGNORE INTO document_sources (document_id, source_id, upvotes) VALUES (?, ?, ?)",
+                       (doc_id, source_id, upvotes))
+    if cur.rowcount == 0 and upvotes is not None:
+        conn.execute("UPDATE document_sources SET upvotes = max(coalesce(upvotes, 0), ?) "
+                     "WHERE document_id = ? AND source_id = ?", (upvotes, doc_id, source_id))
+    return cur.rowcount > 0
+
+
+def prune_unused_feed_papers(conn: sqlite3.Connection, days: int = 30) -> int:
+    """Delete papers that only arXiv's daily lists brought, older than `days`, never used anywhere.
+
+    Used = in a path, in a story or in a search result. `search` can always fetch such a paper again.
+    """
+    with transaction(conn):
+        cur = conn.execute(
+            "DELETE FROM documents WHERE id IN ("
+            " SELECT d.id FROM documents d WHERE d.kind = 'paper'"
+            " AND d.fetched_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)"
+            " AND EXISTS (SELECT 1 FROM document_sources ds JOIN sources s ON s.id = ds.source_id"
+            "             WHERE ds.document_id = d.id AND s.kind = 'arxiv_rss')"
+            " AND NOT EXISTS (SELECT 1 FROM document_sources ds JOIN sources s ON s.id = ds.source_id"
+            "                 WHERE ds.document_id = d.id AND s.kind <> 'arxiv_rss')"
+            " AND NOT EXISTS (SELECT 1 FROM path_documents pd WHERE pd.document_id = d.id)"
+            " AND NOT EXISTS (SELECT 1 FROM story_documents sd WHERE sd.document_id = d.id)"
+            " AND NOT EXISTS (SELECT 1 FROM search_hits h WHERE h.document_id = d.id))",
+            (f"-{int(days)} days",))
+        return cur.rowcount
 
 
 # -- search memo ----------------------------------------------------------------

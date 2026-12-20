@@ -43,15 +43,15 @@ class StyleTemplate:
 
 _TEMPLATES = [
     StyleTemplate("scan", "small", "neutral, high-signal news brief", "AI engineer", 1500, (
-        "Return the 3–5 most important items only.",
-        "Per item: a one-line headline, why it matters (technical or industry impact, no fluff), "
-        "at most 5 concrete details, the source name, a category (Models, Research, Tools, Industry, "
-        "Infrastructure) and a relevance level (Low, Medium, High).",
-        "Keep explanations simple. Ignore hype and repeated summaries.",
+        "Write one card per numbered story, from that story's text only.",
+        "Per card: a one-line headline, why it matters (technical or industry impact, no fluff), "
+        "at most 5 concrete details, a category (Models, Research, Tools, Industry, Infrastructure) "
+        "and a relevance level (Low, Medium, High).",
+        "Keep explanations simple. Ignore hype and marketing language; rate promotional items Low.",
     )),
     StyleTemplate("focus", "small", "neutral, high-signal news brief", "AI engineer", 1500, (
-        "Only items strictly about the given topic; return fewer rather than pad with unrelated items.",
-        "Same item fields as scan.",
+        "Write one card per numbered story, from that story's text only.",
+        "Same card fields as scan; rate a story Low if it is only loosely about the given topic.",
     )),
     StyleTemplate("scan_week", "mid", "analytical", "AI engineer", 1500, (
         "Describe what is changing, not just what happened.",

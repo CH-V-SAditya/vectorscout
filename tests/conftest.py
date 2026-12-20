@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
 
 import pytest
@@ -97,6 +98,18 @@ def fake_registry(calls: Calls) -> Registry:
     return registry
 
 
+@pytest.fixture(autouse=True)
+def no_real_network(monkeypatch):
+    """Safety net: the normal test run never reaches the network (the live test opts out)."""
+    if os.environ.get("VECTORSCOUT_LIVE") == "1":
+        return
+
+    def refuse(self, request):
+        raise RuntimeError(f"real network access in a test: {request.url}")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
+
+
 @pytest.fixture
 def calls() -> Calls:
     return Calls()
@@ -111,7 +124,9 @@ def shell_factory(settings: Settings, calls: Calls):
         console, buffer = make_console()
         ui = ScriptedUI(confirm_answers=confirm, run_proposals=run_proposals, choices=choices)
         registry = fake_registry(calls) if fake else build_registry()
-        shell = Shell(settings, console, ui=ui, plain=True, registry=registry)
+        # No network and no model download: every URL answers 404 unless a test routes it.
+        shell = Shell(settings, console, ui=ui, plain=True, registry=registry,
+                      http_transport=FakeWeb().transport, embedder=HashingEmbedder())
         shells.append(shell)
         return shell, buffer, ui
     yield make
@@ -333,6 +348,75 @@ def search_shell(settings: Settings, web: FakeWeb, claude: FakeClaude, clock: Fa
                       limiter_options={"clock_ms": clock, "sleep": clock.sleep, "jitter_ms": lambda: 0})
         shells.append(shell)
         return shell, buffer
+
+    yield make
+    for shell in shells:
+        shell.close()
+
+
+# -- Phase 4 helpers: followed sources answer with their recordings -------------------------
+
+from datetime import UTC, datetime  # noqa: E402
+
+from vectorscout.commands.catalog import build_registry as _build_registry  # noqa: E402
+
+NOW = datetime(2026, 12, 20, 9, 0, tzinfo=UTC)
+BLOGS = {
+    "https://www.marktechpost.com/feed/": "marktechpost",
+    "https://www.kdnuggets.com/feed": "kdnuggets",
+    "https://huggingface.co/blog/feed.xml": "hf_blog",
+    "https://openai.com/news/rss.xml": "openai",
+    "https://magazine.sebastianraschka.com/feed": "ahead_of_ai",
+}
+ROBOTS = {"www.kdnuggets.com": "kdnuggets", "huggingface.co": "hf_blog", "openai.com": "openai",
+          "magazine.sebastianraschka.com": "ahead_of_ai"}
+
+
+def feed_web(clock) -> FakeWeb:
+    """Every default source answers with its recording; MarkTechPost refuses robots.txt (403), as it did."""
+    web = FakeWeb(clock)
+    headers = json.loads(recording("feed_headers.json"))
+    for url, name in BLOGS.items():
+        h = {k: v for k, v in headers[name].items() if k != "content-type"}
+        web.add(url, lambda req, n=name, h=h: httpx.Response(200, text=recording(f"feed_{n}.xml"), headers=h))
+    for host, name in ROBOTS.items():
+        web.add(f"https://{host}/robots.txt", httpx.Response(200, text=recording(f"robots_{name}.txt")))
+    web.add("https://www.marktechpost.com/robots.txt", httpx.Response(403, text="Forbidden"))
+    def answer(name):
+        return lambda req: httpx.Response(200, text=recording(name))
+
+    web.add("https://rss.arxiv.org/rss/cs.AI", answer("arxiv_rss_sample.xml"))
+    for cat in ("cs.LG", "cs.CL"):
+        web.add(f"https://rss.arxiv.org/rss/{cat}", answer("arxiv_rss_cs_AI.xml"))
+    web.add("https://huggingface.co/api/daily_papers", answer("hf_daily_papers.json"))
+    return web
+
+
+def cards(kwargs) -> dict:
+    """A valid card for every story in the prompt; relevance cycles High, Medium, Low."""
+    ids = _evidence_ids(kwargs)
+    levels = ["High", "Medium", "Low"]
+    return {"cards": [{"story": sid, "headline": f"Headline for {sid}", "why_it_matters": f"Why {sid} matters.",
+                       "details": [f"{sid} detail one", f"{sid} detail two"], "category": "Models",
+                       "relevance": levels[i % 3]} for i, sid in enumerate(ids)]}
+
+
+@pytest.fixture
+def scan_shell(settings, clock):
+    shells = []
+
+    def make(*, web: FakeWeb | None = None, ai=None, confirm=None, key: bool = True):
+        console, buffer = make_console(width=140)
+        s = Settings(home=settings.home, ai_provider="claude", anthropic_api_key="test-key" if key else None)
+        web = web or feed_web(clock)
+        shell = Shell(s, console, ui=ScriptedUI(confirm_answers=confirm), plain=True, registry=_build_registry(),
+                      embedder=HashingEmbedder(), http_transport=web.transport,
+                      ai_create=ai if ai is not None else FakeClaude([cards] * 10),
+                      limiter_options={"clock_ms": clock, "sleep": clock.sleep, "jitter_ms": lambda: 0})
+        shell.start()
+        shell.services.scan.now = lambda: NOW
+        shells.append(shell)
+        return shell, buffer, web
 
     yield make
     for shell in shells:

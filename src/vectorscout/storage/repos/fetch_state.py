@@ -123,11 +123,13 @@ class SourceRow:
     etag: str | None
     last_modified: str | None
     failure_count: int
+    weight: float = 1.0
+    site_url: str | None = None
 
 
 def _source(row: sqlite3.Row) -> SourceRow:
     return SourceRow(row["id"], row["name"], row["kind"], row["url"], row["host"], row["poll_interval_s"],
-                     row["etag"], row["last_modified"], row["failure_count"])
+                     row["etag"], row["last_modified"], row["failure_count"], row["weight"], row["site_url"])
 
 
 def due_sources(conn: sqlite3.Connection, now_iso: str, kinds: set[str] | None = None) -> list[SourceRow]:
@@ -152,3 +154,70 @@ def record_poll(conn: sqlite3.Connection, source_id: int, *, status: int | None,
         )
         conn.execute("UPDATE sources SET state = 'paused' WHERE id = ? AND failure_count >= ?",
                      (source_id, pause_after))
+
+
+def source_by_name(conn: sqlite3.Connection, name: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM sources WHERE name = ? COLLATE NOCASE", (name.strip(),)).fetchone()
+
+
+def source_by_url(conn: sqlite3.Connection, url: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM sources WHERE url = ?", (url,)).fetchone()
+
+
+def get_source(conn: sqlite3.Connection, source_id: int) -> SourceRow | None:
+    row = conn.execute("SELECT * FROM sources WHERE id = ?", (source_id,)).fetchone()
+    return _source(row) if row else None
+
+
+def add_source(conn: sqlite3.Connection, *, name: str, kind: str, url: str, site_url: str | None, host: str,
+               poll_interval_s: int, next_poll_at: str, etag: str | None, last_modified: str | None,
+               status: int | None) -> int:
+    """Follow a source; a removed source with the same URL is followed again (its history kept)."""
+    with transaction(conn):
+        old = conn.execute("SELECT id FROM sources WHERE url = ?", (url,)).fetchone()
+        if old is not None:
+            conn.execute(
+                "UPDATE sources SET state = 'active', failure_count = 0, next_poll_at = ?, etag = ?, "
+                "last_modified = ?, last_status = ?, last_polled_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
+                "WHERE id = ?", (next_poll_at, etag, last_modified, status, old[0]))
+            return old[0]
+        cur = conn.execute(
+            "INSERT INTO sources (name, kind, url, site_url, host, poll_interval_s, next_poll_at, etag, "
+            "last_modified, last_status, last_polled_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
+            (name, kind, url, site_url, host, poll_interval_s, next_poll_at, etag, last_modified, status))
+        return cur.lastrowid
+
+
+def remove_source(conn: sqlite3.Connection, source_id: int) -> None:
+    """Stop following; documents already stored stay."""
+    with transaction(conn):
+        conn.execute("UPDATE sources SET state = 'removed' WHERE id = ?", (source_id,))
+
+
+def list_sources(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Followed sources (not removed) with how many documents each has brought."""
+    return list(conn.execute(
+        "SELECT s.*, (SELECT COUNT(*) FROM document_sources ds WHERE ds.source_id = s.id) AS documents "
+        "FROM sources s WHERE s.state <> 'removed' ORDER BY s.is_default DESC, s.name COLLATE NOCASE"))
+
+
+# -- robots.txt (RFC 9309) --------------------------------------------------------------
+
+
+def robots_get(conn: sqlite3.Connection, host: str, max_age_s: int) -> tuple[int | None, str] | None:
+    row = conn.execute(
+        "SELECT status, body FROM robots_rules WHERE host = ? "
+        "AND checked_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)", (host, f"-{int(max_age_s)} seconds")).fetchone()
+    return (row[0], row[1]) if row else None
+
+
+def robots_put(conn: sqlite3.Connection, host: str, status: int | None, body: str,
+               crawl_delay_ms: int | None) -> None:
+    with transaction(conn):
+        conn.execute(
+            "INSERT INTO robots_rules (host, status, body) VALUES (?, ?, ?) ON CONFLICT(host) DO UPDATE SET "
+            "status = excluded.status, body = excluded.body, checked_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
+            (host, status, body[:200_000]))
+        conn.execute("INSERT OR IGNORE INTO host_limits (host, min_interval_ms) VALUES (?, 1000)", (host,))
+        conn.execute("UPDATE host_limits SET crawl_delay_ms = ? WHERE host = ?", (crawl_delay_ms, host))

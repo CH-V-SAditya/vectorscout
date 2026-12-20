@@ -45,6 +45,17 @@ def fts_query(text: str) -> str | None:
     return " OR ".join('"' + t.replace('"', "") + '"' for t in terms)
 
 
+def phrase_query(names: list[str]) -> str | None:
+    """An FTS5 query matching any of these names as a phrase ("retrieval augmented generation" OR "rag")."""
+    phrases = []
+    for name in names:
+        tokens = _TOKEN.findall(name.lower())
+        if tokens:
+            phrases.append('"' + " ".join(tokens) + '"')
+    phrases = list(dict.fromkeys(phrases))[:25]
+    return " OR ".join(phrases) or None
+
+
 def fuse(keyword: list[ChunkHit], vector: list[ChunkHit]) -> list[tuple[ChunkHit, float, bool]]:
     """Reciprocal rank fusion. Returns (hit, fused score, had a keyword match), best first."""
     scores: dict[int, float] = {}

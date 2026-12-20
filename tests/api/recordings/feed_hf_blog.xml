@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Recorded 2026-12-20 from https://huggingface.co/blog/feed.xml; trimmed to the first 3 items, long texts shortened. -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+ <channel>
+  <atom:link href="https://huggingface.co/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <atom:link href="https://huggingface.co/blog/feed.xml" rel="first" type="application/rss+xml"/>
+  <atom:link href="https://huggingface.co/blog/feed.xml?p=1" rel="next" type="application/rss+xml"/>
+  <title>Hugging Face - Blog</title>
+  <link>https://huggingface.co/blog</link>
+  <description>The Hugging Face blog</description>
+  <language>en-US</language>
+  <item>
+   <title>Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters</title>
+   <pubDate>Fri, 18 Dec 2026 05:00:13 GMT</pubDate>
+   <link>https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts</link>
+   <guid isPermaLink="false">https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts</guid>
+  </item>
+<item>
+   <title>The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level</title>
+   <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+   <link>https://huggingface.co/blog/qwen4-harness-adapters</link>
+   <guid isPermaLink="true">https://huggingface.co/blog/qwen4-harness-adapters</guid>
+  </item>
+<item>
+   <title>Adding segmentation and text-free pointing to vLLM for Molmo 3</title>
+   <pubDate>Thu, 17 Dec 2026 19:24:18 GMT</pubDate>
+   <link>https://huggingface.co/blog/allenai/molmo3-vllm</link>
+   <guid isPermaLink="false">https://huggingface.co/blog/allenai/molmo3-vllm</guid>
+  </item>
+ </channel>
+</rss>
