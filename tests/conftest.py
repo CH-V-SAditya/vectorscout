@@ -501,3 +501,48 @@ def concept_answer(kwargs) -> dict | None:
         if f"`{name}` writer" in system:
             return build(kwargs)
     return None
+
+
+def teach_answer(kwargs) -> dict | None:
+    """A valid `teach` lesson for the lesson kind in the request (None for other templates). The main lesson's
+    parts build on the foundations listed in the task, by their exact names."""
+    system, contents = request_text(kwargs)
+    if "`teach` writer" not in system:
+        return None
+    if "lesson 1, what it is" in contents:
+        return {"definition": cite("It is a model design", kwargs),
+                "picture": cite("Tokens look at each other", kwargs)}
+    if "the final lesson" in contents:
+        listed = contents.split("builds_on):", 1)[1].split("\n\n", 1)[0]
+        names = [m for m in re.findall(r"^- (.+?): ", listed, flags=re.M)]
+        return {"overview": cite("The parts fit together", kwargs),
+                "parts": [{"name": f"Part {i}", "text": cite("A part", kwargs), "builds_on": names[i:i + 1]}
+                          for i in range(3)]}
+    return {"lesson": cite("This foundation works like so", kwargs), "connection": "This is the part that helps.",
+            "example": "A small example."}
+
+
+# -- Phase 6 helper (shared since Phase 8): the graph workflow's answers for `transformer` --
+
+FOUNDATIONS = {
+    "transformer": [("attention", "weights tokens by relevance"),
+                    ("artificial neural network", "the model family it belongs to"),
+                    ("softmax function", "turns scores into attention weights")],
+}
+RELATED = {"transformer": [("long short-term memory", "alternative to", "the sequence model it replaced")]}
+
+
+def map_answer(kwargs) -> dict:
+    """Answers the graph workflow's calls: `links` from FOUNDATIONS and RELATED, nothing else proposed."""
+    system, contents = request_text(kwargs)
+    if "`links` writer" in system:
+        items = re.findall(r"^(\d+)\. (.+?) — ", contents, flags=re.M)
+        return {"concepts": [
+            {"item": int(n), "known": True,
+             "foundations": [{"name": name, "why": why} for name, why in FOUNDATIONS.get(label, [])],
+             "related": [{"name": name, "relation": rel, "why": why} for name, rel, why in RELATED.get(label, [])]}
+            for n, label in items]}
+    items = [int(i) for i in re.findall(r"^(\d+)\. ", contents, flags=re.M)]
+    if "`prereq` writer" in system:
+        return {"verdicts": [{"item": i, "first": "neither"} for i in items]}
+    return {"foundations": [], "related": []}

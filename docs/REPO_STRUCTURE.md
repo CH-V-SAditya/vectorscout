@@ -112,6 +112,7 @@ src/vectorscout/
 │       ├── stories.py          # stories, story_documents, ranking signals, recent feed documents (P4)
 │       ├── graph.py            # concept_edges, edge_evidence, graph_builds, importance (P5)
 │       ├── cache.py            # output_cache, nl_translations, concept_intros, path progress (P7)
+│       ├── teach.py            # teach_runs: plan, position, skips, status (P8)
 │       └── usage.py
 │
 ├── fetch/                      # the only package that calls external HTTP APIs (P2, P4)
@@ -165,7 +166,7 @@ src/vectorscout/
 │   ├── maps.py                 # foundation tree, core, jargon from the stored graph; no AI calls of its
 │   │                           #   own (P6)
 │   ├── concept_commands.py     # shared engine for concept commands: evidence, cache, checks, layouts (P7)
-│   ├── teach.py                # (P8)
+│   ├── teach.py                # course plan from the confirmed graph, one cached lesson per step, recap (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
 │   └── doc.py                  # collect outputs → document model (P9)
 │

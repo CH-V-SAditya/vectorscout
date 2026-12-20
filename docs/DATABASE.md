@@ -64,7 +64,7 @@ CREATE TABLE schema_migrations (
 | `0004_stories.sql` | 4 | `stories`, `story_documents` |
 | `0005_graph.sql` | 5 | `concept_edges`, `edge_evidence`, `graph_builds`, `concept_importance`, `path_concepts`, `entry_concepts` |
 | `0006_ai_proposals.sql` | 5b | rebuilds `concept_edges`, `edge_evidence`, `ai_decisions` with new allowed values (§7, §9.1) |
-| `0007_cache.sql` | 7 | `output_cache`, `nl_translations` |
+| `0007_cache.sql` | 7 | `output_cache`, `nl_translations`, `concept_intros` |
 | `0008_teach.sql` | 8 | `teach_runs` |
 | `0009_docs.sql` | 9 | `generated_docs` |
 
@@ -946,17 +946,25 @@ never goes down: `unknown` < `learning` < `learned`.
 
 ## 11. Teaching and documents (0008–0009, Phases 8–9)
 
+A course belongs to the **path** it was started in (the plan had `session_id`): sessions change every day, and
+`teach X` or `continue` should resume a course on another day in the same path. `stopped` is used when
+`--restart` replaces a course; `stop` itself only pauses (the run stays `in_progress`). Lessons are not stored
+here but in `output_cache` (`teach.intro` and `teach.main` keyed by the concept, `teach.lesson` by
+`<foundation>|<concept>`), so replaying a course costs nothing.
+
 ```sql
-CREATE TABLE teach_runs (
+CREATE TABLE teach_runs (                -- as built in 0008
     id             INTEGER PRIMARY KEY,
-    session_id     INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-    concept_id     TEXT    NOT NULL REFERENCES concepts(id),
-    plan_json      TEXT    NOT NULL CHECK (json_valid(plan_json)),   -- ordered lesson list
-    current_index  INTEGER NOT NULL DEFAULT 0,
-    status         TEXT    NOT NULL CHECK (status IN ('in_progress', 'completed', 'stopped')),
+    path_id        INTEGER REFERENCES paths(id) ON DELETE CASCADE,   -- NULL: no active path
+    concept_id     TEXT    NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+    plan_json      TEXT    NOT NULL CHECK (json_valid(plan_json)),   -- [{"kind", "concept_id", "skipped"}]
+    current_index  INTEGER NOT NULL DEFAULT 0 CHECK (current_index >= 0),   -- the lesson shown last
+    status         TEXT    NOT NULL DEFAULT 'in_progress'
+                   CHECK (status IN ('in_progress', 'completed', 'stopped')),
     started_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     updated_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+CREATE INDEX teach_runs_active ON teach_runs (path_id, status, updated_at);
 
 CREATE TABLE generated_docs (
     id           INTEGER PRIMARY KEY,

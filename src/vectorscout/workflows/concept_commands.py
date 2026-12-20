@@ -103,6 +103,22 @@ class Gathered:
 Chooser = Callable[[str, list[str]], str | None]
 
 
+@dataclass
+class Answering:
+    """One answer to write: how it is cached, asked, checked and laid out."""
+
+    cache_as: str  # output_cache command: 'learn', 'teach.lesson', ...
+    key: str
+    template: str
+    schema: type[AnswerSchema]
+    check: Callable  # (answer, allowed IDs) -> problems
+    task: str
+    layout: Callable  # answer -> blocks
+    title: str
+    subject: Subject
+    suggestions: list[str] = field(default_factory=list)
+
+
 class ConceptCommands:
     def __init__(self, knowledge: KnowledgeAPI, fetch: FetchPipeline | None, ai: AIClient | None,
                  graph=None) -> None:
@@ -179,24 +195,34 @@ class ConceptCommands:
 
     def run(self, command: str, subject: Subject, path_id: int | None, *, refresh: bool = False) -> Output:
         """isolate, learn, explain, deep, working."""
-        gathered = self.gather(subject, path_id)
-        version = template_for(command).version
+        out = self.answer(Answering(
+            cache_as=command, key=subject.key, template=command, schema=SCHEMAS[command], check=CHECKS[command],
+            task=f'{command} "{subject.label}"', layout=LAYOUTS[command],
+            title=f"{command.capitalize()}: {subject.label}", subject=subject,
+            suggestions=_suggestions(command, subject.label)), self.gather(subject, path_id), refresh=refresh)
+        self._mark(command, subject, path_id)
+        return out
+
+    def answer(self, job: Answering, gathered: Gathered, *, refresh: bool = False, fingerprint: str | None = None,
+               saved_note: bool = True) -> Output:
+        """The shared answer step: saved answer for the same evidence, else one checked call (none without
+        evidence), laid out, cited and saved. Used by the concept commands and `teach`'s lessons."""
+        fingerprint = fingerprint or gathered.fingerprint
+        version = template_for(job.template).version
         if not refresh:
-            cached = self._cached(command, subject.key, version, gathered.fingerprint)
+            cached = self._cached(job.cache_as, job.key, version, fingerprint, note=saved_note)
             if cached is not None:
-                self._mark(command, subject, path_id)
                 return cached
         if not gathered.evidence:
-            return self._nothing(command, subject)
-        answer, numbered, model = self._ask(command, gathered.evidence, f'{command} "{subject.label}"')
-        out = Output(command=command, title=f"{command.capitalize()}: {subject.label}", subject=subject.label)
-        out.blocks = LAYOUTS[command](answer)
+            return self._nothing(job.cache_as.split(".")[0], job.subject)
+        answer, numbered, model = self._ask(job.template, gathered.evidence, job.task, schema=job.schema,
+                                            check=job.check)
+        out = Output(command=job.cache_as.split(".")[0], title=job.title, subject=job.subject.label)
+        out.blocks = job.layout(answer)
         out.sources = _cited_sources(out, numbered)
-        out.suggestions = _suggestions(command, subject.label)
-        cache_repo.put_output(self.conn, command, subject.key, version, output_to_dict(out), gathered.fingerprint,
-                              model)
+        out.suggestions = list(job.suggestions)
+        cache_repo.put_output(self.conn, job.cache_as, job.key, version, output_to_dict(out), fingerprint, model)
         out.blocks += [Note(p, "warning") for p in gathered.problems]
-        self._mark(command, subject, path_id)
         return out.finalize()
 
     def compare(self, left: Subject, right: Subject, path_id: int | None) -> Output:
@@ -252,13 +278,14 @@ class ConceptCommands:
 
     # -- helpers -------------------------------------------------------------------------------------
 
-    def _cached(self, command: str, key: str, version: int, fingerprint: str) -> Output | None:
+    def _cached(self, command: str, key: str, version: int, fingerprint: str, *, note: bool = True) -> Output | None:
         hit = cache_repo.get_output(self.conn, command, key, version)
         if hit is None or hit.fingerprint != fingerprint:
             return None
         cache_repo.count_hit(self.conn, command, key, version)
         out = output_from_dict(hit.output)
-        out.blocks.append(Note(CACHED_NOTE))
+        if note:
+            out.blocks.append(Note(CACHED_NOTE))
         return out.finalize()
 
     def _nothing(self, command: str, subject: Subject) -> Output:
@@ -271,14 +298,16 @@ class ConceptCommands:
         out.suggestions = [f"search {quote(subject.label)}"]
         return out.finalize()
 
-    def _ask(self, command: str, evidence: list[Evidence], task: str):
+    def _ask(self, command: str, evidence: list[Evidence], task: str, *, schema: type[AnswerSchema] | None = None,
+             check: Callable | None = None):
         if self.ai is None:
             raise ConceptCommandError(f"`{command}` needs an AI key (set GEMINI_API_KEY in .env).")
-        schema = SCHEMAS[command]
+        schema = schema or SCHEMAS[command]
+        check = check or CHECKS[command]
         allowed = {ne.id for ne in prompts.number_evidence(evidence)}
         try:
             result = self.ai.ask(template_for(command), schema, evidence, task,
-                                 check=lambda answer: CHECKS[command](answer, allowed))
+                                 check=lambda answer: check(answer, allowed))
         except AIUnavailable as exc:
             raise ConceptCommandError(f"`{command}` needs an AI key. {exc}") from exc
         except AIError as exc:

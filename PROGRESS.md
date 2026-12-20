@@ -23,7 +23,7 @@ Reference documents (read before working on a phase):
 | 5b | AI-proposed concept links (hybrid; added 2026-12-20) | **Done** (2026-12-20): proposals, relatedness, Tavily research graph (LangGraph), usage display; Wikipedia kept by evaluation |
 | 6 | `foundation`, `core`, `jargon` | **Done** (2026-12-20) |
 | 7 | Concept commands, AI translation of plain English | **Done** (2026-12-20) |
-| 8 | `teach` | Not started |
+| 8 | `teach` | **Done** (2026-12-20) |
 | 9 | `doc` | Not started |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | Not started |
 | 11 | Evaluation and hardening | Not started |
@@ -245,7 +245,22 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [ ] Not built (moved later): the cost guard's count of saved answers; a check that cited passages support
       their sentences; skipping confirmation for often-accepted translations
 
-## Next: Phase 8 (`teach`)
+## Phase 8 checklist
+
+- [x] Migration 0008: `teach_runs` (per path; plan with skips, position, status)
+- [x] `teach <concept> [--direct] [--restart]`; `continue` (alias `next`), `skip`, `stop` as commands
+- [x] Plan from the confirmed graph (as `foundation`): direct foundations plus one level, at most 6, learning
+      order, minus those already learned in the path
+- [x] Lesson 1 (definition and picture) with the foundation list; one lesson per foundation tied to the main
+      concept and building on earlier lessons; main lesson naming the foundations each part builds on; recap
+- [x] One cached mid-tier call per lesson through the Phase 7 engine (evidence, checks, citations); skipped
+      lessons never written; resuming and restarting replay saved lessons for free
+- [x] Progress: `learning` when shown, `learned` when the user moves on (lesson 1 does not count)
+- [x] A failed lesson call leaves the course where it was
+- [x] Tests: unit, latency, citation; ruff clean
+- [ ] Hand-reviewed evaluation runs (RAG, attention, LoRA): need live model calls, waiting for the user's OK
+
+## Next: Phase 9 (`doc`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -773,6 +788,37 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
     drops a leading "compare", and the shell compares lines without quote marks.
 - No live API calls were made in this phase.
 
+### 2026-12-20 (Phase 8)
+
+- Built `teach` and its controls (`commands/teach.py`, `workflows/teach.py`, `storage/repos/teach.py`,
+  migration 0008). The Phase 7 engine's answer step (saved answer, no-evidence note, checked call, cited
+  sources, saving) became one shared method so lessons reuse it. No new dependencies.
+- **Test results:** 648 passed, 8 skipped (live tests); `ruff check` clean. New tests:
+  - Unit (13, `test_teach.py`, through the real shell on the bundled graph; model and Wikipedia faked):
+    - lesson 1 defines the concept, shows progress and lists the foundations with their concept IDs; one call;
+    - `continue` walks the foundations in the planned learning order, each tied to the main concept, then the
+      main lesson (parts name their foundations), then the recap; one call per lesson; then the course is done;
+    - each lesson's request lists the lessons already taught;
+    - `skip` leaves out the next lesson with no call, and the recap shows it as skipped;
+    - `stop` keeps the place; `teach` resumes with no call; `--restart` replays saved lessons with no call;
+    - progress in the path (`learning`, then `learned`; lesson 1 does not mark the concept learned);
+    - foundations already learned are left out of a new course; `--direct` keeps only direct foundations;
+    - a course belongs to its path; `next` is `continue`;
+    - `foundation transformer > teach > [1]` teaches the map item's concept;
+    - without a course, `continue`, `skip` and `stop` say how to start one; an unknown concept cannot be taught;
+    - a main lesson naming a foundation outside the plan is asked once more, then refused, and the course stays.
+  - Latency (1): with the model faked, the first lesson is under 3 s and the next under 2 s (our own time).
+  - Citation (1): every lesson of a course cites only listed sources with URLs, and lists only what it cites.
+- **Bugs found and fixed:**
+  - **A failed lesson call would have moved the course on:** `continue` saved the new position before
+    writing the lesson. It now writes first and saves only on success.
+  - **`recall` took about 135 ms once the concept dictionary was installed** (budget 100 ms; Phase 1
+    measured 1.2 ms on a database without it). Each `recall` built a new concept index, which rebuilds its
+    dictionary of about 4,000 aliases. The workspace now keeps one index; `recall all` takes about 3 ms.
+    The latency test started failing in Phase 7, when its 200 `learn` lines began to install the dictionary;
+    I reported that as the known flaky test, which was wrong.
+- No live API calls were made in this phase.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -869,3 +915,6 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | No evidence → no answer, no AI call | Answers come only from sources; the model's memory alone is never shown |
 | 2026-12-20 | Examples and analogies may skip citation markers; facts, steps and sub-ideas may not | An analogy illustrates rather than states a fact; invented source IDs are still refused everywhere |
 | 2026-12-20 | AI translation only for requests of three words or more, or questions; never for two-word typos | Typos get "Did you mean" for free; a model call would cost for no benefit |
+| 2026-12-20 | `continue`, `skip`, `stop` are commands, not a prompt inside `teach` | Each lesson becomes a recorded session entry (for `doc`), works in plain and scripted modes, and survives a restart |
+| 2026-12-20 | A course belongs to its path, not its session (the plan had `session_id`) | Sessions change daily; a course should resume in the same path on another day |
+| 2026-12-20 | `skip` leaves out the next lesson and does not mark it learned | Skipping is not proof of knowing it; a later course offers it again |

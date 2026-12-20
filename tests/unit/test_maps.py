@@ -2,36 +2,11 @@
 
 from __future__ import annotations
 
-import re
-
 from vectorscout.ai.client import AIUnavailable
 from vectorscout.rendering.model import Item, ItemList, Note, Output, Paragraph, output_from_dict, output_to_dict
 from vectorscout.rendering.render import REVEAL_TOTAL_S, Renderer
 
-from conftest import FakeClaude, make_console, request_text
-
-FOUNDATIONS = {
-    "transformer": [("attention", "weights tokens by relevance"),
-                    ("artificial neural network", "the model family it belongs to"),
-                    ("softmax function", "turns scores into attention weights")],
-}
-RELATED = {"transformer": [("long short-term memory", "alternative to", "the sequence model it replaced")]}
-
-
-def map_answer(kwargs) -> dict:
-    """Answers the graph workflow's calls: `links` from FOUNDATIONS and RELATED, nothing else proposed."""
-    system, contents = request_text(kwargs)
-    if "`links` writer" in system:
-        items = re.findall(r"^(\d+)\. (.+?) — ", contents, flags=re.M)
-        return {"concepts": [
-            {"item": int(n), "known": True,
-             "foundations": [{"name": name, "why": why} for name, why in FOUNDATIONS.get(label, [])],
-             "related": [{"name": name, "relation": rel, "why": why} for name, rel, why in RELATED.get(label, [])]}
-            for n, label in items]}
-    items = [int(i) for i in re.findall(r"^(\d+)\. ", contents, flags=re.M)]
-    if "`prereq` writer" in system:
-        return {"verdicts": [{"item": i, "first": "neither"} for i in items]}
-    return {"foundations": [], "related": []}
+from conftest import FakeClaude, make_console, map_answer
 
 
 def model() -> FakeClaude:

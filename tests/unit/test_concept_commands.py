@@ -4,13 +4,12 @@ through the real shell (model, network and embedder faked)."""
 from __future__ import annotations
 
 import pytest
-from test_maps import map_answer
 
 from vectorscout.ai.client import AIUnavailable
 from vectorscout.rendering.model import Heading, ItemList, Note, Output, Paragraph, Steps, Table
 from vectorscout.storage.repos import cache as cache_repo
 
-from conftest import WIKI, FakeClaude, calls_for, cite, concept_answer, request_text, wiki_page
+from conftest import WIKI, FakeClaude, calls_for, cite, concept_answer, map_answer, request_text, wiki_page
 
 
 @pytest.fixture(autouse=True)

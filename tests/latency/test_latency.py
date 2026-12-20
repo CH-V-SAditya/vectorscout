@@ -299,3 +299,21 @@ def test_saved_concept_answers_render_under_200ms(search_shell, web, benchmark, 
     shell, _ = search_shell(ai=FakeClaude([concept_answer]))
     assert shell.handle(f"{command} attention").steps[-1].status == "ok"
     assert mean_seconds(benchmark, lambda: shell.handle(f"{command} attention"), runs=10) < 0.2
+
+
+def test_teach_first_lesson_and_next_lesson_within_budget(search_shell, web):
+    """Phase 8 (PLAN.md §9: < 3 s to the first lesson, < 2 s between lessons), with the model faked: this is
+    VectorScout's own time (graph read, evidence, checks, saving), not the provider's."""
+    from conftest import WIKI, FakeClaude, map_answer, teach_answer, wiki_page
+
+    web.add(WIKI, wiki_page)
+    shell, _ = search_shell(ai=FakeClaude([lambda k: teach_answer(k) or map_answer(k)] * 60))
+    shell.handle("path create course")
+    shell.handle("foundation transformer")  # the graph is built once (measured with the map commands)
+    start = time.perf_counter()
+    assert shell.handle("teach transformer").steps[-1].status == "ok"
+    first = time.perf_counter() - start
+    start = time.perf_counter()
+    assert shell.handle("continue").steps[-1].status == "ok"
+    following = time.perf_counter() - start
+    assert first < 3.0 and following < 2.0, (first, following)

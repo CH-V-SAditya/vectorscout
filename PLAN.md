@@ -1111,6 +1111,19 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - Depth limit (default: direct prerequisites plus one level, at most about
   six lessons), adjustable.
 
+**As built (2026-12-20):**
+
+- `continue`, `skip` and `stop` are commands (`next` is an alias of `continue`); each lesson is a recorded
+  session entry. `teach X --direct` teaches only the direct foundations; `--restart` starts over.
+- The plan uses the confirmed links `foundation` shows; lessons are one cached mid-tier call each; a skipped
+  lesson is never written. A course belongs to its path and survives restarts.
+- `continue` saves progress only after the next lesson is written, so a failed call loses nothing.
+- Recap: a list in learning order with each lesson's status, not a drawn tree (drawing waits for Phase 9's
+  diagrams).
+- Not built: `teach X > doc` producing the whole course in one line (Phase 9 builds documents from the
+  recorded lessons); the hand-reviewed evaluation runs (RAG, attention, LoRA) need live model calls and
+  wait for the user's OK.
+
 #### Tests
 
 - Unit: lesson order follows the prerequisite order; every foundation lesson

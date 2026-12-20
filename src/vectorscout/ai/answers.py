@@ -209,3 +209,37 @@ class Translation(AnswerSchema):
         "One command line using only the listed commands and their syntax, e.g. learn \"attention\"; "
         "subjects in double quotes; chains with > or && only when the request asks for two things. "
         "Empty when possible is false."))
+
+
+class TeachIntro(AnswerSchema):
+    """Lesson 1 of `teach`: what the concept is and a picture of how it works (Phase 8)."""
+
+    definition: str = Field(description=f"A simple definition in 1 to 2 sentences, for a beginner. {CITED}")
+    picture: str = Field(description=(
+        f"One paragraph (3 to 5 sentences) giving an intuitive picture of how it works, before any detail. {CITED}"))
+
+
+class TeachLesson(AnswerSchema):
+    """One foundation lesson of `teach`, tied to the main concept (Phase 8)."""
+
+    lesson: str = Field(description=(
+        f"The foundation taught in 4 to 6 plain sentences, one idea, building on the lessons already taught. "
+        f"{CITED}"))
+    connection: str = Field(description=(
+        "One or two sentences starting 'This is the part of <main concept> that…' or similar, saying how this "
+        "foundation is used in the main concept."))
+    example: str = Field(description="One short concrete example; citation markers optional.")
+
+
+class TeachPart(AnswerSchema):
+    name: str = Field(description="A short name for this part of the main concept, 2 to 6 words.")
+    text: str = Field(description="2 to 4 sentences explaining this part, with at least one citation marker.")
+    builds_on: list[str] = Field(description=(
+        "Names of the foundations (exactly as listed in the task) this part relies on; empty if none."))
+
+
+class TeachMain(AnswerSchema):
+    """The final lesson of `teach`: the main concept, naming the foundation each part relies on (Phase 8)."""
+
+    overview: str = Field(description=f"2 to 3 sentences putting the foundations together. {CITED}")
+    parts: list[TeachPart] = Field(description="3 to 5 parts of the main concept, in a sensible teaching order.")

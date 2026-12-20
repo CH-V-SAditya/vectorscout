@@ -127,6 +127,7 @@ class Workspace:
         self.db = db
         self.state = state
         self._today = today
+        self._concept_index = None  # kept between `recall`s: building its dictionary costs ~100 ms
 
     @property
     def conn(self):
@@ -404,7 +405,9 @@ class Workspace:
         from vectorscout.knowledge.dictionary import GENERIC, is_exact_case, normalize
 
         terms = [text]
-        index = ConceptIndex(self.db)
+        if self._concept_index is None:
+            self._concept_index = ConceptIndex(self.db)
+        index = self._concept_index
         res = index.resolve(text)
         concepts = [res.concept] if res.concept else res.candidates[:3]
         for concept in concepts:

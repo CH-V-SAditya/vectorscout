@@ -370,7 +370,7 @@ def _specs() -> list[CommandSpec]:
             name="teach",
             group=TEACHING,
             summary="A guided lesson: definition, foundations in order, then the concept itself",
-            syntax="teach <concept>   (then: continue, skip or stop)",
+            syntax="teach <concept> [--direct] [--restart]   (then: continue, skip or stop)",
             accepts="a concept or reference",
             cost=Cost.LESSON,
             phase=8,
@@ -379,7 +379,43 @@ def _specs() -> list[CommandSpec]:
                 ('teach "RAG"', "Definition, foundations in order, then RAG itself"),
                 ('foundation "RAG" > teach > [1.2]', "Teach one prerequisite from its own foundations"),
                 ('teach "RAG" > doc "RAG course"', "The whole lesson as a PDF"),
+                ('teach "RAG" --direct', "Only RAG's direct foundations: a shorter course"),
+                ('teach "RAG" --restart', "Start over instead of resuming where you stopped"),
             ],
+        ),
+        CommandSpec(
+            name="continue",
+            group=TEACHING,
+            summary="The next lesson of the course in progress",
+            syntax="continue",
+            accepts="nothing",
+            cost=Cost.LESSON,
+            phase=8,
+            arg=ArgKind.NONE,
+            aliases=("next",),
+            examples=[("continue", "Mark this lesson learned and show the next one")],
+        ),
+        CommandSpec(
+            name="skip",
+            group=TEACHING,
+            summary="Skip the next lesson of the course in progress",
+            syntax="skip",
+            accepts="nothing",
+            cost=Cost.LESSON,
+            phase=8,
+            arg=ArgKind.NONE,
+            examples=[("skip", "Leave out the next lesson (no AI call for it) and show the one after")],
+        ),
+        CommandSpec(
+            name="stop",
+            group=TEACHING,
+            summary="Pause the course in progress; teach or continue resumes it",
+            syntax="stop",
+            accepts="nothing",
+            cost=Cost.FREE,
+            phase=8,
+            arg=ArgKind.NONE,
+            examples=[("stop", "Pause here; your place is kept")],
         ),
         # --- Research -------------------------------------------------------
         CommandSpec(
@@ -450,7 +486,7 @@ UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pi
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, concept, maps, scan, search, workspace
+    from vectorscout.commands import builtin, concept, maps, scan, search, teach, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -458,7 +494,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan, maps, concept):
+    for module in (workspace, search, scan, maps, concept, teach):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

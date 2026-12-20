@@ -587,18 +587,26 @@ compare <A> vs <B>: resolve both → up to 4 passages + intro for each → one c
 ### 6.6 `teach <concept>` (P8)
 
 ```text
-1. Resolve concept; KnowledgeAPI.prerequisites(depth=2) → learning_order → lesson plan
-   (≤ ~6 foundations + main concept), skipping foundations already 'learned' in this path
-   W teach_runs(plan_json)
-2. Lesson 0 (definition + picture of how it works): output_cache 'teach.intro' or AI 1 × mid
-3. Show the ordered foundation list [1]..[n]; prompt: continue / skip / stop
-4. For each foundation on `continue`:
-     output_cache 'teach.lesson' for (foundation, main concept) or AI 1 × mid with the main
-     concept and the names + one-line summaries of lessons already taught (not their full text)
-     W teach_runs.current_index, path_concepts → 'learned' when the lesson is completed
-5. Main lesson: names which foundation each part relies on → AI 1 × mid (cached)
-6. Recap map: graph-drawn tree with statuses (no AI)
-`stop` keeps the run in_progress; `teach <concept>` again resumes at current_index.
+(as built, `workflows/teach.py`)
+1. Resolve the concept (a plain-text subject cannot be taught: no graph). In-progress run for it in
+   this path → show its current lesson again (saved: 0 AI). --restart replaces it.
+2. Plan: GraphWorkflow.prerequisites(depth 2, or 1 with --direct), confirmed links only (as `foundation`)
+   → learning order → foundations at that depth, minus those 'learned' in this path; more than 6 →
+   keep the closest, in learning order. Plan = [intro, foundations…, main]. W teach_runs
+3. Lesson 1: output_cache 'teach.intro' or AI 1 × mid (TeachIntro: definition, picture; every sentence
+   cited) + the foundation list [1]..[n] with concept IDs (learn > [n] works)
+4. `continue`: write the next lesson first; only if it succeeds, W path_concepts → 'learned' for the lesson
+   just finished (not lesson 1) and W teach_runs.current_index. A failed call leaves the course in place.
+     foundation: output_cache 'teach.lesson' (<foundation>|<concept>) or AI 1 × mid (TeachLesson: lesson
+       cited, connection to the main concept, example) with the names + one-line descriptions of the
+       lessons already taught (not their text)
+   `skip`: the next lesson is marked skipped (never written, never paid for) and the one after is shown.
+5. Main lesson: 'teach.main' or AI 1 × mid (TeachMain: overview + 3–5 parts, each naming the foundations it
+   builds on; names must be from the plan). Its fingerprint includes the plan.
+6. `continue` after the last lesson: recap (no AI): learning order, each lesson's status (learned, skipped)
+   → teach_runs.status 'completed'
+`stop` keeps the run in_progress; `teach <concept>` or `continue` resumes it. Each lesson is one recorded
+session entry (Phase 9's `doc` builds the course document from them).
 ```
 
 ### 6.7 `doc` (P9)

@@ -19,7 +19,9 @@ PLAN_COMMANDS = {
     "help", "exit", "path", "switch", "session", "note", "pin", "recall", "scan", "focus", "search",
     "source", "foundation", "core", "jargon", "isolate", "learn", "explain", "deep", "working",
     "compare", "ask", "teach", "expand", "archive", "whatif", "doc",
+    "continue", "skip", "stop",  # teach's controls (PLAN.md §3.4: "the user types continue, skip or stop")
 }
+TEMPLATE_OF = {"continue": "teach", "skip": "teach"}  # a course's next lesson is written by `teach`
 
 
 def test_registry_covers_every_planned_command():
@@ -36,8 +38,9 @@ def test_every_command_is_documented(spec):
 
 @pytest.mark.parametrize("spec", [s for s in REGISTRY if s.cost.uses_ai], ids=lambda s: s.name)
 def test_ai_commands_have_a_combinator_example_and_a_style_template(spec):
-    assert any(any(op in line for op in (">", "&&", ";")) for line, _ in spec.examples)
-    assert spec.name in TEMPLATES
+    if spec.name not in TEMPLATE_OF:  # course controls take no subject, so nothing chains into them
+        assert any(any(op in line for op in (">", "&&", ";")) for line, _ in spec.examples)
+    assert TEMPLATE_OF.get(spec.name, spec.name) in TEMPLATES
 
 
 @pytest.mark.parametrize("line", ALL_EXAMPLE_LINES)
@@ -45,7 +48,7 @@ def test_every_example_parses_and_binds(line):
     assert is_valid_line(line, REGISTRY, require_available=False), line
 
 
-BUILT_THROUGH_PHASE = 7
+BUILT_THROUGH_PHASE = 8
 
 
 def test_exactly_the_finished_phases_are_built():
@@ -66,7 +69,7 @@ def test_help_overview_lists_groups_combinators_and_examples(shell_factory):
     for group in GROUP_ORDER:
         assert group in text
     assert "Combinators" in text and "Useful combinations" in text
-    assert "Phase 8" in text and "ready" in text
+    assert "Phase 10" in text and "ready" in text
 
 
 def test_help_command_page(shell_factory):
@@ -74,8 +77,8 @@ def test_help_command_page(shell_factory):
     shell.handle("help compare")
     text = out.getvalue()
     assert "compare <A> vs <B>" in text and "planned for" not in text and "Examples" in text
-    shell.handle("help teach")
-    assert "planned for Phase 8" in out.getvalue()
+    shell.handle("help expand")
+    assert "planned for Phase 10" in out.getvalue()
 
 
 def test_help_topics(shell_factory):
