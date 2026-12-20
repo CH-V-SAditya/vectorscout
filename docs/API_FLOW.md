@@ -78,8 +78,8 @@ In order of precedence:
 A multi-item reference (`[*]`, `[1-3]`) runs the handler once per item and
 merges the results with `rendering.model.combine()` (sources renumbered).
 If the command is not free and there are more than **5** items, the user is
-asked first, with the number of calls and how many are already cached
-(cache count from `output_cache`, Phase 7).
+asked first, with the number of calls. (Saying how many are already saved in
+`output_cache`, and so free, is planned but not built yet.)
 
 ### 2.4 Data passed between steps
 
@@ -558,23 +558,30 @@ jargon <concept>: GraphWorkflow.prerequisites(depth 1) = "must know first" (same
 
 ### 6.5 Concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` (P7)
 
-One shared engine (`workflows/concept.py`):
+One shared engine (`workflows/concept_commands.py`, `ConceptCommands`):
 
 ```text
-1. Subject: from §2.2; resolve to a concept when possible (cache key = concept ID)
-2. output_cache hit with same evidence fingerprint → return it (0 AI calls)
-3. Evidence:
-     deep    → previous output + chunks already retrieved for it (no new retrieval beyond the path)
-     ask     → KnowledgeAPI.retrieve(question, path)
-     others  → retrieve(subject, path) + concept description + graph neighbours
-4. AIClient.ask(template=<command>, schema=<Command>Answer, evidence)         AI 1 (tier per §4.2)
-5. Validate schema rules (working = exactly 6 steps; learn = 4 sections; isolate = one concept)
-6. W output_cache (not for ask), path_concepts → 'learning'
-7. Output in the command's layout (PLAN.md §3.5) with numbered sub-ideas where useful
-8. Suggestions from the graph: e.g. after learn: working "<x>", jargon "<x>", teach "<x>"
+1. Subject: a drill-down's concept ID, or the typed name resolved without network
+   (ambiguous → picker; unknown → plain text). Cache key = concept ID, or "text:<normalized>".
+2. Evidence (no AI):
+     known concept → its Wikipedia introduction (concept_intros; fetched once, 1 Wikimedia request)
+                     + up to 6 library-wide passages that mention it most (best passage per document)
+     plain text    → KnowledgeAPI.retrieve(text, active path)
+     ask           → KnowledgeAPI.retrieve(question, active path); needs a path
+3. output_cache hit with the same evidence fingerprint → return it with a "Saved answer" note (0 AI)
+   (--refresh skips this step)
+4. No evidence → a note and a `search` suggestion (0 AI). Nothing is answered from memory alone.
+5. AIClient.ask(template=<command>, schema=<Command>Answer, evidence, check)    AI 1 (tier per §4.2)
+   check: main prose = every sentence cited; steps, sub-ideas, compare rows and ask details = at least
+   one marker each; examples and analogies = markers optional; shape rules (working = 6 steps,
+   deep = simple/intermediate/advanced, isolate = 1–2 examples, compare = 3–8 rows).
+   A failing reply is asked once more with the problems; a second failure shows nothing.
+6. Output in the command's layout (PLAN.md §3.5); Sources = cited evidence only
+7. W output_cache (not ask); W path_concepts → 'learning' (single-concept commands, active path)
+8. Suggestions: e.g. after learn: working, jargon, teach, foundation (built commands only)
 
-compare <A> vs <B>: resolve both → graph: shared prerequisites and differences → evidence for
-both → one call → table.
+compare <A> vs <B>: resolve both → up to 4 passages + intro for each → one call → table + summary
++ "Both build on" (shared prerequisites from the graph). Cached under "<A key>|<B key>".
 ```
 
 ### 6.6 `teach <concept>` (P8)
@@ -628,11 +635,13 @@ whatif <idea>: split into concepts (linking; AI small only if needed) → search
 ### 6.9 Plain-English input (P0 patterns, P7 AI)
 
 ```text
-1. normalize text → nl_translations hit? → proposal (0 AI)
-2. guidance.patterns.match → proposal (0 AI)
-3. (P7) AIClient.ask(template=translate, schema=CommandLine, registry in cached system) → 1 small
-4. parse + validate the proposal; invalid → "Could not turn that into a command" + help hint
-5. show "→ <command>" editable; Enter runs it through stages 3–11; W nl_translations
+1. guidance.patterns.match → proposal (0 AI)
+2. (P7, three words or more, or a question) normalize → nl_translations hit? → proposal (0 AI)
+3. (P7) AIClient.ask(template=translate, schema=Translation, built commands' syntax in the task)
+   → 1 small call, no retry; possible=false → no proposal
+4. parse + bind the proposal (is_valid_line); invalid → never shown, never stored; help hint
+5. W nl_translations (origin 'ai'); show "→ <command>" editable; Enter runs it through stages 3–11
+   and counts the acceptance
 ```
 
 ## 7. Combinator traces

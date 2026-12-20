@@ -55,7 +55,8 @@ def test_templates_carry_common_rules_and_limits():
 
 
 def test_only_answers_from_knowledge_skip_the_evidence_rules():
-    assert [t.command for t in TEMPLATES.values() if not t.evidence_rules] == ["links"]
+    # `translate` turns a request into a command line: it has no evidence and states no facts
+    assert [t.command for t in TEMPLATES.values() if not t.evidence_rules] == ["links", "translate"]
     assert "numbered evidence" not in TEMPLATES["links"].system_text()
     assert "numbered evidence" in TEMPLATES["links_sourced"].system_text()
 

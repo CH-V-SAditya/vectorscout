@@ -91,7 +91,7 @@ def test_unmatched_english_points_to_help(shell_factory):
 
 
 def test_valid_suggestions_filters_and_limits():
-    assert valid_suggestions(["help", "learn > [2]", "nonsense", "help examples", "help teach", "exit"],
+    assert valid_suggestions(["help", "teach > [2]", "nonsense", "help examples", "help teach", "exit"],
                              REGISTRY) == ["help", "help examples", "help teach"]
 
 
@@ -114,6 +114,7 @@ def test_completion_commands_subcommands_and_references(shell_factory):
 
 def test_syntax_hint():
     assert syntax_hint("compare a", REGISTRY).startswith("compare <A> vs <B>")
-    assert "planned, Phase 7" in syntax_hint("compare a", REGISTRY)
+    assert "planned" not in syntax_hint("compare a", REGISTRY), "built in Phase 7"
+    assert "planned, Phase 8" in syntax_hint("teach a", REGISTRY)
     assert syntax_hint("", REGISTRY) is None
     assert syntax_hint("zzz", REGISTRY) is None

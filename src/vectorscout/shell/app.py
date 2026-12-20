@@ -189,8 +189,11 @@ class Shell:
         if proposal is None:
             return False
         rest = text[len(name):].lstrip(": ").strip()
-        literal = f'{name} "{rest}"' if rest else name
-        return proposal.lower() != literal.lower()
+
+        def bare(line: str) -> str:  # `compare a vs b` and `compare "a" vs "b"` are the same command
+            return " ".join(line.replace('"', "").lower().split())
+
+        return bare(proposal) != bare(f"{name} {rest}")
 
     def run_command_line(self, text: str, typed_text: str | None = None) -> LineResult | None:
         """Parse and run a command line. `typed_text` is the user's own words when it was translated."""
@@ -219,8 +222,27 @@ class Shell:
         except sqlite3.Error as exc:
             self.renderer.message(f"Database error: {exc}", "error")
 
+    def _translate(self, text: str) -> tuple[str | None, str | None]:
+        """(command line, problem) from a stored or AI translation; only for requests of three words or a question."""
+        if len(text.split()) <= 2 and not text.endswith("?"):
+            return None, None
+        graph = self.services.graph
+        if graph is None:
+            return None, None
+        from vectorscout.guidance.translate import Translator
+
+        self._translator = Translator(graph.ai, self.db.conn, self.registry)
+        line = self._translator.translate(text)
+        return line, self._translator.problem
+
     def _not_a_command(self, text: str, name: str) -> LineResult | None:
         proposal = match_plain_english(text)
+        translated = False
+        if proposal is None:
+            proposal, problem = self._translate(text)
+            translated = proposal is not None
+            if problem:
+                self.renderer.message(problem, "dim")
         if proposal is None:
             words = text.split()
             if len(words) <= 2 and not text.endswith("?"):
@@ -243,6 +265,8 @@ class Shell:
             else:
                 self.renderer.message("Cancelled.", "dim")
             return None
+        if translated:
+            self._translator.accepted(text)
         return self.run_command_line(line, typed_text=text)
 
     def _log_step(self, result: StepResult) -> None:

@@ -62,7 +62,7 @@ _RULES: list[tuple[str, Callable[[re.Match[str]], str]]] = [
     (rf"^(?:technical details|internals)\s+of\s+{_X}{_END}", _q("deep")),
     (rf"^(?:difference|differences)\s+between\s+(?P<a>.+?)\s+and\s+(?P<b>.+?){_END}", _compare),
     (rf"^compare\s+(?P<a>.+?)\s+(?:and|with|to)\s+(?P<b>.+?){_END}", _compare),
-    (rf"^(?P<a>[^?]+?)\s+(?:vs\.?|versus)\s+(?P<b>.+?){_END}", _compare),
+    (rf"^(?:compare\s+)?(?P<a>[^?]+?)\s+(?:vs\.?|versus)\s+(?P<b>.+?){_END}", _compare),
     (rf"^(?:tell me )?everything about\s+{_X}{_END}", _q("expand")),
     (rf"^(?:has anyone|did anyone)\s+(?:built|done|tried|made)\s+{_X}{_END}", _q("whatif")),
     (rf"^(?:is|would)\s+{_X}\s+(?:be\s+)?(?:a\s+)?(?:novel|new)(?:\s+idea)?{_END}", _q("whatif")),

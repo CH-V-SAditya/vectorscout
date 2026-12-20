@@ -288,3 +288,14 @@ def test_cached_map_commands_render_under_300ms(search_shell, benchmark, line):
     shell, _ = search_shell(key=False, ai=_no_key)
     shell.handle(line)  # installs the bundled graph once (measured separately above)
     assert mean_seconds(benchmark, lambda: shell.handle(line), runs=10) < 0.3
+
+
+@pytest.mark.parametrize("command", ["isolate", "learn", "explain", "deep", "working"])
+def test_saved_concept_answers_render_under_200ms(search_shell, web, benchmark, command):
+    """Phase 7: a saved answer is shown without a call; evidence is re-read to check it is still current."""
+    from conftest import WIKI, FakeClaude, concept_answer, wiki_page
+
+    web.add(WIKI, wiki_page)
+    shell, _ = search_shell(ai=FakeClaude([concept_answer]))
+    assert shell.handle(f"{command} attention").steps[-1].status == "ok"
+    assert mean_seconds(benchmark, lambda: shell.handle(f"{command} attention"), runs=10) < 0.2

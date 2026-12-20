@@ -150,9 +150,11 @@ _TEMPLATES = [
         "combination, possibly novel), explain why, say what is new, conclude briefly.",
         "Never exaggerate novelty or claim absolute originality; novelty is relative to the sources searched.",
     )),
-    StyleTemplate("translate", "small", "exact", "n/a", 80, (
+    StyleTemplate("translate", "small", "exact", "n/a", 120, (
         "Translate the user's request into one VectorScout command line using only the listed commands.",
-    )),
+        "Prefer the simplest command that does what was asked; put the subject in double quotes.",
+        "If no listed command fits, set possible to false; never invent commands or options.",
+    ), version=2, evidence_rules=False),
 ]
 
 TEMPLATES: dict[str, StyleTemplate] = {t.command: t for t in _TEMPLATES}

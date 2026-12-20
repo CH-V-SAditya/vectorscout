@@ -271,7 +271,7 @@ def _specs() -> list[CommandSpec]:
             name="isolate",
             group=CONCEPT,
             summary="One idea, clearly: the core idea with 1–2 examples",
-            syntax="isolate <concept>",
+            syntax="isolate <concept> [--refresh]",
             accepts="a concept or reference",
             cost=Cost.SMALL,
             phase=7,
@@ -285,7 +285,7 @@ def _specs() -> list[CommandSpec]:
             name="learn",
             group=CONCEPT,
             summary="Beginner-friendly: what it is, how it works, an example, where it is used",
-            syntax="learn <concept>",
+            syntax="learn <concept> [--refresh]",
             accepts="a concept or reference",
             cost=Cost.MID,
             phase=7,
@@ -299,7 +299,7 @@ def _specs() -> list[CommandSpec]:
             name="explain",
             group=CONCEPT,
             summary="Simplify further: very simple terms and analogies",
-            syntax="explain <concept>",
+            syntax="explain <concept> [--refresh]",
             accepts="a concept or reference",
             cost=Cost.SMALL,
             phase=7,
@@ -313,7 +313,7 @@ def _specs() -> list[CommandSpec]:
             name="deep",
             group=CONCEPT,
             summary="Technical depth, simple → intermediate → advanced (current context only)",
-            syntax="deep <concept>",
+            syntax="deep <concept> [--refresh]",
             accepts="a concept or reference",
             cost=Cost.MID,
             phase=7,
@@ -327,7 +327,7 @@ def _specs() -> list[CommandSpec]:
             name="working",
             group=CONCEPT,
             summary="How it works in six short steps",
-            syntax="working <concept>",
+            syntax="working <concept> [--refresh]",
             accepts="a concept or reference",
             cost=Cost.MID,
             phase=7,
@@ -450,7 +450,7 @@ UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pi
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, maps, scan, search, workspace
+    from vectorscout.commands import builtin, concept, maps, scan, search, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -458,7 +458,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan, maps):
+    for module in (workspace, search, scan, maps, concept):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

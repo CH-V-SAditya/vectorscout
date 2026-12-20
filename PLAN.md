@@ -1070,6 +1070,25 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - Plain-English translation with one small-model call when no free pattern
   matches; next-step suggestions for every concept command.
 
+**As built (2026-12-20):**
+
+- Evidence for a known concept is its Wikipedia introduction (fetched once,
+  stored in `concept_intros`) plus the library-wide passages that mention it
+  most, so the shared cache does not depend on the active path. Plain-text
+  subjects and `ask` search the active path; `ask` needs one and is not cached.
+- No evidence → a note and a `search` suggestion, no AI call.
+- Checks: main prose cites every sentence; steps, sub-ideas, compare rows and
+  `ask` details carry at least one marker; examples and analogies may skip
+  markers but never cite an unknown source; shape rules per command.
+- `--refresh` forces a new answer. Single-concept commands mark the concept
+  `learning` in the active path.
+- AI translation runs only for requests of three or more words, or questions;
+  only translations that bind to a built command are proposed or stored.
+- Not built: the cost guard's count of answers already saved; the
+  "cited passages support their sentences" check (needs a second model or an
+  entailment check; Phase 11); skipping confirmation for often-accepted
+  translations; latency test for translation (a model call).
+
 #### Tests
 
 - Unit: each schema's rules (six steps for `working`, one concept for

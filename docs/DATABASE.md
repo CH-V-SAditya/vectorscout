@@ -891,7 +891,7 @@ CREATE TABLE output_cache (
     subject_key       TEXT NOT NULL,          -- concept ID, or normalized text when unlinked
     template_version  INTEGER NOT NULL,       -- bump to invalidate after a template change
     output_json       TEXT NOT NULL CHECK (json_valid(output_json)),
-    source_fingerprint TEXT NOT NULL,         -- hash of the chunk IDs used as evidence
+    source_fingerprint TEXT NOT NULL,         -- hash of the evidence: chunk IDs, and the intro's URL + text hash
     model             TEXT NOT NULL,
     created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     hits              INTEGER NOT NULL DEFAULT 0,
@@ -899,9 +899,12 @@ CREATE TABLE output_cache (
 );
 ```
 
-**Shared across paths.** A cached entry is refreshed when retrieval returns
-a different evidence set (`source_fingerprint` differs), meaning new sources
-about the concept arrived.
+**Shared across paths.** For a known concept the evidence is its Wikipedia
+introduction plus the library-wide passages that mention it most, so it does
+not depend on the active path. A cached entry is refreshed when that evidence
+changes (`source_fingerprint` differs), meaning new sources about the concept
+arrived; `--refresh` forces a new answer. `compare` uses the key
+`<A key>|<B key>`; `ask` is never cached.
 
 ### 10.2 `nl_translations`
 
@@ -915,9 +918,31 @@ CREATE TABLE nl_translations (
 );
 ```
 
-Repeated plain-English requests reuse the stored translation (no AI call);
-after several acceptances the confirmation can be skipped if the user turned
-that setting on.
+Repeated plain-English requests reuse the stored translation (no AI call).
+Only translations that parse and bind to a built command are stored. Every
+translation is still shown for confirmation; skipping it after several
+acceptances is not built (Phase 11 at the earliest).
+
+### 10.3 `concept_intros`
+
+```sql
+CREATE TABLE concept_intros (
+    concept_id  TEXT    PRIMARY KEY REFERENCES concepts(id) ON DELETE CASCADE,
+    url         TEXT    NOT NULL CHECK (url LIKE 'https://%'),
+    title       TEXT    NOT NULL,
+    text        TEXT    NOT NULL,
+    fetched_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+```
+
+A concept's Wikipedia introduction, fetched once (one Wikimedia request) the
+first time a concept command needs it, and cited as `<title> (Wikipedia)`.
+
+### 10.4 Learning progress
+
+Concept commands (`isolate`, `learn`, `explain`, `deep`, `working`) set the
+concept to `learning` in the active path's `path_concepts` (0001). The status
+never goes down: `unknown` < `learning` < `learned`.
 
 ## 11. Teaching and documents (0008–0009, Phases 8–9)
 

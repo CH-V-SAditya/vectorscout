@@ -314,6 +314,14 @@ class KnowledgeAPI:
     def documents_mentioning(self, concept_id: str) -> list[int]:
         return concept_repo.documents_of(self.db.conn, concept_id)
 
+    def concept_evidence(self, concept_id: str, k: int) -> list[Evidence]:
+        """The stored passages that mention a concept most, one per document, from the whole library (Phase 7:
+        concept answers are shared by every path, so their evidence must not depend on the active path)."""
+        conn = self.db.conn
+        found = concept_repo.chunks_mentioning(conn, concept_id, k)
+        rows = docs_repo.get_many(conn, [d for d, _, _ in found])
+        return [Evidence(rows[d], chunk, text, 0.0, True) for d, chunk, text in found if d in rows]
+
     # -- feeds and stories (P4) ----------------------------------------------------------
 
     def store_feed_items(self, items: Sequence[tuple[int, SourceDocument]]) -> dict[int, StoreResult]:

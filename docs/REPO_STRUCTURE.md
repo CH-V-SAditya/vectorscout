@@ -81,12 +81,13 @@ src/vectorscout/
 ├── guidance/                   # help the user find commands (P0, P7)
 │   ├── patterns.py             # free plain-English → command patterns (P0)
 │   ├── suggestions.py          # next-step suggestions and their validation (P0)
-│   └── translate.py            # AI translation when no pattern matches (P7)
+│   └── translate.py            # AI translation when no pattern matches: cached, validated, proposed (P7)
 │
 ├── ai/                         # everything that talks to the language model
 │   ├── templates.py            # style templates per command: tone, length, tier (P0)
 │   ├── schemas.py              # answer-schema base and parse-with-retry (P0)
-│   ├── answers.py              # answer schemas (P2: SearchSummary; P3: SenseChoices; P4: StoryCards)
+│   ├── answers.py              # answer schemas (P2: SearchSummary; P3: SenseChoices; P4: StoryCards;
+│   │                           #   P7: one per concept command, Translation)
 │   ├── client.py               # provider-neutral contract: schema, check, one retry, usage, warm-up (P2)
 │   ├── errors.py               # AIUnavailable, AIError (P2)
 │   ├── providers/              # the only code that calls a model API (P2)
@@ -94,7 +95,7 @@ src/vectorscout/
 │   │   ├── gemini.py           # default: google-genai, JSON schema output, small thinking
 │   │   └── claude.py           # option: anthropic SDK, structured outputs, caching, fallbacks
 │   ├── prompts.py              # system text, numbered evidence [S1]…, retry feedback (P2)
-│   └── budget.py               # token estimates for the cost guard (P7)
+│   └── budget.py               # token estimates for the cost guard (planned; not built in P7)
 │
 ├── storage/                    # the only package that runs SQL (P1)
 │   ├── db.py                   # connection, pragmas, transactions, sqlite-vec loading
@@ -110,7 +111,7 @@ src/vectorscout/
 │       ├── concepts.py         # concepts, aliases, mentions, decisions, lookups, linking state (P3)
 │       ├── stories.py          # stories, story_documents, ranking signals, recent feed documents (P4)
 │       ├── graph.py            # concept_edges, edge_evidence, graph_builds, importance (P5)
-│       ├── cache.py
+│       ├── cache.py            # output_cache, nl_translations, concept_intros, path progress (P7)
 │       └── usage.py
 │
 ├── fetch/                      # the only package that calls external HTTP APIs (P2, P4)
@@ -163,7 +164,7 @@ src/vectorscout/
 │   │                           #   proposals → one refined search if weak (P5b)
 │   ├── maps.py                 # foundation tree, core, jargon from the stored graph; no AI calls of its
 │   │                           #   own (P6)
-│   ├── concept.py              # shared engine for concept commands (P7)
+│   ├── concept_commands.py     # shared engine for concept commands: evidence, cache, checks, layouts (P7)
 │   ├── teach.py                # (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
 │   └── doc.py                  # collect outputs → document model (P9)

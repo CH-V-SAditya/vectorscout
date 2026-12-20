@@ -45,7 +45,7 @@ def test_every_example_parses_and_binds(line):
     assert is_valid_line(line, REGISTRY, require_available=False), line
 
 
-BUILT_THROUGH_PHASE = 6
+BUILT_THROUGH_PHASE = 7
 
 
 def test_exactly_the_finished_phases_are_built():
@@ -73,7 +73,9 @@ def test_help_command_page(shell_factory):
     shell, out, _ = shell_factory(fake=False)
     shell.handle("help compare")
     text = out.getvalue()
-    assert "compare <A> vs <B>" in text and "planned for Phase 7" in text and "Examples" in text
+    assert "compare <A> vs <B>" in text and "planned for" not in text and "Examples" in text
+    shell.handle("help teach")
+    assert "planned for Phase 8" in out.getvalue()
 
 
 def test_help_topics(shell_factory):

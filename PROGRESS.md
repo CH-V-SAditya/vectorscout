@@ -22,7 +22,7 @@ Reference documents (read before working on a phase):
 | 5 | Foundation graph | **Done** (2026-12-20) |
 | 5b | AI-proposed concept links (hybrid; added 2026-12-20) | **Done** (2026-12-20): proposals, relatedness, Tavily research graph (LangGraph), usage display; Wikipedia kept by evaluation |
 | 6 | `foundation`, `core`, `jargon` | **Done** (2026-12-20) |
-| 7 | Concept commands, AI translation of plain English | Not started |
+| 7 | Concept commands, AI translation of plain English | **Done** (2026-12-20) |
 | 8 | `teach` | Not started |
 | 9 | `doc` | Not started |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | Not started |
@@ -228,7 +228,24 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] Fix: without AI credentials the map showed nothing; now the structure, with a note
 - [x] Tests: unit, latency, citation; ruff clean
 
-## Next: Phase 7 (concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`)
+## Phase 7 checklist
+
+- [x] Migration 0007: `output_cache`, `nl_translations`, `concept_intros`
+- [x] One engine (`workflows/concept_commands.py`) for `isolate`, `learn`, `explain`, `deep`, `working`, `compare`,
+      `ask`; handlers in `commands/concept.py`
+- [x] Evidence without AI: the concept's Wikipedia introduction (fetched once, stored) and the library-wide
+      passages that mention it most; plain text and `ask` search the active path
+- [x] No evidence → a note and a `search` suggestion, no AI call
+- [x] Answer schemas and checks per command (citations and shape); one retry, then nothing is shown
+- [x] Shared output cache keyed by concept, refreshed when the evidence changes; `--refresh`
+- [x] Single-concept commands mark the concept `learning` in the active path
+- [x] Drill-down (`learn > [1]`), chains (`learn x > working`) and ranges (`isolate > [1-2]`)
+- [x] Plain-English AI translation: one small call when no pattern matches, validated, remembered, proposed
+- [x] Tests: unit, latency, citation; ruff clean
+- [ ] Not built (moved later): the cost guard's count of saved answers; a check that cited passages support
+      their sentences; skipping confirmation for often-accepted translations
+
+## Next: Phase 8 (`teach`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -721,6 +738,41 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
   - draw the structural map at once and fill in AI links afterwards;
   - a lower thinking setting for the `links` template, to be measured on the gold set first.
 
+### 2026-12-20 (Phase 7)
+
+- Built the concept commands and plain-English AI translation (`commands/concept.py`,
+  `workflows/concept_commands.py`, `guidance/translate.py`, `storage/repos/cache.py`, migration 0007).
+  No new dependencies.
+- **Test results:** 623 passed, 8 skipped (live tests); `ruff check` clean. New tests:
+  - Unit (22, `test_concept_commands.py`, through the real shell; model and Wikipedia faked):
+    - `learn` has four cited sections from the Wikipedia introduction;
+    - `isolate`, `explain`, `deep` and `working` each have their own layout;
+    - a saved answer is shown again with no call and no new Wikipedia request; `--refresh` asks again;
+    - changed evidence refreshes a saved answer;
+    - no evidence means no call and a `search` suggestion;
+    - a reply that breaks the rules (5 steps instead of 6, or a made-up source) is asked once more,
+      then nothing is shown;
+    - without a key the command says what it needs;
+    - the concept is marked `learning` in the active path;
+    - drill-down from a map follows the concept; a chain refines the same concept; a range makes one
+      call per concept;
+    - unknown options are refused;
+    - `compare` puts both sides in a table and is saved;
+    - `ask` needs a path, makes no call when the path has nothing, and answers from the path's papers;
+    - plain English: an unmatched request is translated once, proposed (not run), and remembered across
+      case, spacing and punctuation; an invalid translation is never proposed or stored; an accepted
+      one runs and is counted; two-word typos are not sent to the model.
+  - Latency (5): a saved answer renders in about 2 ms (budget 200 ms).
+  - Citation (6): every answer cites only listed sources, every listed source is cited, and the Wikipedia
+    introduction is among them.
+- **Bugs found and fixed:**
+  - **A changed introduction would not refresh a saved answer:** the evidence fingerprint used only the
+    introduction's URL. It now includes a hash of its text.
+  - **`compare attention vs transformer` was treated as plain English:** the "A vs B" pattern took the
+    word "compare" into the first subject, and the shell then proposed instead of running. The pattern
+    drops a leading "compare", and the shell compares lines without quote marks.
+- No live API calls were made in this phase.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -813,3 +865,7 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Map one-liners come from Wikidata descriptions and the model's stored reasons; `jargon` makes no AI call of its own | Free and citable; the plan's one cached call per concept was not needed |
 | 2026-12-20 | `core` shows what each key concept is, what it builds on, related ideas and document count; "why it exists / where used" left to Phase 7's `learn` | `core` stays free; no output cache exists until Phase 7 |
 | 2026-12-20 | Map items carry the concept ID; drill-down uses it, not the name | Names can be shared by several concepts |
+| 2026-12-20 | Concept-command evidence is the Wikipedia introduction plus library-wide passages, not the active path's | The output cache is shared by every path, so its evidence must not depend on the active one |
+| 2026-12-20 | No evidence → no answer, no AI call | Answers come only from sources; the model's memory alone is never shown |
+| 2026-12-20 | Examples and analogies may skip citation markers; facts, steps and sub-ideas may not | An analogy illustrates rather than states a fact; invented source IDs are still refused everywhere |
+| 2026-12-20 | AI translation only for requests of three words or more, or questions; never for two-word typos | Typos get "Did you mean" for free; a model call would cost for no benefit |

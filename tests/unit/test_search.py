@@ -39,8 +39,8 @@ def test_search_collects_papers_and_writes_one_cited_summary(search_shell, web, 
     assert "Asked arXiv (8), Semantic Scholar (2)" in activity and "9 new papers stored" in activity
     text = buffer.getvalue()
     assert "Sources" in text and "https://arxiv.org/abs/2407.15508" in text
-    assert out.suggestions == ['foundation "quantization"', 'jargon "quantization"'], \
-        "only built commands are suggested (learn comes in Phase 7)"
+    assert out.suggestions == ['foundation "quantization"', "learn > [1]", 'jargon "quantization"'], \
+        "only built commands are suggested"
 
 
 def test_searching_again_today_sends_no_requests(search_shell, web, claude):

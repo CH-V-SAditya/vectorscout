@@ -451,3 +451,53 @@ def scan_shell(settings, clock):
     yield make
     for shell in shells:
         shell.close()
+
+
+# -- Phase 7 helpers: a Wikipedia introduction for any title, and valid answers for each concept command --
+
+from urllib.parse import parse_qs  # noqa: E402
+
+WIKI = "https://en.wikipedia.org/w/api.php"
+
+
+def wiki_page(req: httpx.Request) -> httpx.Response:
+    title = parse_qs(req.url.query.decode())["titles"][0]
+    extract = f"{title} is a technique in machine learning. It is widely used in modern models."
+    return httpx.Response(200, json={"query": {"pages": {"1": {"title": title, "extract": extract}}}})
+
+
+def _evidence_in(kwargs) -> list[str]:
+    _, contents = request_text(kwargs)
+    return list(dict.fromkeys(re.findall(r"^\[(S\d+)\]", contents, flags=re.M))) or ["S1"]
+
+
+def cite(s: str, kwargs) -> str:
+    """A sentence citing the first evidence ID in the request."""
+    return f"{s} [{_evidence_in(kwargs)[0]}]."
+
+
+CONCEPT_ANSWERS = {
+    "isolate": lambda k: {"idea": cite("It weighs inputs by relevance", k), "examples": ["Reading a sentence."]},
+    "explain": lambda k: {"explanation": cite("It picks what matters", k), "analogy": "Like a highlighter."},
+    "learn": lambda k: {"what_it_is": cite("A way to weigh inputs", k),
+                        "how_it_works": cite("Scores, then weights", k), "example": "Translating a sentence.",
+                        "where_used": cite("In transformers", k)},
+    "deep": lambda k: {"levels": [
+        {"stage": stage, "ideas": [{"name": f"{stage} idea", "text": cite("A point", k)}]}
+        for stage in ("simple", "intermediate", "advanced")]},
+    "working": lambda k: {"steps": [cite(f"Step {n}", k) for n in range(1, 7)]},
+    "compare": lambda k: {"rows": [{"aspect": a, "a": cite("A side", k), "b": "B side."}
+                                   for a in ("Goal", "Cost", "Data")],
+                          "summary": cite("Use A for one thing", k)},
+    "ask": lambda k: {"answer": cite("Fewer bits per weight", k), "details": [cite("Rounding errors", k)],
+                      "covered": True},
+}
+
+
+def concept_answer(kwargs) -> dict | None:
+    """A valid answer for the concept-command template in the request (None for other templates)."""
+    system, _ = request_text(kwargs)
+    for name, build in CONCEPT_ANSWERS.items():
+        if f"`{name}` writer" in system:
+            return build(kwargs)
+    return None

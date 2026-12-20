@@ -122,3 +122,90 @@ class StoryCards(AnswerSchema):
     """`scan` and `focus`: one card per story given (cached per story, so each is paid for once)."""
 
     cards: list[StoryCard] = Field(description="Exactly one card per story, in the order given.")
+
+
+# -- Phase 7: concept commands ----------------------------------------------------------------------
+
+CITED = "Every sentence carries at least one citation marker such as [S1], placed before its final period."
+
+
+class IsolateAnswer(AnswerSchema):
+    """`isolate`: the core idea of one concept, nothing else."""
+
+    idea: str = Field(description=f"The core idea in 3 to 5 plain sentences, about this concept only. {CITED}")
+    examples: list[str] = Field(description=(
+        "One or two short concrete examples (one sentence each) that illustrate the idea; markers optional."))
+
+
+class ExplainAnswer(AnswerSchema):
+    """`explain`: very simple terms and an everyday analogy."""
+
+    explanation: str = Field(description=f"2 to 4 very simple sentences, no jargon. {CITED}")
+    analogy: str = Field(description="One everyday analogy in one or two sentences; no citation needed.")
+
+
+class LearnAnswer(AnswerSchema):
+    """`learn`: four beginner sections in order."""
+
+    what_it_is: str = Field(description=f"What it is, 2 to 3 sentences. {CITED}")
+    how_it_works: str = Field(description=f"How it works, 3 to 5 sentences, intuitive. {CITED}")
+    example: str = Field(description=(
+        "One concrete example, 2 to 3 sentences; cite the evidence where it states facts."))
+    where_used: str = Field(description=f"Where it is used, 2 to 3 sentences. {CITED}")
+
+
+class SubIdea(AnswerSchema):
+    name: str = Field(description="A short name for the sub-idea, 2 to 6 words.")
+    text: str = Field(description="1 to 3 sentences explaining it, with at least one citation marker.")
+
+
+class DeepLevel(AnswerSchema):
+    stage: Literal["simple", "intermediate", "advanced"]
+    ideas: list[SubIdea] = Field(description="2 to 4 sub-ideas at this stage, each building on the ones before.")
+
+
+class DeepAnswer(AnswerSchema):
+    """`deep`: simple → intermediate → advanced, numbered sub-ideas."""
+
+    levels: list[DeepLevel] = Field(description="Exactly three levels in order: simple, intermediate, advanced.")
+
+
+class WorkingAnswer(AnswerSchema):
+    """`working`: exactly six chronological steps."""
+
+    steps: list[str] = Field(description=(
+        "Exactly six steps in order (start, next action, processing, decision, execution, result); one or two "
+        "lines each, each with at least one citation marker."))
+
+
+class CompareRow(AnswerSchema):
+    aspect: str = Field(description="What is compared, 1 to 4 words.")
+    a: str = Field(description="The first concept on this aspect, one short sentence.")
+    b: str = Field(description="The second concept on this aspect, one short sentence.")
+
+
+class CompareAnswer(AnswerSchema):
+    """`compare`: rows of differences, A against B."""
+
+    rows: list[CompareRow] = Field(description=(
+        "4 to 7 rows of real differences; each row cites the evidence in a or b (at least one marker per row)."))
+    summary: str = Field(description=f"One or two sentences: when to use which. {CITED}")
+
+
+class AskAnswer(AnswerSchema):
+    """`ask`: a direct answer first, then its support."""
+
+    answer: str = Field(description=f"The direct answer in 1 to 3 sentences. {CITED}")
+    details: list[str] = Field(description=(
+        "0 to 4 supporting points, one or two sentences each, each with at least one citation marker."))
+    covered: bool = Field(description="False if the evidence does not answer the question; then say so in answer.")
+
+
+class Translation(AnswerSchema):
+    """Plain English → one VectorScout command line (Phase 7 guidance)."""
+
+    possible: bool = Field(description="False when no listed command fits the request.")
+    command_line: str = Field(description=(
+        "One command line using only the listed commands and their syntax, e.g. learn \"attention\"; "
+        "subjects in double quotes; chains with > or && only when the request asks for two things. "
+        "Empty when possible is false."))

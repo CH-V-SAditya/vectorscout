@@ -253,6 +253,19 @@ def documents_of(conn: sqlite3.Connection, concept_id: str) -> list[int]:
     return [r[0] for r in rows]
 
 
+def chunks_mentioning(conn: sqlite3.Connection, concept_id: str, limit: int) -> list[tuple[int, int, str]]:
+    """(document ID, chunk ID, text): each document's chunk that mentions the concept most, documents with the
+    most mentions first, newest first on ties."""
+    rows = conn.execute(
+        "WITH per_chunk AS (SELECT c.document_id AS doc, c.id AS chunk, c.text AS text, count(*) AS n "
+        "FROM mentions m JOIN chunks c ON c.id = m.chunk_id WHERE m.concept_id = ? GROUP BY c.id), "
+        "ranked AS (SELECT doc, chunk, text, n, sum(n) OVER (PARTITION BY doc) AS total, "
+        "row_number() OVER (PARTITION BY doc ORDER BY n DESC, chunk) AS r FROM per_chunk) "
+        "SELECT doc, chunk, text FROM ranked WHERE r = 1 ORDER BY total DESC, doc DESC LIMIT ?",
+        (concept_id, limit)).fetchall()
+    return [(r[0], r[1], r[2]) for r in rows]
+
+
 def unbacked_provisional(conn: sqlite3.Connection) -> list[str]:
     """Provisional concepts without a single mention: a citation-contract violation."""
     rows = conn.execute("SELECT id FROM concepts WHERE status = 'provisional' AND NOT EXISTS "
