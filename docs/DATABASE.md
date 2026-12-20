@@ -966,16 +966,21 @@ CREATE TABLE teach_runs (                -- as built in 0008
 );
 CREATE INDEX teach_runs_active ON teach_runs (path_id, status, updated_at);
 
-CREATE TABLE generated_docs (
+CREATE TABLE generated_docs (           -- as built in 0009
     id           INTEGER PRIMARY KEY,
     title        TEXT NOT NULL,
     file_path    TEXT NOT NULL,
     scope        TEXT NOT NULL,          -- 'line', 'last', 'entries:#3-#7', 'pinned', 'session:<id>', 'path:<id>'
     format       TEXT NOT NULL CHECK (format IN ('study_notes', 'journal', 'outputs')),
-    session_id   INTEGER REFERENCES sessions(id),
+    session_id   INTEGER REFERENCES sessions(id) ON DELETE SET NULL,   -- the session it came from, if one
     created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+CREATE INDEX generated_docs_session ON generated_docs (session_id);
 ```
+
+The PDF itself lives in the documents folder (`~/.vectorscout/documents/`); the row records what was made
+and from which scope. Images from sources are kept as PNG files in `documents/.images/`, named by a hash of
+their URL, so each is fetched once; they are never stored in the database.
 
 ## 12. Data rules
 

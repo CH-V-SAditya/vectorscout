@@ -125,3 +125,49 @@ def learning_order(target: str, edges: Iterable[Edge]) -> list[str]:
             if indegree[nxt] == 0:
                 ready.append(nxt)
     return order
+
+
+def order_set(nodes: list[str], before: Iterable[tuple[str, str]]) -> list[str]:
+    """Order `nodes` so that each comes after the ones it builds on; otherwise keep their given order.
+
+    `before` holds (a, b) pairs: a must come before b. Nodes caught in a cycle keep their given order."""
+    position = {n: i for i, n in enumerate(nodes)}
+    succ: dict[str, set[str]] = defaultdict(set)
+    indegree = dict.fromkeys(nodes, 0)
+    for a, b in before:
+        if a in position and b in position and a != b and b not in succ[a]:
+            succ[a].add(b)
+            indegree[b] += 1
+    ready = [n for n in nodes if indegree[n] == 0]
+    out: list[str] = []
+    while ready:
+        ready.sort(key=position.__getitem__)
+        node = ready.pop(0)
+        out.append(node)
+        for nxt in succ[node]:
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                ready.append(nxt)
+    placed = set(out)
+    return out + [n for n in nodes if n not in placed]
+
+
+def direct_links(pairs: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Drop (a, c) when a path a → b → … → c also exists: a map shows only the steps between neighbours."""
+    pairs = sorted(set(pairs))
+    succ: dict[str, set[str]] = defaultdict(set)
+    for a, b in pairs:
+        succ[a].add(b)
+
+    def reaches(start: str, goal: str, skip: tuple[str, str]) -> bool:
+        seen, todo = {start}, [n for n in succ[start] if (start, n) != skip]
+        while todo:
+            node = todo.pop()
+            if node == goal:
+                return True
+            if node not in seen:
+                seen.add(node)
+                todo.extend(succ[node])
+        return False
+
+    return [(a, b) for a, b in pairs if not reaches(a, b, (a, b))]

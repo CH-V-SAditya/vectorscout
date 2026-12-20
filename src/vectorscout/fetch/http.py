@@ -39,6 +39,7 @@ class FetchResult:
     text: str = ""
     headers: dict[str, str] = field(default_factory=dict)
     not_modified: bool = False
+    content: bytes = field(default=b"", repr=False)  # the raw body (images; text sources use `text`)
 
     @property
     def etag(self) -> str | None:
@@ -143,8 +144,11 @@ class HttpClient:
         if resp.status_code in (429, 503):
             wait = self.limiter.backoff(key, retry_after_seconds(resp.headers.get("retry-after")))
             raise RateLimited(key, wait, backoff=True)
-        result = FetchResult(full_url, resp.status_code, "" if resp.status_code == 304 else resp.text,
-                             {k.lower(): v for k, v in resp.headers.items()}, resp.status_code == 304)
+        binary = resp.headers.get("content-type", "").lower().startswith("image/")
+        result = FetchResult(full_url, resp.status_code,
+                             "" if resp.status_code == 304 or binary else resp.text,
+                             {k.lower(): v for k, v in resp.headers.items()}, resp.status_code == 304,
+                             resp.content if binary else b"")
         if resp.status_code == 304 or 200 <= resp.status_code < 300:
             self.limiter.succeeded(key)
             return result

@@ -31,9 +31,9 @@ tables can be re-scored without new API calls.
 
 | | |
 | --- | --- |
-| Status | Phases 0–8 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons); Phases 9–11 planned |
-| Code | Python 3.12, about 12,600 lines of source and 6,800 lines of tests |
-| Tests | 648 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
+| Status | Phases 0–9 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents); Phases 10–11 planned |
+| Code | Python 3.12, about 15,700 lines of source and 8,300 lines of tests (all lines of the `.py` files) |
+| Tests | 682 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
 | Data | Wikidata, Wikipedia, arXiv, Semantic Scholar, Hugging Face, five blogs, Tavily web search |
 | Storage | One local SQLite file: documents, full-text search, vectors (sqlite-vec), the concept graph, caches, the fetch queue |
@@ -229,7 +229,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 
 ---
 
-## 4. What has been built (Phases 0–8)
+## 4. What has been built (Phases 0–9)
 
 ### 4.1 Phase by phase
 
@@ -245,6 +245,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 | 6 | `foundation` (numbered prerequisite tree, drill-down, `--all`), `core`, `jargon`; every node cites its source; no AI calls of their own | 599 | A built map renders in under 300 ms |
 | 7 | `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` from cited evidence only (Wikipedia introduction plus stored passages); shared answer cache; plain-English requests translated by one small call, checked, and proposed | 623 | A saved answer renders in about 2 ms; no evidence means no AI call |
 | 8 | `teach` with `continue` / `skip` / `stop`: a course from the confirmed prerequisite graph, one cached lesson per step, each tied to the main concept; resumable per path | 648 | Our own time under 3 s to the first lesson and 2 s between lessons (model faked) |
+| 9 | `doc`: PDFs (Typst) from a line, entries, pinned items, a session as study notes (foundations first) or a journal, or a whole path; concept maps and timelines; captioned images from cited sources; one bibliography | 682 | A whole course as study notes builds in about 1 s; no AI calls |
 
 ### 4.2 Problems found along the way
 
@@ -646,7 +647,7 @@ On reflection, it was too big for the MVP:
   - Terms of service were read before any provider was integrated, and
     Google grounding was rejected on them.
 - **Tests that mean something:**
-  - 648 automated tests, written to fail when the feature is broken;
+  - 682 automated tests, written to fail when the feature is broken;
   - recorded real responses for API tests;
   - a guard that fails any test that touches the network;
   - latency budgets;

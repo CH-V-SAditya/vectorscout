@@ -465,8 +465,8 @@ def _specs() -> list[CommandSpec]:
             name="doc",
             group=OUTPUT,
             summary="Make a PDF from this line's outputs, session entries or whole sessions",
-            syntax='doc [session [journal] [name] | pinned | path | #a-#b] "<title>"',
-            accepts="an optional scope and a title",
+            syntax='doc [session [journal] [name] | pinned | path | #a-#b] ["<title>"]',
+            accepts="an optional scope and an optional title",
             cost=Cost.FREE,
             phase=9,
             arg=ArgKind.RAW,
@@ -474,6 +474,8 @@ def _specs() -> list[CommandSpec]:
                 ('teach "RAG" > doc "RAG course"', "The lesson as a PDF"),
                 ('doc session "RAG study notes"', "The whole session as study notes, foundations first"),
                 ('doc session journal "Week 1"', "The session as a dated journal"),
+                ('doc #3-#5 "Attention notes"', "Session entries 3 to 5"),
+                ('doc path "Everything on RAG"', "Every session of this path as one set of study notes"),
             ],
         ),
     ]
@@ -486,7 +488,7 @@ UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pi
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, concept, maps, scan, search, teach, workspace
+    from vectorscout.commands import builtin, concept, doc, maps, scan, search, teach, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -494,7 +496,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan, maps, concept, teach):
+    for module in (workspace, search, scan, maps, concept, teach, doc):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

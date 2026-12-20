@@ -16,6 +16,7 @@ from typing import Any, Protocol
 from vectorscout.rendering.model import Output, output_from_dict, output_to_dict
 from vectorscout.storage.db import Database
 from vectorscout.storage.repos import app_state
+from vectorscout.storage.repos import docs as docs_repo
 from vectorscout.storage.repos import paths as path_repo
 from vectorscout.storage.repos import sessions as session_repo
 from vectorscout.storage.repos.paths import NameTaken, PathRow, PathSummary
@@ -358,6 +359,25 @@ class Workspace:
             else:
                 session_repo.link(self.conn, session.id, path.id, "manual")
         return session, path
+
+    # -- documents (P9) ---------------------------------------------------------
+
+    def session_named(self, name: str) -> SessionRow:
+        """Any session by name, archived and merged ones included (`doc session <name>`)."""
+        row = session_repo.get_any(self.conn, " ".join(name.split()))
+        if row is None:
+            raise WorkspaceError(f"No session named '{name}'. See them all with: session list all")
+        return row
+
+    def path_session_ids(self, path_id: int) -> list[int]:
+        """The active sessions linked to a path, oldest first (`doc path`)."""
+        return sorted(s.session.id for s in session_repo.list_sessions(self.conn, path_id))
+
+    def record_document(self, *, title: str, file_path: str, scope: str, format: str,
+                        session_id: int | None) -> None:
+        with self.db.transaction():
+            docs_repo.record(self.conn, title=title, file_path=file_path, scope=scope, format=format,
+                             session_id=session_id)
 
     # -- notes, pins, recall ----------------------------------------------------
 

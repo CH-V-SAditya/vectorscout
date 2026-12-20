@@ -24,7 +24,7 @@ Reference documents (read before working on a phase):
 | 6 | `foundation`, `core`, `jargon` | **Done** (2026-12-20) |
 | 7 | Concept commands, AI translation of plain English | **Done** (2026-12-20) |
 | 8 | `teach` | **Done** (2026-12-20) |
-| 9 | `doc` | Not started |
+| 9 | `doc` | **Done** (2026-12-20) |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | Not started |
 | 11 | Evaluation and hardening | Not started |
 
@@ -260,7 +260,20 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] Tests: unit, latency, citation; ruff clean
 - [ ] Hand-reviewed evaluation runs (RAG, attention, LoRA): need live model calls, waiting for the user's OK
 
-## Next: Phase 9 (`doc`)
+## Phase 9 checklist
+
+- [x] Migration 0009: `generated_docs`
+- [x] `doc` in every form of PLAN.md §3.11: this line's outputs, the last output, `#a-#b`, `pinned`,
+      `session [journal] [name]`, `path`; optional title; files never overwritten; the path is printed
+- [x] Typst template with a layout per output type; text passed as data; contents page; bibliography
+- [x] Study notes (concept groups, foundations first, duplicates merged, notes with their concept, path labels)
+      and journal (days, times, commands typed); failed lines left out
+- [x] Concept maps and timelines (matplotlib); images from cited sources through the fetch layer, cached,
+      captioned; missing or broken images left out and reported
+- [x] Tests: unit, API, latency, citation; ruff clean
+- [ ] Figures from arXiv's HTML pages (not built; see the log)
+
+## Next: Phase 10 (`expand`, `archive`, `whatif`, `scan week`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -819,6 +832,50 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
     I reported that as the known flaky test, which was wrong.
 - No live API calls were made in this phase.
 
+### 2026-12-20 (Phase 9)
+
+- Built `doc` (`commands/doc.py`, `workflows/doc.py`, the `documents/` package with its Typst template,
+  `storage/repos/docs.py`, migration 0009). The fetch layer gained `fetch_image` (bytes, robots.txt, host
+  limits, at most 5 MB); the graph gained `foundations_among` (which of a set of concepts build on which).
+- **New dependencies:** `typst` (the Typst compiler, Apache-2.0), `matplotlib` (diagrams) and `pillow`
+  (image checks; already installed through matplotlib, now named). All load only when a document is built.
+- **Test results:** 682 passed, 8 skipped (live tests); `ruff check` clean. New tests (two more come from the new `doc` examples in the catalog, which are parsed and checked):
+  - Unit (20, `test_doc.py`, through the real shell with the model, Wikipedia and the web faked):
+    - every form's scope and title are parsed; titles become safe file names (Windows rules included);
+    - this line's outputs, the last output, entry ranges (failed lines left out), pinned entries with notes;
+    - nothing to put in: a clear message; a second document with the same title never overwrites the first;
+      each document is recorded;
+    - study notes: one section per concept, foundations first, the later of two identical outputs kept, a
+      contents page and a concept map; notes placed with the concept they name, else after the output they
+      followed; sections labelled with their path; `doc path` keeps only that path's entries across sessions;
+      `doc session <name>` reaches another session;
+    - journal: sections are days, entries keep their number, time and the command typed, notes in place;
+    - every output type and block converts to the template and builds; text with Typst markup in it is shown
+      as text (a planted `#metadata` label is not found in the document); 25 outputs paginate;
+    - a `foundation` tree gets its concept map and a dated list a timeline; a course document has its map.
+  - API (8, `test_doc_images.py`): an image cited through its source is fetched once (user agent, image
+    `Accept`, fetch log), captioned with the source and its citation, and reused from the saved copy;
+    robots.txt can forbid it; a 404, a web page instead of an image and broken bytes are left out and reported,
+    and nothing broken is kept; a large JPEG becomes a PNG of at most 1,600 px; only cited sources bring
+    images, six at most; a document made offline uses saved images.
+  - Latency (1): a whole `teach` course as study notes (with its concept map, contents and bibliography)
+    builds in 0.96 s including the first matplotlib import (budget 10 s).
+  - Citation (3): a course document's bibliography is exactly what its text cites, numbered 1..n, one entry
+    per URL; markers naming no source are dropped and shared sources keep one number; every figure has a
+    caption, and every image cites its source and links to it.
+- **Found by looking at the rendered PDFs** (pages rendered to images and read; the tests could not see it):
+  - the contents page was pushed onto page 2, leaving page 1 with only the title;
+  - concept maps were stretched to the full width, so their labels shrank; figures now print at their drawn
+    size;
+  - lessons kept the terminal's progress bar and "Type continue, skip or stop" lines; they are left out on
+    paper.
+- **Bug found by the latency test:** a course document had no concept map at all (all lessons share one
+  subject, so the map had one node). The session map now also includes the concepts that `foundation`,
+  `core`, `jargon` and `teach` outputs listed.
+- **Not built:** figures from arXiv's HTML pages. Each paper page takes a 3-second arXiv slot, so six papers
+  would use most of the 10-second budget; feed and Hugging Face images are used instead.
+- No live API calls were made in this phase (`doc` makes no AI calls).
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -918,3 +975,9 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | `continue`, `skip`, `stop` are commands, not a prompt inside `teach` | Each lesson becomes a recorded session entry (for `doc`), works in plain and scripted modes, and survives a restart |
 | 2026-12-20 | A course belongs to its path, not its session (the plan had `session_id`) | Sessions change daily; a course should resume in the same path on another day |
 | 2026-12-20 | `skip` leaves out the next lesson and does not mark it learned | Skipping is not proof of knowing it; a later course offers it again |
+| 2026-12-20 | `doc` writes the document as JSON that one Typst template reads, instead of generating Typst markup | Text from sources and notes can never be read as markup, so no escaping rules to get wrong |
+| 2026-12-20 | Only Typst's bundled fonts; no system fonts | The same PDF on every machine, and a faster build |
+| 2026-12-20 | The `doc` title is optional, and a new document never overwrites an older one (`Title (2).pdf`) | `teach X > doc` should just work; regenerating must not destroy a file the user may have annotated |
+| 2026-12-20 | Lessons on paper leave out the progress bar and "type continue" lines | They are instructions for the keyboard, not content |
+| 2026-12-20 | Study-notes groups are ordered by accepted prerequisite links up to three levels apart, among the concepts the document covers | A foundation two steps away still belongs before what builds on it; links outside the document do not matter |
+| 2026-12-20 | Images only from cited sources that came with one (feeds, Hugging Face papers), at most six, six seconds of fetching, cached locally; no arXiv HTML figures yet | Keeps `doc` under its 10-second budget and polite to hosts; arXiv's 3-second slot per page would dominate |

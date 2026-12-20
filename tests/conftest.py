@@ -546,3 +546,36 @@ def map_answer(kwargs) -> dict:
     if "`prereq` writer" in system:
         return {"verdicts": [{"item": i, "first": "neither"} for i in items]}
     return {"foundations": [], "related": []}
+
+
+# -- Phase 9 helpers: a course to put in documents --------------------------------------------
+
+def teach_model(**overrides) -> FakeClaude:
+    """A model that writes lessons (and maps), with replies overridden by a marker in the request."""
+
+    def pick(kwargs):
+        system, contents = request_text(kwargs)
+        for marker, reply in overrides.items():
+            if marker in contents:
+                return reply(kwargs) if callable(reply) else reply
+        return teach_answer(kwargs) or map_answer(kwargs)
+
+    return FakeClaude([pick] * 80)
+
+
+def run_ok(shell, line: str) -> Output:
+    step = shell.handle(line).steps[-1]
+    assert step.status == "ok", step.message
+    return step.output
+
+
+def course_shell(search_shell, lessons: int = 2, path: str | None = "study"):
+    """A shell in path `path` with the first `lessons` lessons of `teach transformer` taken."""
+    shell, _ = search_shell(ai=teach_model())
+    if path:
+        run_ok(shell, f"path create {path}")
+    if lessons:
+        run_ok(shell, "teach transformer")
+    for _ in range(lessons - 1):
+        run_ok(shell, "continue")
+    return shell

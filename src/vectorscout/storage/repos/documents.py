@@ -108,6 +108,19 @@ def get_many(conn: sqlite3.Connection, ids: Iterable[int]) -> dict[int, Document
     return out
 
 
+def image_urls(conn: sqlite3.Connection, urls: Iterable[str]) -> dict[str, str]:
+    """{document URL: its image URL} for stored documents that came with an image (feeds, HF papers)."""
+    urls = list(dict.fromkeys(urls))
+    out: dict[str, str] = {}
+    for start in range(0, len(urls), 500):
+        part = urls[start:start + 500]
+        marks = ",".join("?" * len(part))
+        for r in conn.execute(f"SELECT url, image_url FROM documents WHERE url IN ({marks}) "
+                              f"AND image_url IS NOT NULL AND image_url != ''", part):
+            out[r[0]] = r[1]
+    return out
+
+
 def count_for_path(conn: sqlite3.Connection, path_id: int) -> int:
     return conn.execute("SELECT count(*) FROM path_documents WHERE path_id = ?", (path_id,)).fetchone()[0]
 

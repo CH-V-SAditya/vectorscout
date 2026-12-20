@@ -317,3 +317,20 @@ def test_teach_first_lesson_and_next_lesson_within_budget(search_shell, web):
     assert shell.handle("continue").steps[-1].status == "ok"
     following = time.perf_counter() - start
     assert first < 3.0 and following < 2.0, (first, following)
+
+
+def test_doc_builds_a_typical_teach_document_within_budget(search_shell, web):
+    """Phase 9 (PLAN.md §10: `doc` < 10 s for a typical `teach` document): a whole course as study notes, with
+    its concept map, contents and bibliography; the first build includes importing matplotlib and Typst."""
+    from conftest import WIKI, course_shell, run_ok, wiki_page
+
+    web.add(WIKI, wiki_page)
+    shell = course_shell(search_shell, 1)
+    out = run_ok(shell, "continue")
+    while not out.title.startswith("Recap"):
+        out = run_ok(shell, "continue")
+    start = time.perf_counter()
+    saved = run_ok(shell, 'doc session "Transformer course"')
+    took = time.perf_counter() - start
+    assert "Transformer course" in saved.blocks[0].text
+    assert took < 10.0, took

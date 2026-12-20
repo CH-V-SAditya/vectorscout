@@ -168,13 +168,14 @@ src/vectorscout/
 │   ├── concept_commands.py     # shared engine for concept commands: evidence, cache, checks, layouts (P7)
 │   ├── teach.py                # course plan from the confirmed graph, one cached lesson per step, recap (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
-│   └── doc.py                  # collect outputs → document model (P9)
+│   └── doc.py                  # scope → study notes / journal / outputs → diagrams, images → PDF (P9)
 │
-└── documents/                  # PDF building (P9)
-    ├── build.py                # Typst compile
-    ├── diagrams.py             # concept maps and timelines (matplotlib)
-    ├── images.py               # fetched images, captions
-    └── templates/              # .typ templates per output type
+└── documents/                  # PDF building (P9); no SQL, no HTTP
+    ├── model.py                # Document, sections and parts; to_data: JSON for the template, one bibliography
+    ├── build.py                # Typst compile in a temporary folder; safe file names; page count
+    ├── diagrams.py             # concept maps and timelines (matplotlib, imported on first use)
+    ├── images.py               # checks fetched image bytes, re-encodes as PNG, keeps a local copy
+    └── templates/doc.typ       # the Typst template, with a layout per output type
 ```
 
 ## 3. Layering rules

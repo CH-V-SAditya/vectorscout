@@ -221,6 +221,25 @@ class ConceptGraph:
             graph.evidence = repo.evidence(self.conn, [e.id for e in edges])
         return graph
 
+    def foundations_among(self, ids: Sequence[str], depth: int = DEFAULT_DEPTH + 1) -> list[tuple[str, str]]:
+        """(a, b) for every pair of these concepts where a is a foundation of b within `depth` accepted links
+        (for `doc`: foundations-first study notes and the session's concept map)."""
+        self.ensure()
+        wanted = set(ids)
+        pairs: set[tuple[str, str]] = set()
+        for cid in wanted:
+            into: dict[str, set[str]] = {}
+            for e in repo.prerequisite_edges(self.conn, cid, depth):
+                into.setdefault(e.to_concept, set()).add(e.from_concept)
+            seen, todo = set(), [cid]
+            while todo:
+                for pre in into.get(todo.pop(), ()):
+                    if pre not in seen:
+                        seen.add(pre)
+                        todo.append(pre)
+            pairs.update((pre, cid) for pre in seen & wanted if pre != cid)
+        return sorted(pairs)
+
     def learning_order(self, graph: PrereqGraph) -> list[ConceptRow]:
         return [graph.concepts[c] for c in graph.order if c in graph.concepts]
 

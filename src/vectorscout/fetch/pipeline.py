@@ -47,6 +47,8 @@ S2_INTERVAL_WITH_KEY_MS = 1000
 WIKIMEDIA_INTERVAL_MS = 6000
 TAVILY_INTERVAL_MS = 1000  # the free plan allows 100 a minute; one a second is plenty
 WEB_RESULTS = 5
+IMAGE_MAX_BYTES = 5_000_000  # a source's picture for `doc`; larger files are skipped
+IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif;q=0.8"
 MAX_LINK_PAGES = 3  # an article with more than 1500 links is cut there (P5)
 WIKIMEDIA_INTERVAL_WITH_CONTACT_MS = 1000
 
@@ -96,6 +98,10 @@ class _Polled:
 
 class DiscoveryError(Exception):
     """`source add` found no usable feed; the message says why."""
+
+
+class ImageUnavailable(Exception):
+    """A source's image could not be used (robots.txt, network, not an image, too large). The reason is shown."""
 
 
 @dataclass
@@ -253,6 +259,29 @@ class FetchPipeline:
         if self._pool is None:
             self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fetch")
         return self._pool
+
+    # -- images for `doc` (P9) ---------------------------------------------------------------
+
+    def fetch_image(self, url: str) -> bytes:
+        """The bytes of a source's image, fetched like any page: robots.txt, the host's limit, the fetch log.
+        Raises ImageUnavailable with the reason."""
+        host = urlsplit(url).hostname or ""
+        if urlsplit(url).scheme not in ("http", "https") or not host:
+            raise ImageUnavailable("not a web address")
+        if not self.robots_rules(url).allows(url):
+            raise ImageUnavailable(f"the robots.txt of {host} does not allow it")
+        try:
+            res = self.http.get(url, headers={"Accept": IMAGE_ACCEPT}, max_wait_ms=6_000)
+        except FetchError as exc:
+            raise ImageUnavailable(str(exc)) from exc
+        except RateLimited as exc:
+            raise ImageUnavailable(describe(host, exc)) from exc
+        kind = res.headers.get("content-type", "").split(";")[0].strip().lower()
+        if not kind.startswith("image/") or not res.content:
+            raise ImageUnavailable(f"{host} did not send an image")
+        if len(res.content) > IMAGE_MAX_BYTES:
+            raise ImageUnavailable(f"the image from {host} is larger than {IMAGE_MAX_BYTES // 1_000_000} MB")
+        return res.content
 
     # -- robots.txt ----------------------------------------------------------------------
 

@@ -609,18 +609,30 @@ compare <A> vs <B>: resolve both → up to 4 passages + intro for each → one c
 session entry (Phase 9's `doc` builds the course document from them).
 ```
 
-### 6.7 `doc` (P9)
+### 6.7 `doc` (P9, as built)
 
 ```text
-1. Scope from the form (PLAN.md §3.11): line outputs | last | #a-#b | pinned | session [name] | path
-   R entry_steps.output_json (status ok only), notes
-2. study notes: group outputs by subject concept → order concepts foundations-first
-   (KnowledgeAPI.learning_order over the covered concepts) → merge duplicates → attach notes
-   journal: chronological with dates and typed commands
-3. Diagrams: concept map / timeline PNGs (matplotlib) from the graph
-4. Images: image URLs from cited documents → FetchPipeline (host limits) → captions with links
-5. Bibliography: union of sources, renumbered consistently across the document
-6. Typst template per output type → PDF → W generated_docs → print the file path
+1. Scope from the form (PLAN.md §3.11): line outputs (else the last output) | #a-#b | pinned | session [journal]
+   [name] | path. R session_entries + entry_steps.output_json via Workspace.timeline: steps with status ok
+   only, entries ok or partial, notes; `doc`, `help` and `stop` outputs left out.
+   doc path: every active session linked to the path, only the entries recorded in that path.
+2. study notes: subject → concept (KnowledgeAPI.resolve_concept, exact) → one group per concept (else per
+   subject) → groups ordered by graph.foundations_among(covered concepts, 3 levels) with order.order_set
+   (first-seen order otherwise) → the later of two outputs with the same command and title kept → notes go to
+   the group whose concept they name, else after the output they followed. Path label per group when the
+   session spans several paths.
+   journal: one section per local day; each entry with #n, time and the command typed.
+   outputs (line, last, entries, pinned): one section per output.
+3. Diagrams (matplotlib): per foundation/core/jargon/teach output in output documents (a foundation tree
+   keeps its shape; otherwise links from foundations_among); one map of everything covered in session and
+   path documents; a timeline for dated timeline lists.
+4. Images: cited source URLs → KnowledgeAPI.image_urls (stored documents' image_url) → at most 6, within 6 s:
+   documents/.images cache, else FetchPipeline.fetch_image (robots.txt, host limit, fetch log, ≤ 5 MB) →
+   Pillow check, PNG, ≤ 1600 px → figure captioned with the source, its citation and a link. Failures listed.
+5. documents.model.to_data: JSON for the template; sources numbered in reading order, one per URL, only
+   what is cited; [S#] markers naming no source dropped.
+6. documents.build: template + doc.json + assets in a temporary folder → typst.compile (bundled fonts) →
+   documents/<title>.pdf (never overwriting) → W generated_docs → print the file path.
 0 AI calls.
 ```
 

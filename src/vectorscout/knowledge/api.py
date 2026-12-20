@@ -154,6 +154,10 @@ class KnowledgeAPI:
     def documents(self, ids: Sequence[int]) -> dict[int, DocumentRow]:
         return docs_repo.get_many(self.db.conn, ids)
 
+    def image_urls(self, urls: Sequence[str]) -> dict[str, str]:
+        """Images published with stored sources, by the source's URL (for `doc`)."""
+        return docs_repo.image_urls(self.db.conn, urls)
+
     def document_count(self, path_id: int) -> int:
         return docs_repo.count_for_path(self.db.conn, path_id)
 

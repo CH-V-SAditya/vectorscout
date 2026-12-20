@@ -1120,8 +1120,8 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - `continue` saves progress only after the next lesson is written, so a failed call loses nothing.
 - Recap: a list in learning order with each lesson's status, not a drawn tree (drawing waits for Phase 9's
   diagrams).
-- Not built: `teach X > doc` producing the whole course in one line (Phase 9 builds documents from the
-  recorded lessons); the hand-reviewed evaluation runs (RAG, attention, LoRA) need live model calls and
+- Not built: `teach X > doc` producing the whole course in one line (`doc session` builds it from the
+  recorded lessons, Phase 9); the hand-reviewed evaluation runs (RAG, attention, LoRA) need live model calls and
   wait for the user's OK.
 
 #### Tests
@@ -1141,6 +1141,31 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
   by the prerequisite graph) or as a journal; Typst template per output
   type; contents page; concept-map and timeline images; fetched images with
   captions; bibliography; save and print the path.
+
+**As built (2026-12-20):**
+
+- Every form in §3.11. The title is optional (the document is then named after its content); a new
+  document never overwrites an earlier one (`Title (2).pdf`). Each PDF is recorded in `generated_docs`
+  (migration 0009).
+- The document is written as JSON and laid out by one Typst template (`documents/templates/doc.typ`) with a
+  layout per output type: lessons (framed, without the terminal's progress bar and "type continue" lines),
+  maps, cards, default. Text is passed as data, never as markup, so nothing in a source can change the
+  layout. Only Typst's bundled fonts are used: the same PDF on every machine.
+- Study notes: outputs grouped by their subject's concept, groups ordered foundations first with the
+  accepted prerequisite links (up to three levels), the later of two identical outputs kept, notes placed with
+  the concept they name or else after the output they followed; sections labelled with their path when a
+  session spans several. Journal: by day, with the entry number, time and the command typed.
+- Diagrams (matplotlib): a concept map per `foundation`, `core`, `jargon` or `teach` output in output
+  documents (a `foundation` tree keeps its own shape), one map of everything covered in session and path
+  documents (including the concepts those commands listed, so a course has its map), a timeline for dated
+  lists. Figures print at their drawn size.
+- Images: those published with the cited sources (feed items, Hugging Face papers), fetched through the fetch
+  layer (robots.txt, host limits, fetch log), checked and re-encoded as PNG, scaled to at most 1,600 px,
+  kept in `documents/.images` so each is fetched once; at most six per document and six seconds of fetching;
+  each captioned with its source, a citation and a link. Missing, forbidden or broken images are left out
+  and listed in the confirmation.
+- One bibliography: sources numbered in reading order, one entry per URL, only what the text cites.
+- Not built: figures from arXiv's HTML pages (each paper page costs a 3-second arXiv slot; left for later).
 
 #### Tests
 
