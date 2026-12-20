@@ -285,7 +285,10 @@ Start after the user confirms.
   SGD); a merge did not rebuild the dictionary (alias count unchanged); Wikimedia answered 429 to rapid
   requests without a contact (now 6 s apart); real abstracts linked "precision", "optimal", "test"
   (added to the generic words).
-- **Not run:** the live test after Phase 3 (it makes one Gemini call and Wikimedia requests).
+- **Live test** (`search "speculative decoding"`, Gemini): passed with 25 arXiv papers, a cited summary
+  and 46 concepts recognised (5 new); cold 5.3 s, warm 1.3 s. Two earlier attempts failed only because
+  arXiv answered 429 and then took 28 s per request (over the 15 s timeout) on a Sunday; the app
+  reported it and carried on. Semantic Scholar's shared pool answered 429, as usual without a key.
 
 ## Decisions made during development
 
