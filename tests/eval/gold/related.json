@@ -1,0 +1,1128 @@
+{
+ "about": "Hand-labelled related concepts for the Phase 5b relatedness evaluation: for each concept, bundled concepts a learner exploring it should also see (variants, alternatives, companions, applications, concepts building on it), excluding its own prerequisites (prerequisites.json). Drafted by Claude.",
+ "status": "draft",
+ "concepts": [
+  {
+   "id": "Q85810444",
+   "label": "transformer",
+   "related": [
+    {
+     "id": "Q61726893",
+     "label": "bidirectional encoder representations from transformers"
+    },
+    {
+     "id": "Q116777014",
+     "label": "generative pre-trained transformer"
+    },
+    {
+     "id": "Q107675654",
+     "label": "vision transformer"
+    },
+    {
+     "id": "Q1457734",
+     "label": "recurrent neural network"
+    },
+    {
+     "id": "Q6673524",
+     "label": "long short-term memory"
+    },
+    {
+     "id": "Q125510562",
+     "label": "T5"
+    },
+    {
+     "id": "Q30688561",
+     "label": "mixture of experts"
+    },
+    {
+     "id": "Q108281205",
+     "label": "Perceiver"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    }
+   ]
+  },
+  {
+   "id": "Q17084460",
+   "label": "convolutional neural network",
+   "related": [
+    {
+     "id": "Q43744058",
+     "label": "residual neural network"
+    },
+    {
+     "id": "Q94694243",
+     "label": "LeNet-5"
+    },
+    {
+     "id": "Q28325009",
+     "label": "AlexNet"
+    },
+    {
+     "id": "Q55636383",
+     "label": "U-Net"
+    },
+    {
+     "id": "Q107675654",
+     "label": "vision transformer"
+    },
+    {
+     "id": "Q96401454",
+     "label": "Region Based Convolutional Neural Networks"
+    },
+    {
+     "id": "Q116493015",
+     "label": "EfficientNet"
+    },
+    {
+     "id": "Q116492331",
+     "label": "MobileNet"
+    },
+    {
+     "id": "Q54811238",
+     "label": "graph convolutional network"
+    },
+    {
+     "id": "Q844240",
+     "label": "computer vision"
+    },
+    {
+     "id": "Q3045304",
+     "label": "object detection"
+    },
+    {
+     "id": "Q56933",
+     "label": "image segmentation"
+    }
+   ]
+  },
+  {
+   "id": "Q1457734",
+   "label": "recurrent neural network",
+   "related": [
+    {
+     "id": "Q6673524",
+     "label": "long short-term memory"
+    },
+    {
+     "id": "Q25325415",
+     "label": "gated recurrent unit"
+    },
+    {
+     "id": "Q25112138",
+     "label": "bidirectional recurrent neural networks"
+    },
+    {
+     "id": "Q5332763",
+     "label": "echo state network"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q18393747",
+     "label": "recursive neural network"
+    },
+    {
+     "id": "Q41589189",
+     "label": "sequence-to-sequence learning"
+    },
+    {
+     "id": "Q2434543",
+     "label": "time delay neural network"
+    },
+    {
+     "id": "Q18358230",
+     "label": "vanishing gradient problem"
+    }
+   ]
+  },
+  {
+   "id": "Q6673524",
+   "label": "long short-term memory",
+   "related": [
+    {
+     "id": "Q25325415",
+     "label": "gated recurrent unit"
+    },
+    {
+     "id": "Q25112138",
+     "label": "bidirectional recurrent neural networks"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q41589189",
+     "label": "sequence-to-sequence learning"
+    },
+    {
+     "id": "Q189436",
+     "label": "speech recognition"
+    }
+   ]
+  },
+  {
+   "id": "Q103701642",
+   "label": "attention",
+   "related": [
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q141896396",
+     "label": "positional encoding"
+    },
+    {
+     "id": "Q25053937",
+     "label": "neural machine translation"
+    },
+    {
+     "id": "Q125619872",
+     "label": "context window"
+    },
+    {
+     "id": "Q107675654",
+     "label": "vision transformer"
+    }
+   ]
+  },
+  {
+   "id": "Q61726893",
+   "label": "bidirectional encoder representations from transformers",
+   "related": [
+    {
+     "id": "Q116777014",
+     "label": "generative pre-trained transformer"
+    },
+    {
+     "id": "Q125510562",
+     "label": "T5"
+    },
+    {
+     "id": "Q29043221",
+     "label": "sentence embedding"
+    },
+    {
+     "id": "Q403574",
+     "label": "named-entity recognition"
+    },
+    {
+     "id": "Q1074173",
+     "label": "question answering"
+    }
+   ]
+  },
+  {
+   "id": "Q116777014",
+   "label": "generative pre-trained transformer",
+   "related": [
+    {
+     "id": "Q61726893",
+     "label": "bidirectional encoder representations from transformers"
+    },
+    {
+     "id": "Q95726734",
+     "label": "GPT-3"
+    },
+    {
+     "id": "Q116709136",
+     "label": "GPT-4"
+    },
+    {
+     "id": "Q115564437",
+     "label": "ChatGPT"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q125510562",
+     "label": "T5"
+    },
+    {
+     "id": "Q117322965",
+     "label": "in-context learning"
+    },
+    {
+     "id": "Q108941486",
+     "label": "prompt engineering"
+    }
+   ]
+  },
+  {
+   "id": "Q115305900",
+   "label": "large language model",
+   "related": [
+    {
+     "id": "Q116777014",
+     "label": "generative pre-trained transformer"
+    },
+    {
+     "id": "Q115564437",
+     "label": "ChatGPT"
+    },
+    {
+     "id": "Q121362277",
+     "label": "retrieval-augmented generation"
+    },
+    {
+     "id": "Q108941486",
+     "label": "prompt engineering"
+    },
+    {
+     "id": "Q117322965",
+     "label": "in-context learning"
+    },
+    {
+     "id": "Q116197048",
+     "label": "hallucination"
+    },
+    {
+     "id": "Q115570683",
+     "label": "reinforcement learning from human feedback"
+    },
+    {
+     "id": "Q123759530",
+     "label": "small language model"
+    },
+    {
+     "id": "Q131936230",
+     "label": "reasoning language model"
+    },
+    {
+     "id": "Q125619872",
+     "label": "context window"
+    },
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    }
+   ]
+  },
+  {
+   "id": "Q121362277",
+   "label": "retrieval-augmented generation",
+   "related": [
+    {
+     "id": "Q116197048",
+     "label": "hallucination"
+    },
+    {
+     "id": "Q29043221",
+     "label": "sentence embedding"
+    },
+    {
+     "id": "Q1074173",
+     "label": "question answering"
+    },
+    {
+     "id": "Q33002955",
+     "label": "knowledge graph"
+    }
+   ]
+  },
+  {
+   "id": "Q18395344",
+   "label": "word embedding",
+   "related": [
+    {
+     "id": "Q22673982",
+     "label": "Word2vec"
+    },
+    {
+     "id": "Q22826110",
+     "label": "GloVe"
+    },
+    {
+     "id": "Q29124045",
+     "label": "fastText"
+    },
+    {
+     "id": "Q29043221",
+     "label": "sentence embedding"
+    },
+    {
+     "id": "Q107154297",
+     "label": "latent space"
+    },
+    {
+     "id": "Q3460803",
+     "label": "bag-of-words model"
+    },
+    {
+     "id": "Q796584",
+     "label": "tf–idf"
+    },
+    {
+     "id": "Q2268914",
+     "label": "semantic similarity"
+    }
+   ]
+  },
+  {
+   "id": "Q22673982",
+   "label": "Word2vec",
+   "related": [
+    {
+     "id": "Q22826110",
+     "label": "GloVe"
+    },
+    {
+     "id": "Q29124045",
+     "label": "fastText"
+    },
+    {
+     "id": "Q29043221",
+     "label": "sentence embedding"
+    },
+    {
+     "id": "Q3460803",
+     "label": "bag-of-words model"
+    },
+    {
+     "id": "Q94489",
+     "label": "n-gram"
+    },
+    {
+     "id": "Q1784941",
+     "label": "cosine similarity"
+    }
+   ]
+  },
+  {
+   "id": "Q114617315",
+   "label": "diffusion model",
+   "related": [
+    {
+     "id": "Q25104379",
+     "label": "generative adversarial network"
+    },
+    {
+     "id": "Q97311562",
+     "label": "variational auto-encoder"
+    },
+    {
+     "id": "Q106179475",
+     "label": "flow-based generative model"
+    },
+    {
+     "id": "Q113660857",
+     "label": "Stable Diffusion"
+    },
+    {
+     "id": "Q105078662",
+     "label": "DALL-E"
+    },
+    {
+     "id": "Q113940039",
+     "label": "text-to-image model"
+    },
+    {
+     "id": "Q55636383",
+     "label": "U-Net"
+    },
+    {
+     "id": "Q85759291",
+     "label": "energy-based model"
+    },
+    {
+     "id": "Q112889233",
+     "label": "Imagen"
+    }
+   ]
+  },
+  {
+   "id": "Q25104379",
+   "label": "generative adversarial network",
+   "related": [
+    {
+     "id": "Q97311562",
+     "label": "variational auto-encoder"
+    },
+    {
+     "id": "Q114617315",
+     "label": "diffusion model"
+    },
+    {
+     "id": "Q96623369",
+     "label": "StyleGAN"
+    },
+    {
+     "id": "Q113331561",
+     "label": "Wasserstein GAN"
+    },
+    {
+     "id": "Q106179475",
+     "label": "flow-based generative model"
+    },
+    {
+     "id": "Q751319",
+     "label": "Minimax"
+    },
+    {
+     "id": "Q20312394",
+     "label": "adversarial machine learning"
+    },
+    {
+     "id": "Q117246174",
+     "label": "generative artificial intelligence"
+    }
+   ]
+  },
+  {
+   "id": "Q97311562",
+   "label": "variational auto-encoder",
+   "related": [
+    {
+     "id": "Q25104379",
+     "label": "generative adversarial network"
+    },
+    {
+     "id": "Q114617315",
+     "label": "diffusion model"
+    },
+    {
+     "id": "Q106179475",
+     "label": "flow-based generative model"
+    }
+   ]
+  },
+  {
+   "id": "Q310401",
+   "label": "k-means clustering",
+   "related": [
+    {
+     "id": "Q1114630",
+     "label": "DBSCAN"
+    },
+    {
+     "id": "Q1277447",
+     "label": "hierarchical clustering"
+    },
+    {
+     "id": "Q2260434",
+     "label": "mixture model"
+    },
+    {
+     "id": "Q1275153",
+     "label": "expectation–maximization algorithm"
+    },
+    {
+     "id": "Q1071612",
+     "label": "k-nearest neighbors algorithm"
+    },
+    {
+     "id": "Q1136838",
+     "label": "self-organizing map"
+    }
+   ]
+  },
+  {
+   "id": "Q2873",
+   "label": "principal component analysis",
+   "related": [
+    {
+     "id": "Q420904",
+     "label": "singular value decomposition"
+    },
+    {
+     "id": "Q1259145",
+     "label": "independent component analysis"
+    },
+    {
+     "id": "Q6086067",
+     "label": "Isomap"
+    },
+    {
+     "id": "Q7049464",
+     "label": "nonlinear dimensionality reduction"
+    },
+    {
+     "id": "Q786435",
+     "label": "autoencoder"
+    },
+    {
+     "id": "Q1430460",
+     "label": "curse of dimensionality"
+    }
+   ]
+  },
+  {
+   "id": "Q420904",
+   "label": "singular value decomposition",
+   "related": [
+    {
+     "id": "Q2873",
+     "label": "principal component analysis"
+    },
+    {
+     "id": "Q130145067",
+     "label": "Low-Rank Adaptation"
+    },
+    {
+     "id": "Q16000077",
+     "label": "dimensionality reduction"
+    },
+    {
+     "id": "Q554950",
+     "label": "recommender system"
+    }
+   ]
+  },
+  {
+   "id": "Q282453",
+   "label": "support vector machine",
+   "related": [
+    {
+     "id": "Q1132755",
+     "label": "logistic regression model"
+    },
+    {
+     "id": "Q2679145",
+     "label": "sequential minimal optimization"
+    },
+    {
+     "id": "Q25048660",
+     "label": "multiple kernel learning"
+    },
+    {
+     "id": "Q1071612",
+     "label": "k-nearest neighbors algorithm"
+    },
+    {
+     "id": "Q245748",
+     "label": "random forest"
+    },
+    {
+     "id": "Q17005494",
+     "label": "binary classification"
+    },
+    {
+     "id": "Q690207",
+     "label": "perceptron"
+    }
+   ]
+  },
+  {
+   "id": "Q245748",
+   "label": "random forest",
+   "related": [
+    {
+     "id": "Q5591907",
+     "label": "gradient boosting"
+    },
+    {
+     "id": "Q23793561",
+     "label": "XGBoost"
+    },
+    {
+     "id": "Q466303",
+     "label": "boosting"
+    }
+   ]
+  },
+  {
+   "id": "Q5591907",
+   "label": "gradient boosting",
+   "related": [
+    {
+     "id": "Q23793561",
+     "label": "XGBoost"
+    },
+    {
+     "id": "Q245748",
+     "label": "random forest"
+    },
+    {
+     "id": "Q799897",
+     "label": "bootstrap aggregating"
+    }
+   ]
+  },
+  {
+   "id": "Q1132755",
+   "label": "logistic regression model",
+   "related": [
+    {
+     "id": "Q282453",
+     "label": "support vector machine"
+    },
+    {
+     "id": "Q812530",
+     "label": "naive Bayes classifier"
+    },
+    {
+     "id": "Q17005494",
+     "label": "binary classification"
+    },
+    {
+     "id": "Q1685498",
+     "label": "cross entropy"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q690207",
+     "label": "perceptron"
+    }
+   ]
+  },
+  {
+   "id": "Q812530",
+   "label": "naive Bayes classifier",
+   "related": [
+    {
+     "id": "Q1132755",
+     "label": "logistic regression model"
+    },
+    {
+     "id": "Q812540",
+     "label": "Bayesian network"
+    },
+    {
+     "id": "Q302088",
+     "label": "document classification"
+    },
+    {
+     "id": "Q3460803",
+     "label": "bag-of-words model"
+    }
+   ]
+  },
+  {
+   "id": "Q2664563",
+   "label": "Q-learning",
+   "related": [
+    {
+     "id": "Q65079156",
+     "label": "deep reinforcement learning"
+    },
+    {
+     "id": "Q113840014",
+     "label": "policy-gradient method"
+    },
+    {
+     "id": "Q63788448",
+     "label": "model-free reinforcement learning"
+    },
+    {
+     "id": "Q119840411",
+     "label": "exploration–exploitation dilemma"
+    },
+    {
+     "id": "Q2882343",
+     "label": "multi-armed bandit"
+    }
+   ]
+  },
+  {
+   "id": "Q112150238",
+   "label": "Proximal Policy Optimization",
+   "related": [
+    {
+     "id": "Q115570683",
+     "label": "reinforcement learning from human feedback"
+    },
+    {
+     "id": "Q2664563",
+     "label": "Q-learning"
+    },
+    {
+     "id": "Q65079156",
+     "label": "deep reinforcement learning"
+    }
+   ]
+  },
+  {
+   "id": "Q65079156",
+   "label": "deep reinforcement learning",
+   "related": [
+    {
+     "id": "Q112150238",
+     "label": "Proximal Policy Optimization"
+    },
+    {
+     "id": "Q22329209",
+     "label": "AlphaGo"
+    },
+    {
+     "id": "Q44860007",
+     "label": "AlphaZero"
+    },
+    {
+     "id": "Q113833343",
+     "label": "Actor-critic algorithm"
+    },
+    {
+     "id": "Q113840014",
+     "label": "policy-gradient method"
+    },
+    {
+     "id": "Q11785332",
+     "label": "Monte Carlo tree search"
+    },
+    {
+     "id": "Q85786957",
+     "label": "Multi-agent reinforcement learning"
+    }
+   ]
+  },
+  {
+   "id": "Q1199743",
+   "label": "gradient descent",
+   "related": [
+    {
+     "id": "Q7617819",
+     "label": "stochastic gradient descent"
+    },
+    {
+     "id": "Q29410287",
+     "label": "Adam optimizer"
+    },
+    {
+     "id": "Q17086396",
+     "label": "Newton's method in optimization"
+    },
+    {
+     "id": "Q3278015",
+     "label": "line search"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q463359",
+     "label": "convex optimization"
+    },
+    {
+     "id": "Q111939494",
+     "label": "Mirror descent"
+    },
+    {
+     "id": "Q1476018",
+     "label": "Quasi-Newton method"
+    }
+   ]
+  },
+  {
+   "id": "Q29410287",
+   "label": "Adam optimizer",
+   "related": [
+    {
+     "id": "Q28374376",
+     "label": "hyperparameter"
+    }
+   ]
+  },
+  {
+   "id": "Q25339462",
+   "label": "dropout",
+   "related": [
+    {
+     "id": "Q55080248",
+     "label": "batch normalization"
+    },
+    {
+     "id": "Q96072451",
+     "label": "network pruning"
+    },
+    {
+     "id": "Q85014143",
+     "label": "data augmentation"
+    }
+   ]
+  },
+  {
+   "id": "Q55080248",
+   "label": "batch normalization",
+   "related": [
+    {
+     "id": "Q25339462",
+     "label": "dropout"
+    },
+    {
+     "id": "Q18358230",
+     "label": "vanishing gradient problem"
+    },
+    {
+     "id": "Q43744058",
+     "label": "residual neural network"
+    },
+    {
+     "id": "Q130601826",
+     "label": "Weight initialization"
+    },
+    {
+     "id": "Q65121812",
+     "label": "learning rate"
+    }
+   ]
+  },
+  {
+   "id": "Q74253442",
+   "label": "knowledge distillation",
+   "related": [
+    {
+     "id": "Q198099",
+     "label": "quantization"
+    },
+    {
+     "id": "Q96072451",
+     "label": "network pruning"
+    },
+    {
+     "id": "Q123759530",
+     "label": "small language model"
+    },
+    {
+     "id": "Q141967028",
+     "label": "distillation attack"
+    },
+    {
+     "id": "Q6027324",
+     "label": "transfer learning"
+    }
+   ]
+  },
+  {
+   "id": "Q198099",
+   "label": "quantization",
+   "related": [
+    {
+     "id": "Q74253442",
+     "label": "knowledge distillation"
+    },
+    {
+     "id": "Q96072451",
+     "label": "network pruning"
+    },
+    {
+     "id": "Q54083815",
+     "label": "bfloat16"
+    },
+    {
+     "id": "Q104882655",
+     "label": "Mixed-precision arithmetic"
+    },
+    {
+     "id": "Q134389523",
+     "label": "1.58-bit large language model"
+    },
+    {
+     "id": "Q130145067",
+     "label": "Low-Rank Adaptation"
+    }
+   ]
+  },
+  {
+   "id": "Q130145067",
+   "label": "Low-Rank Adaptation",
+   "related": [
+    {
+     "id": "Q198099",
+     "label": "quantization"
+    },
+    {
+     "id": "Q6027324",
+     "label": "transfer learning"
+    }
+   ]
+  },
+  {
+   "id": "Q30688561",
+   "label": "mixture of experts",
+   "related": [
+    {
+     "id": "Q5152991",
+     "label": "Committee machine"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q125447817",
+     "label": "Jamba"
+    },
+    {
+     "id": "Q125821149",
+     "label": "DBRX"
+    },
+    {
+     "id": "Q3504403",
+     "label": "modular neural network"
+    }
+   ]
+  },
+  {
+   "id": "Q107750691",
+   "label": "graph neural network",
+   "related": [
+    {
+     "id": "Q54811238",
+     "label": "graph convolutional network"
+    },
+    {
+     "id": "Q33002955",
+     "label": "knowledge graph"
+    },
+    {
+     "id": "Q125293767",
+     "label": "topological deep learning"
+    },
+    {
+     "id": "Q554950",
+     "label": "recommender system"
+    }
+   ]
+  },
+  {
+   "id": "Q176769",
+   "label": "hidden Markov model",
+   "related": [
+    {
+     "id": "Q1124538",
+     "label": "conditional random field"
+    },
+    {
+     "id": "Q1271424",
+     "label": "part-of-speech tagging"
+    },
+    {
+     "id": "Q189436",
+     "label": "speech recognition"
+    },
+    {
+     "id": "Q1275153",
+     "label": "expectation–maximization algorithm"
+    },
+    {
+     "id": "Q812540",
+     "label": "Bayesian network"
+    },
+    {
+     "id": "Q176789",
+     "label": "Markov decision process"
+    }
+   ]
+  },
+  {
+   "id": "Q107675654",
+   "label": "vision transformer",
+   "related": [
+    {
+     "id": "Q124169113",
+     "label": "Contrastive Language-Image Pre-Training"
+    },
+    {
+     "id": "Q3045304",
+     "label": "object detection"
+    },
+    {
+     "id": "Q61726893",
+     "label": "bidirectional encoder representations from transformers"
+    },
+    {
+     "id": "Q108281205",
+     "label": "Perceiver"
+    },
+    {
+     "id": "Q24901201",
+     "label": "ImageNet"
+    }
+   ]
+  },
+  {
+   "id": "Q124169113",
+   "label": "Contrastive Language-Image Pre-Training",
+   "related": [
+    {
+     "id": "Q107675654",
+     "label": "vision transformer"
+    },
+    {
+     "id": "Q105078662",
+     "label": "DALL-E"
+    },
+    {
+     "id": "Q113940039",
+     "label": "text-to-image model"
+    },
+    {
+     "id": "Q25052564",
+     "label": "multimodal learning"
+    },
+    {
+     "id": "Q113660857",
+     "label": "Stable Diffusion"
+    },
+    {
+     "id": "Q29043221",
+     "label": "sentence embedding"
+    }
+   ]
+  },
+  {
+   "id": "Q255166",
+   "label": "Kullback–Leibler divergence",
+   "related": [
+    {
+     "id": "Q1685498",
+     "label": "cross entropy"
+    },
+    {
+     "id": "Q252973",
+     "label": "mutual information"
+    },
+    {
+     "id": "Q97311562",
+     "label": "variational auto-encoder"
+    },
+    {
+     "id": "Q1045555",
+     "label": "maximum likelihood estimation"
+    }
+   ]
+  },
+  {
+   "id": "Q1685498",
+   "label": "cross entropy",
+   "related": [
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    },
+    {
+     "id": "Q1940696",
+     "label": "mean squared error"
+    },
+    {
+     "id": "Q1132755",
+     "label": "logistic regression model"
+    },
+    {
+     "id": "Q372193",
+     "label": "perplexity"
+    }
+   ]
+  }
+ ]
+}

@@ -48,9 +48,16 @@ def test_gives_up_after_one_retry():
 def test_templates_carry_common_rules_and_limits():
     for template in TEMPLATES.values():
         text = template.system_text()
-        assert all(rule in text for rule in COMMON_RULES)
+        rules = COMMON_RULES if template.evidence_rules else COMMON_RULES[-1:]
+        assert all(rule in text for rule in rules)
         assert 0 < template.max_output_tokens <= 1500
         assert template.tier in ("small", "mid")
+
+
+def test_only_answers_from_knowledge_skip_the_evidence_rules():
+    assert [t.command for t in TEMPLATES.values() if not t.evidence_rules] == ["links"]
+    assert "numbered evidence" not in TEMPLATES["links"].system_text()
+    assert "numbered evidence" in TEMPLATES["links_sourced"].system_text()
 
 
 def test_template_tiers_match_plan():

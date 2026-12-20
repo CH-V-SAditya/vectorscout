@@ -163,6 +163,11 @@ class KnowledgeAPI:
     graph.add_live_evidence(concept_id, entity, link_titles, intro) -> int
     graph.pending_pairs(concept_id, depth=2) -> list[PendingPair]
     graph.apply_check(pair, first: str | None, model) -> None
+    # AI-proposed links (P5b)
+    graph.cached_proposal(concept_id, template, version) -> Proposal | None
+    graph.resolve_name(name, exclude) -> str | None          # article title, dictionary; "(qualifier)" dropped
+    graph.apply_proposal(proposal, source, kind="ai_proposal") -> ProposalResult   # combine with structure
+    graph.remember_proposal(proposal, template, version, model) -> None
     # progress and sessions (P1, P5)
     def mark_progress(self, path_id: int, concept_id: str, status: str) -> None
     def recall(self, concept_id: str, path_id: int | None) -> list[EntryRef]
@@ -185,6 +190,9 @@ class FetchPipeline:
     def wikipedia_redirects(self, title: str, max_wait_ms: int = 1500) -> list[str]
     # P5
     def concept_graph_data(self, qid: str, title: str | None) -> tuple[dict | None, list[str], str]
+    def wikipedia_intro(self, title: str) -> str               # P5b: the lead, for an unknown concept
+    def search_web(self, query: str, max_results: int = 5, *,  # P5b: one Tavily basic search (1 credit);
+                   exclude_wikipedia: bool = True) -> list[WebResult]  # logged in usage_log as tavily-basic
         # (Wikidata statements, titles the Wikipedia article links to, its lead): two requests
     # P4
     def discover(self, text: str) -> Discovery              # source add: URL, feed URL or preset name
@@ -345,6 +353,8 @@ user (changes per call):
 | Plain-English translation (no pattern) | small | 1.5k (cached registry) / 60 |
 | Disambiguation close call (batched) | small | 600 / 40 per item |
 | Prerequisite check "A first, B first or neither" (batched ≤ 20 pairs; mid tier since P5: the small tier was not stable) | mid | 1.1k / 320 |
+| Concept-link proposals (P5b: a concept and ≤ 5 of its prerequisites per call; once per concept) | mid | ~0.5k / ~1.5–2k (estimated) |
+| Research of a concept the model does not know (P5b research graph; Wikipedia lead, ≤ 5 Tavily results per search, ≤ 4 stored sources) | mid | ~2–3k / ~500 per call; ≤ 2 calls and ≤ 2 Tavily credits |
 | `scan`/`focus` shortlist (batched items) | small | 4–6k / 1.5k |
 | `isolate`, `explain` | small | 2–3k / 400 |
 | `learn`, `deep`, `working`, `compare`, `ask` | mid | 3–5k / 600–1,200 |
@@ -357,7 +367,7 @@ user (changes per call):
    concept); reused in every path until the evidence changes.
 2. **Story summaries** (`stories.summary_json`): a news story is summarized
    once.
-3. **AI decisions** (`ai_decisions`): disambiguations and prerequisite
+3. **AI decisions** (`ai_decisions`): disambiguations, concept-link proposals and prerequisite
    checks, permanent.
 4. **Translations** (`nl_translations`): plain-English requests seen before.
 5. **Prompt caching**: the system block of every command.
@@ -381,6 +391,7 @@ limits in PLAN.md §4.3. Recorded responses for each live in
 | **Site pages** | the URL given to `source add`, once | `source add` discovery (`<link rel="alternate">`, then `/feed`, `/rss`, `/feed.xml`, `/atom.xml`, `/rss.xml`, `/index.xml`) | Same host limits; robots.txt | — |
 | **WordPress REST** | `GET /wp-json/wp/v2/posts?per_page=…&_fields=id,date_gmt,link,title,excerpt,content` | `source add` when a site has no feed; polling such a source | Same host limits; robots.txt | Stored documents |
 | **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities` (labels, aliases; `props=claims` for statements); SPARQL `https://query.wikidata.org/sparql` (build script only) | concept dictionary and bundled graph (build scripts), online lookup of unknown search topics (P3), statements of a concept outside the bundled graph (P5) | One connection; 1 request / 6 s without contact details in the user agent (Wikimedia: 10/min), 1 / s with `VECTORSCOUT_CONTACT` (200/min allowed); 429 honours `Retry-After` | Permanent in `concepts`, `aliases`, `edge_evidence`; lookups in `concept_lookups` (misses retried after 30 days) |
+| **Tavily Search** | `POST /search` (basic depth, 5 results, no answer or raw content) | web results for concept research (P5b research graph), cited as sources | One request a second (free plan: 100 a minute); 429 → Retry-After backoff; 432/433 (credits used up) → research goes on without search | Results are kept only as the cited source of a link (title, URL); the key goes in the Authorization header, never in a URL or log |
 | **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects, P3); article links and lead text for RefD and lead links (P5: build script for the bundle, one request per concept outside it) | Same Wikimedia limits as Wikidata; the redirect request is skipped if its slot is not free within 1.5 s | Link targets only, as graph evidence; no article text is stored |
 | **Images** | URLs from feeds, WordPress `featured_media`, arXiv HTML figures | `doc` | Same host limits | Files in the documents folder |
 | **Gemini API** (default provider) | `models.generate_content` (Gemini Developer API, API key) | every AI step | 5xx retried once; 429 reported at once (free-tier quotas) | §4.3 |
@@ -515,14 +526,22 @@ foundation (the graph part is built in P5: workflows/graph.py, GraphWorkflow.pre
 3. Concept outside the bundle and never built → FetchPipeline.concept_graph_data
      (Net Wikidata statements + Wikipedia links and lead: 2 requests, ~6–12 s without a contact)
      → score against the bundle → W concept_edges, edge_evidence, graph_builds
-4. Pending (uncertain) links into the concept, then into the prerequisites just accepted (level by
-     level, within the depth), not yet answered → batched mid-tier calls (≤ 20 pairs each, at most 3
-     a run; leftovers continue on the next use) "A first, B first or neither" → W concept_edges (accepted,
-     reversed or rejected; evidence 'ai_check'), ai_decisions (never asked twice)
-5. graph.prerequisites(concept, depth=2) → recursive SQL read (DATABASE.md §9.1) → cycles dropped →
+4. (P5b) The concept and up to 5 of its direct prerequisites without a proposal → one mid-tier `links`
+     call a run (foundations and related concepts per concept, from the model's knowledge) → names
+     resolved without network → combined with structure: agree → accepted; model only → accepted at
+     0.6; structure guessed the other way → reversed; "related" → related_to, the guess rejected
+     → W concept_edges, edge_evidence ('ai_proposal'), ai_decisions ('concept_links', kept for good)
+     A concept the model does not know → Net Wikipedia lead (1 request) + R up to 4 stored sources →
+     one mid-tier `links_sourced` call with citations; uncited items dropped (evidence 'ai_research',
+     source = the cited page). No evidence → the structural graph stands.
+5. Pending (uncertain) links into concepts without a proposal (the concept first, then the prerequisites
+     just accepted, level by level, within the depth), not yet answered → batched mid-tier calls (≤ 20
+     pairs each, at most 3 a run; leftovers continue on the next use) "A first, B first or neither" →
+     W concept_edges (accepted, reversed or rejected; evidence 'ai_check'), ai_decisions (never asked twice)
+6. graph.prerequisites(concept, depth=2) → recursive SQL read (DATABASE.md §9.1) → cycles dropped →
      learning order (knowledge/graph/order.py)                                  R only
-6. (P6) tree with numbered branches [1], [1.1]...; animation; each node can show its source
-7. (P6) Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
+7. (P6) tree with numbered branches [1], [1.1]...; animation; each node can show its source
+8. (P6) Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
 
 core <domain>: resolve domain → graph.core_concepts (members from the hierarchy and the domain's
   links; scored by how many members build on each, document mentions, the domain's lead; no AI)

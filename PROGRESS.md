@@ -20,7 +20,7 @@ Reference documents (read before working on a phase):
 | 3 | Concept linking | **Done** (2026-12-20) |
 | 4 | Feeds, `source`, `scan`, `focus` | **Done** (2026-12-20) |
 | 5 | Foundation graph | **Done** (2026-12-20) |
-| 5b | AI-researched concept links (web search; added 2026-12-20) | Planned |
+| 5b | AI-proposed concept links (hybrid; added 2026-12-20) | **Done** (2026-12-20): proposals, relatedness, Tavily research graph (LangGraph), usage display; Wikipedia kept by evaluation |
 | 6 | `foundation`, `core`, `jargon` | Not started |
 | 7 | Concept commands, AI translation of plain English | Not started |
 | 8 | `teach` | Not started |
@@ -195,12 +195,28 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
       mid tier, each answer cached forever; without AI only structural links show
 - [x] Learning order, cycle removal, redundant links, depths (plain Python)
 - [x] Concept importance per domain for `core` (hierarchy and concepts whose lead names the domain)
-- [x] Gold set: 54 concepts, 211 prerequisites (drafted by Claude, **awaiting the user's review**)
+- [x] Gold set: 54 concepts, 211 prerequisites (drafted by Claude, reviewed by the user 2026-12-20)
 - [x] Tests: unit, API (recordings), latency, citation, evaluation; ruff clean
 
-## Next: Phase 5b (AI-researched concept links), then Phase 6
+## Phase 5b checklist
 
-Added at the user's request after Phase 5's evaluation (PLAN.md Phase 5b). Start after the user confirms.
+- [x] Literature search; hybrid chosen by the user (structure + AI proposals; research only for unknown concepts)
+- [x] `0006_ai_proposals.sql`: `verified_by = 'ai_proposal'`, evidence `ai_proposal` / `ai_research`,
+      `ai_decisions` kind `concept_links` (tables rebuilt; data, ids and cascades kept; tested on a filled database)
+- [x] `links` template (mid tier, no evidence rules) and `ConceptLinksBatch` schema; `links_sourced` for research
+- [x] One proposal call a run: the concept and up to 5 direct prerequisites; answers kept per template version
+- [x] Names resolved without network (article titles, redirects, dictionary, "(qualifier)" dropped);
+      unresolved names kept with their role
+- [x] Combining rules (agree, model only, reversed, related settles a guess, decided links final)
+- [x] No check for concepts with a proposal (it lowered precision); concepts without one checked as before
+- [x] Unknown concepts researched from the Wikipedia lead and stored sources, cited; uncited items dropped
+- [x] Tests: unit, API (Claude request shape), citation, live evaluation, live end-to-end; ruff clean
+- [x] Step 2: related-concepts gold set (39 concepts, drafted by Claude, **awaiting the user's review**); structural
+      related links cut to each concept's 2 closest by the Wikipedia Link-based Measure; proposals hide unnamed ones;
+      links template v3 (related "typically 4 to 8")
+- [x] The user reviewed the gold set (`tests/eval/gold/prerequisites.json`, 2026-12-20): no changes
+
+## Next: the user's review of related.json (draft), commit Phase 5b; then Phase 6
 
 ### 2026-12-20 (Phase 1)
 
@@ -407,6 +423,135 @@ Added at the user's request after Phase 5's evaluation (PLAN.md Phase 5b). Start
 - Not found by any source: positional encoding and softmax before the transformer (no lead names them).
   `teach` (Phase 8) and the user (`verified_by = 'user'`) can add such links later.
 
+### 2026-12-20 (Phase 5b, step 1)
+
+- Literature search (prerequisite learning is open research: RefD, PREREQ, LectureBank / VGAE, LLM
+  studies). Published work found an LLM asked directly competitive with trained classifiers, and
+  retrieval did not reliably help for well-known concepts; RefD alone measured 0.04 precision here. The
+  user chose the hybrid. Provider web search dropped: Gemini's grounding requires showing Google's Search
+  Suggestions widget, which a terminal cannot render. LectureBank has no stated licence: not bundled.
+- Built the proposal step. No new dependencies. Migration 0006 (the planned cache migrations move to
+  0007–0009).
+- **Test results:** 538 passed, 5 skipped (live tests), latency 17 passed, `ruff check` clean.
+  - Unit (12 new in `test_graph.py`): agree / model only / reversed / decided links untouched / related
+    links once and settling a guess / a foundation answer outweighing a related one / reinstall keeps
+    proposals / name resolution with qualifiers / one call for the concept and its prerequisites, kept per
+    template version / no check for proposed concepts / unknown concepts with and without evidence,
+    uncited items dropped.
+  - API (1 new): proposals through the Claude backend (structured output, no tools); the KAN check test
+    now covers research from the recorded Wikipedia lead.
+  - Citation (1 new): proposed links cite `ai:<model>`, researched links the page they cite.
+- **Evaluation** (live, Gemini 3.6 Flash, mid tier; same draft gold set, 50 concepts, 196 direct links):
+
+  | Stage | Shown | P | R | F1 |
+  | --- | --- | --- | --- | --- |
+  | Structure, accepted (Phase 5) | 37 | 0.68 | 0.13 | 0.21 |
+  | Proposals alone (template v2) | 141 | 0.74 | 0.53 | 0.62 |
+  | **Structure + proposals (shipped)** | 153 | 0.68 | 0.53 | 0.60 |
+  | + the Phase 5 check on what is left (v1 run; not shipped) | 270 | 0.43 | 0.59 | 0.49 |
+
+  9 proposal calls for 50 concepts; 0 unknown; 20 foundation names not in the dictionary (Bellman
+  equation, covariance matrix…). Of 25 sampled links outside the gold set, about 21 look right by hand;
+  the doubtful ones are broad fields ("deep learning" before GAN) and one reversed ("vanishing gradient
+  problem" before RNN). Template v2 ("typically 3 to 8", components included) raised recall from 0.48.
+- Problems found and fixed: Wikipedia-style names with a qualifier did not resolve ("Transformer (deep
+  learning architecture)"); a proposal against structure's guessed direction left the link stranded
+  once the check no longer ran (now reversed); a "related" answer left structure's guess pending (now
+  rejected), and then blocked a later foundation answer from the other concept (foundation answers win).
+- **Live end-to-end** (`test_live_graph`): KAN built online in 10 s and proposed; "transformer" settled in
+  three runs (1 proposal call + 13 checks, then 3 proposals, then nothing), now with softmax, layer
+  normalization and matrix multiplication before it; positional encoding still missing; cached read 3 ms.
+  In one run the model filed multilayer perceptron as an alternative to KAN, not a foundation.
+
+### 2026-12-20 (Phase 5b, step 2)
+
+- Related concepts measured for the first time (gold set `tests/eval/gold/related.json`: 39 concepts, 222
+  links; a concept's own prerequisites excluded). "Related" here is what `jargon` shows: related links and the
+  concepts that build on it.
+
+  | Related concepts | Shown | P | R | F1 |
+  | --- | --- | --- | --- | --- |
+  | Phase 5: every mutual link (9,047 links) | 2,885 | 0.05 | 0.63 | 0.09 |
+  | Link overlap (WLM) alone, top 5 per concept | 195 | 0.13 | 0.12 | 0.12 |
+  | **Structure now: 2 closest mutual links by WLM (652 links)** | 183 | 0.25 | 0.20 | 0.22 |
+  | AI proposals' related lists alone (v2) | 86 | 0.74 | 0.29 | 0.42 |
+  | **Structure + proposals (v3, live)** | 185 | 0.52 | 0.43 | 0.47 |
+
+  WLM is weak here because the in-links come only from the 548 bundled articles, not all of Wikipedia.
+  Side effect: the installed graph has 3,227 links instead of 11,622; install 1.9 s (was 2.3 s), 2.8 MB
+  (was 6 MB).
+- **Test results:** 543 passed, 5 skipped (live), latency 17 passed, `ruff check` clean.
+- Prerequisites with template v3 (live): structure + proposals P 0.71 R 0.54 F1 0.61 (v2: 0.68 / 0.53).
+- The user reviewed the prerequisite gold set: no changes.
+
+### 2026-12-20 (Phase 5b, search sources)
+
+- The user asked for web search ("searching gives higher metrics"). Terms checked:
+  - Gemini Grounding with Google Search: results may be shown only with Google's Search Suggestions to the
+    user who asked, and may not be cached, analysed, learned from, or used to build an index or database
+    (aistudio.google.com/docs/terms). Storing graph links derived from it is not allowed, in any interface.
+  - Google Custom Search JSON API: closed to new customers; ends 2027-01-01.
+  - Brave Search API: storing results needs a custom plan. Tavily: licence for internal business use;
+    storage not addressed. Exa: terms not readable here.
+  - Claude web search: no storage restriction found in the docs; citations required when shown; $10 per
+    1,000 searches plus tokens; no free tier; structured output cannot be combined with it in one request.
+- **Experiment** (live, 50 gold concepts, Gemini mid tier, ~2.5k tokens in per call): the model given the
+  concept's full Wikipedia article (cited answers) against the proposals without search:
+
+  | Prerequisites / related | P | R | F1 | related P | R | F1 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Structure + proposals, no search (shipped) | 0.71 | 0.54 | 0.61 | 0.52 | 0.43 | 0.47 |
+  | Structure + Wikipedia-article answers | 0.53 | 0.45 | 0.49 | 0.31 | 0.34 | 0.32 |
+  | Structure + both | 0.56 | 0.63 | 0.59 | 0.37 | 0.50 | 0.42 |
+  | Structure + only links both agree on | 0.77 | 0.37 | 0.50 | 0.48 | 0.23 | 0.31 |
+
+  Reading the article made the answers worse (the model copies what the article mentions, related or not;
+  twice as many names it could not place). As in arXiv 2402.14293, retrieved text did not help for known
+  concepts. Not yet tested: pages that state prerequisites outright (course syllabi, tutorials), which
+  only a web search finds.
+- **Decision: Tavily** (the user's choice). Its terms place no limit on storing Output; the free plan gives
+  1,000 basic searches a month. Recorded as a solved challenge in VectorScout_Development_Challenges.md §2.2.
+- **Built:**
+  - `TAVILY_API_KEY` setting (never shown in a repr).
+  - `HttpClient.post`: the same limiter, backoff and fetch log as GET; the key is sent only in a header.
+  - `fetch/adapters/tavily.py`: basic search, 5 results, Wikipedia excluded; error statuses 401 and
+    432–434 have plain messages.
+  - `FetchPipeline.search_web`, at one request a second.
+  - Research for an unknown concept now adds the search results as cited evidence, searched once.
+  - Fixed: unsaved documents (the Wikipedia lead and web results) all shared citation ID S1; they are
+    now numbered by URL.
+  - Tests: `tests/api/test_tavily.py` (10). The full suite passes; ruff is clean.
+- Not yet measured: no Tavily key is set in `.env` yet.
+- Then planned (the user's requests): the research graph in LangGraph with our own nodes (PLAN.md §5 and
+  Phase 5b step 4), and the usage display (PLAN.md §3.13).
+
+### 2026-12-20 (Phase 5b, research graph and usage display)
+
+- **Built:**
+  - `workflows/concept_research.py`: LangGraph StateGraph with our own nodes (search → propose → refine once
+    if fewer than 3 cited links resolve → combine). At most 2 searches and 2 calls. LangSmith tracing is
+    forced off. LangGraph is imported only when research runs (1.4 s).
+  - `shell/usage_bar.py`: bottom-right toolbar text, refreshed after each command. Each Tavily search is a
+    `usage_log` row (`tavily-basic`). `help` explains the counts are local.
+  - Tests: `api/test_tavily.py` (15), `unit/test_usage_bar.py` (6), live `test_live_research_graph`. The
+    full suite passes; ruff is clean.
+- **Live:** a Tavily search took 0.9 s with 5 results; research on KAN took 1 search, 1 call and 4.3 s.
+- **A–D evaluation** (50 gold concepts; 109 searches and 109 calls; answers saved in the scratchpad):
+
+  | Setup | P | R | F1 | related P | R | F1 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | A. structure + proposals (shipped) | 0.71 | 0.54 | 0.61 | 0.52 | 0.43 | 0.47 |
+  | B. A + research with the Wikipedia lead | 0.60 | 0.62 | 0.61 | 0.41 | 0.49 | 0.45 |
+  | C. A + research, Tavily only | 0.59 | 0.62 | 0.60 | 0.41 | 0.47 | 0.44 |
+  | D. proposals + research, no structure | 0.61 | 0.61 | 0.61 | 0.41 | 0.42 | 0.41 |
+  | research alone, Tavily only | 0.62 | 0.41 | 0.50 | 0.35 | 0.23 | 0.28 |
+  | research alone, with the Wikipedia lead | 0.66 | 0.42 | 0.52 | 0.33 | 0.23 | 0.27 |
+  | proposals ∩ Tavily research | 0.93 | 0.32 | 0.48 | | | |
+  | Tavily research links not in the proposal | 0.29 | 0.09 | 0.14 | | | |
+
+- **Decision (the user's rule):** Tavily + Gemini did not give higher precision, so Wikipedia stays.
+  Research runs only for concepts the model does not know.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -451,6 +596,10 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Gemini defaults are `gemini-3.5-flash-lite` (small) and `gemini-3.5-flash` (mid), thinking level `minimal` / `low` | Gemini 2.5 answers 404 for new keys; Google points to 3.5 Flash-Lite; Flash-Lite rejects `thinking_budget`. Cost first: summaries of given evidence need little reasoning |
 | 2026-12-20 | Gemini 429s are reported at once, not retried | Free-tier quotas are per minute and per day; waiting inside a command would only stall the shell |
 | 2026-12-20 | API keys will be set by a `key` command (OS keyring) at the end of the app; `.env` stays for development | The user asked for this once the app is done |
+| 2026-12-20 | Web search through Tavily (Google grounding terms forbid storing results); its key is set by the same command, `key set tavily` | Recorded in VectorScout_Development_Challenges.md §2.2 |
+| 2026-12-20 | Concept web research runs as one bounded LangGraph graph (our own nodes: search → propose → judge → refine once → combine; ≤ 2 searches and 2 calls); §5 amended, LangChain wrappers still unused | The user chose LangGraph; own nodes keep prompts and token counts visible |
+| 2026-12-20 | The shell's bottom toolbar shows model tokens today and Tavily searches this month (local counts) | The user asked for it |
+| 2026-12-20 | If Tavily + Gemini gives higher precision than the Wikipedia-based setup, Wikipedia is dropped (setups A–D in PLAN.md Phase 5b step 4; Wikidata stays). **Result: it did not (C 0.59 vs B 0.60; D 0.61 vs A 0.71); Wikipedia stays, research only for unknown concepts** | The user's rule; decided by the live evaluation |
 | 2026-12-20 | Concept dictionary is a bundled seed (Wikidata CC0 + Wikipedia redirects) built offline by a script, not fetched at run time | Linking works offline and costs no requests; Wikimedia limits clients without contact details to 10 requests a minute |
 | 2026-12-20 | `knowledge/linking/` subpackage became three modules: `dictionary.py`, `linking.py`, `concepts.py` | Each is small; one package level is enough |
 | 2026-12-20 | Unknown search topics are looked up on Wikidata only if not in the dictionary, in the background, and accepted only if named like the topic and about AI | One or two requests per new topic; people, papers and companies with the same name are refused |
@@ -483,3 +632,9 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | `concept_edges` gained `status` (accepted / pending / rejected); `verified_by` is empty while pending | Uncertain links must be stored to be checked later; rejected ones are kept so no question is asked twice |
 | 2026-12-20 | `path_concepts` and `entry_concepts` created in 0005 as DATABASE.md planned, first written in Phases 6–8 | One migration per phase; no schema change later |
 | 2026-12-20 | Phase 5b added: one web-search AI call per concept researches its foundational and related concepts, combined with the structural graph | Structure alone found 13 % of labelled prerequisites (45 % with the AI check) and misses links no Wikipedia lead names; the user asked for AI research online |
+| 2026-12-20 | Phase 5b revised to the hybrid: structure + one batched AI proposal call; research only for concepts the model does not know, from VectorScout's own sources | Literature: LLMs asked directly are competitive and retrieval adds little for known concepts; the user chose it |
+| 2026-12-20 | No provider web search (Gemini grounding) | Its terms require showing Google's Search Suggestions widget, which a terminal cannot render |
+| 2026-12-20 | No AI check for concepts that have a proposal | Measured: the check on top lowered precision from 0.70 to 0.43; it also saves ~15 calls per 50 concepts |
+| 2026-12-20 | A proposal decides direction (reverses structure's guess); "related" rejects a pending guess; a foundation answer outweighs a "related" one | Otherwise links stayed stranded once the check was skipped |
+| 2026-12-20 | Structural `related_to` cut to each concept's 2 closest mutual links by WLM; proposals hide structure's unnamed related links | Every mutual link was right 1 time in 20; measured best F1 without AI |
+| 2026-12-20 | Migration 0006 is `0006_ai_proposals.sql`; planned cache/teach/docs migrations renumbered 0007–0009 | Migrations are numbered without gaps |

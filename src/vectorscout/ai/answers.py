@@ -51,6 +51,56 @@ class PrereqVerdicts(AnswerSchema):
     verdicts: list[PrereqVerdict] = Field(description="One verdict per item, in item order.")
 
 
+RELATIONS = ("part of", "variant of", "used with", "alternative to", "applied in")
+MAX_LINKS = 8
+
+
+class Foundation(AnswerSchema):
+    name: str = Field(description="The concept's usual name, as a Wikipedia article title would give it.")
+    why: str = Field(description="At most 10 words: what the learner needs it for.")
+
+
+class Related(AnswerSchema):
+    name: str = Field(description="The concept's usual name, as a Wikipedia article title would give it.")
+    relation: Literal["part of", "variant of", "used with", "alternative to", "applied in"] = Field(description=(
+        "How it relates to the concept: it is part of it, a variant of it, used with it, an alternative to it, "
+        "or a field it is applied in."))
+    why: str = Field(description="At most 10 words.")
+
+
+class ConceptLinks(AnswerSchema):
+    item: int = Field(description="The item number from the task.")
+    known: bool = Field(description=(
+        "false if you do not recognise this concept or know it only vaguely; then both lists are empty."))
+    foundations: list[Foundation] = Field(description=(
+        "Up to 8 concepts a learner must understand before this one: direct foundations only, most important "
+        "first; not broad fields it belongs to."))
+    related: list[Related] = Field(description="Up to 8 closely related concepts that are not foundations.")
+
+
+class ConceptLinksBatch(AnswerSchema):
+    """Phase 5b proposals: foundations and related concepts per concept (batched, mid tier)."""
+
+    concepts: list[ConceptLinks] = Field(description="One entry per item, in item order.")
+
+
+class SourcedFoundation(Foundation):
+    sources: list[str] = Field(description="Evidence IDs that support it, such as [\"S1\"]; at least one.")
+
+
+class SourcedRelated(Related):
+    sources: list[str] = Field(description="Evidence IDs that support it, such as [\"S2\"]; at least one.")
+
+
+class SourcedLinks(AnswerSchema):
+    """Phase 5b research for a concept the model does not know: the same lists, each item cited."""
+
+    foundations: list[SourcedFoundation] = Field(description=(
+        "Up to 8 concepts a learner must understand before this one, as the evidence shows; most important "
+        "first."))
+    related: list[SourcedRelated] = Field(description="Up to 8 closely related concepts the evidence names.")
+
+
 CATEGORIES = ("Models", "Research", "Tools", "Industry", "Infrastructure")
 
 

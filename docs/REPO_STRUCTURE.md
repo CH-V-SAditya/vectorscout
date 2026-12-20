@@ -52,6 +52,7 @@ src/vectorscout/
 │   ├── app.py                  # Shell: banner, prompt loop, one-shot mode
 │   ├── banner.py               # VectorScout banner and tagline
 │   ├── completion.py           # tab completion and inline syntax hints
+│   ├── usage_bar.py            # bottom-right usage: model tokens today, Tavily searches this month (P5b)
 │   └── ui.py                   # confirmations and editable proposals (interactive and scripted)
 │
 ├── commands/                   # command definitions and execution
@@ -128,7 +129,8 @@ src/vectorscout/
 │       ├── feeds.py            # RSS and Atom via feedparser, malformed feeds included (P4)
 │       ├── wordpress.py        # WordPress REST API (P4)
 │       ├── wikidata.py         # wbsearchentities / wbgetentities requests and parsing (P3)
-│       └── wikipedia.py        # redirect titles as aliases (P3)
+│       ├── wikipedia.py        # redirect titles as aliases (P3)
+│       └── tavily.py           # Tavily web search: request, parsing, error messages (P5b)
 │
 ├── knowledge/                  # the Knowledge API: the single entry point for workflows (P2+)
 │   ├── api.py                  # KnowledgeAPI facade used by every workflow
@@ -146,7 +148,8 @@ src/vectorscout/
 │       ├── scoring.py          # RefD, signals, confidence; accepted / pending; all links for a set
 │       ├── order.py            # cycles, redundant links, depths, learning order (plain Python)
 │       ├── importance.py       # concept importance per domain (for `core`)
-│       └── store.py            # ConceptGraph (KnowledgeAPI.graph): install, live build, reads, checks
+│       └── store.py            # ConceptGraph (KnowledgeAPI.graph): install, live build, reads, checks,
+│                               #   AI proposals combined with structure (P5b)
 │
 ├── workflows/                  # multi-step command logic (no SQL, no HTTP here)
 │   ├── workspace.py            # paths, sessions, notes, pins, recall; the Recorder (P1)
@@ -154,7 +157,10 @@ src/vectorscout/
 │   ├── concepts.py             # ConceptWorkflow: link, AI close calls, topic lookup (P3)
 │   ├── scan.py                 # scan, focus: poll → stories → rank → one card call → 3–5 cards (P4; week P10)
 │   ├── sources.py              # source add (discover, confirm, follow), list, remove (P4)
-│   ├── graph.py                # prerequisites: install, online build, batched AI checks (P5)
+│   ├── graph.py                # prerequisites: install, online build, AI proposals and research (P5b),
+│   │                           #   batched AI checks (P5)
+│   ├── concept_research.py     # research graph (LangGraph, our own nodes): Tavily search → cited
+│   │                           #   proposals → one refined search if weak (P5b)
 │   ├── concept.py              # shared engine for concept commands (P7)
 │   ├── teach.py                # (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
@@ -217,6 +223,12 @@ tests/
 - The normal test run sends **no** network requests. Live smoke tests are
   marked and run only on demand. Since Phase 4 an autouse fixture in
   `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 5b adds proposal tests to `unit/test_graph.py`, `api/test_graph_api.py` (Claude request
+  shape) and `citation/test_graph_citations.py`, and a live stage to `eval/test_prerequisite_eval.py`
+  (`VECTORSCOUT_EVAL_PROPOSALS=<file>` saves the answers so re-scoring costs nothing), and a second gold
+  set `eval/gold/related.json` (39 concepts) for related concepts. Then `api/test_tavily.py` (adapter,
+  POST, errors, every route of the research graph, tracing off), `unit/test_usage_bar.py`, a live
+  research test in `api/test_live.py`, and the live A–D comparison in `eval/test_prerequisite_eval.py`.
 - Phase 5 adds `unit/test_graph.py`, `api/test_graph_api.py`,
   `citation/test_graph_citations.py` and `eval/test_prerequisite_eval.py` with its gold set
   `eval/gold/prerequisites.json` (54 concepts). `uv run python tests/eval/test_prerequisite_eval.py`

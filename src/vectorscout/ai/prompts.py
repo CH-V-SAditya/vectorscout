@@ -30,11 +30,13 @@ class NumberedEvidence:
 
 
 def number_evidence(evidence: Sequence[Evidence]) -> list[NumberedEvidence]:
-    """One citation ID per document: chunks of the same document share it."""
-    ids: dict[int, str] = {}
+    """One citation ID per document: chunks of the same document share it. Unsaved documents (a Wikipedia
+    lead, web search results) have no row ID and are told apart by URL."""
+    ids: dict[int | str, str] = {}
     out = []
     for ev in evidence:
-        sid = ids.setdefault(ev.document.id, f"S{len(ids) + 1}")
+        key = ev.document.id if ev.document.id >= 0 else ev.document.url
+        sid = ids.setdefault(key, f"S{len(ids) + 1}")
         out.append(NumberedEvidence(sid, ev))
     return out
 

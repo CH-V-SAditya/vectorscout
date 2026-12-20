@@ -111,18 +111,26 @@ class HttpClient:
         last_modified: str | None = None,
         max_wait_ms: int = 15_000,
     ) -> FetchResult:
-        host = urlsplit(url).hostname or url
-        key = limit_key(host)
         send_headers = dict(headers or {})
         if etag:
             send_headers["If-None-Match"] = etag
         if last_modified:
             send_headers["If-Modified-Since"] = last_modified
+        return self._send("GET", url, params=params, headers=send_headers, max_wait_ms=max_wait_ms)
 
+    def post(self, url: str, *, json: dict, headers: dict[str, str] | None = None,
+             max_wait_ms: int = 15_000) -> FetchResult:
+        """A JSON POST (search APIs). Credentials go in `headers`, which are never logged."""
+        return self._send("POST", url, json=json, headers=dict(headers or {}), max_wait_ms=max_wait_ms)
+
+    def _send(self, method: str, url: str, *, headers: dict[str, str], max_wait_ms: int,
+              params: dict | None = None, json: dict | None = None) -> FetchResult:
+        host = urlsplit(url).hostname or url
+        key = limit_key(host)
         with self.limiter.slot(key, max_wait_ms=max_wait_ms):
             started = time.perf_counter()
             try:
-                resp = self._client.get(url, params=params, headers=send_headers)
+                resp = self._client.request(method, url, params=params, json=json, headers=headers)
             except httpx.TimeoutException as exc:
                 self._log(host, url, None, f"timeout: {exc}", 0, False, started)
                 raise FetchError(host, "timed out") from exc

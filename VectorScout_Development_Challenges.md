@@ -54,6 +54,46 @@ persistent knowledge base over time.
 This was raised as a design concern; it should not be described as a
 measured performance failure unless benchmarks establish that.
 
+### 2.2 Web search for concept links: Google Search could not be used
+
+**Encountered in Phase 5b (2026-12-20).** Concept links from structure
+(Wikidata, Wikipedia) and from the model's own knowledge reached precision
+0.71 and recall 0.54 on the prerequisite gold set. The user wanted web
+search to find more: the model reads what pages say about a concept and
+proposes its foundations and related concepts, with the pages as sources.
+
+**The obstacle:** Gemini's Grounding with Google Search, the natural choice
+on the default provider, cannot be used for this. Its terms
+(aistudio.google.com/docs/terms):
+
+-   Grounded results may be shown only together with Google's Search
+    Suggestions (an HTML widget) to the end user who asked; a terminal cannot
+    render it.
+-   More decisively, grounded results may not be cached, stored (beyond chat
+    history or display tuning), analysed or learned from, and their links
+    may not be used to build an index or database. VectorScout stores every
+    derived link permanently in its knowledge graph, so no interface change
+    would make this compliant.
+-   Google's other route, the Custom Search JSON API, is closed to new
+    customers and ends on 1 January 2027.
+
+Other providers were checked: Brave Search grants storage rights only on a
+custom plan; Claude's web search has no stated storage restriction but no
+free tier; Exa's terms could not be read.
+
+**Also measured:** giving the model a concept's full Wikipedia article made
+its links worse (prerequisite F1 0.49 against 0.61 without it), so "more
+retrieved text" does not by itself raise the metrics.
+
+**Solution: Tavily.** Tavily's Search API is built for feeding results to
+models; its terms place no restriction on storing Output or using it to
+build a database (only: no models competing with Tavily, no harmful or
+high-risk use, internal business use with integration in the customer's
+own applications). It has 1,000 free credits a month (1 per basic search),
+and each user brings their own key. VectorScout sends one search per
+concept, gives the results to the model as numbered evidence, and stores the
+resulting links with the cited page as the source.
+
 ## 3. Architectural and knowledge-representation challenges
 
 ### 3.1 Moving beyond ordinary vector search
@@ -298,6 +338,11 @@ that cannot yet be tested or explained.
   ---------------------------------------------------------------------------
   Area                    Challenge or concern        Status
   ----------------------- --------------------------- -----------------------
+  Web search for concept  Gemini grounding terms      Solved: Tavily Search
+  links                   forbid storing or learning  API (Phase 5b)
+                          from results; Google Custom 
+                          Search closed.              
+
   RAG ingestion           Prefer fetching and         Explicit design
                           processing relevant         preference
                           information on demand       

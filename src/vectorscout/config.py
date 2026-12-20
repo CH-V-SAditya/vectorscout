@@ -38,6 +38,7 @@ class Settings:
     mid_model: str | None = None
     contact: str | None = field(default=None, repr=False)
     semantic_scholar_api_key: str | None = field(default=None, repr=False)
+    tavily_api_key: str | None = field(default=None, repr=False)  # web search (concept research); optional
 
     def __post_init__(self) -> None:
         if self.ai_provider not in PROVIDERS:
@@ -89,6 +90,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         mid_model=env.get("VECTORSCOUT_MODEL_MID") or None,
         contact=env.get("VECTORSCOUT_CONTACT") or None,
         semantic_scholar_api_key=env.get("SEMANTIC_SCHOLAR_API_KEY") or None,
+        tavily_api_key=env.get("TAVILY_API_KEY") or None,
     )
 
 

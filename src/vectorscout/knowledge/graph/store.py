@@ -11,11 +11,12 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from vectorscout.knowledge.concepts import ConceptIndex
-from vectorscout.knowledge.dictionary import WIKIDATA_URL
+from vectorscout.knowledge.dictionary import WIKIDATA_URL, normalize
 from vectorscout.knowledge.graph import candidates, importance, order, scoring
 from vectorscout.knowledge.graph.candidates import ConceptEvidence
 from vectorscout.storage.db import Database
@@ -26,8 +27,12 @@ from vectorscout.storage.repos.concepts import ConceptRow
 from vectorscout.storage.repos.graph import EdgeRow, NewEvidence
 
 GRAPH_KEY = "graph_bundle_version"
+_QUALIFIER = re.compile(r"\s*\([^)]*\)\s*$")
 DEFAULT_DEPTH = 2
 PREREQUISITE_CHECK = "prerequisite_check"
+CONCEPT_LINKS = "concept_links"
+PROPOSAL_CONFIDENCE = 0.6  # a prerequisite only the model named (measured in tests/eval)
+RELATED_PROPOSAL_CONFIDENCE = 0.7
 LINK_ORIGINS = ("label", "wikipedia_redirect")
 
 
@@ -47,6 +52,35 @@ class PrereqGraph:
         return [e.from_concept for e in self.edges if e.to_concept == concept_id]
 
 
+@dataclass
+class Proposal:
+    """The model's links for one concept, with names already resolved to concept IDs (Phase 5b)."""
+
+    concept_id: str
+    known: bool
+    foundations: list[tuple[str, str, str]] = field(default_factory=list)  # (concept, why, source URL)
+    related: list[tuple[str, str, str, str]] = field(default_factory=list)  # (concept, relation, why, URL)
+    unresolved: list[tuple[str, str]] = field(default_factory=list)  # (name, "foundation" | "related") not placed
+
+    def to_json(self) -> dict:
+        return {"known": self.known, "foundations": self.foundations, "related": self.related,
+                "unresolved": self.unresolved}
+
+    @classmethod
+    def from_json(cls, concept_id: str, data: dict) -> Proposal:
+        return cls(concept_id, bool(data.get("known")), [tuple(f) for f in data.get("foundations", [])],
+                   [tuple(r) for r in data.get("related", [])], [tuple(u) for u in data.get("unresolved", [])])
+
+
+@dataclass
+class ProposalResult:
+    agreed: int = 0  # structure had the same link
+    added: int = 0  # new links only the model named
+    reversed: int = 0  # structure had the opposite direction: the model's direction wins
+    related: int = 0
+    hidden: int = 0  # structural related links the model did not name
+
+
 @dataclass(frozen=True)
 class PendingPair:
     edge_id: int
@@ -61,6 +95,7 @@ class ConceptGraph:
         self.concepts = concepts
         self._installed = False
         self._bundle: dict[str, ConceptEvidence] | None = None
+        self._titles: dict[str, str] | None = None  # article titles and redirects → concept, for proposals
 
     @property
     def conn(self):
@@ -82,7 +117,8 @@ class ConceptGraph:
         self._bundle = evidence
         added = 0
         stored = app_state.get(self.conn, GRAPH_KEY)
-        if stored is None or stored < version:
+        version = f"{version}/s{scoring.SCORING_VERSION}"  # a new bundle or new scoring rules: install again
+        if stored != version:
             known = set(self.concepts.get_many(evidence))
             evidence = {k: v for k, v in evidence.items() if k in known}
             edges = scoring.build_edges(evidence, self._url_function(evidence))
@@ -230,6 +266,88 @@ class ConceptGraph:
         repo.decide(self.conn, pair.edge_id, reverse=reverse, accept=first is not None, verified_by="ai_check",
                     note=NewEvidence("ai_check", answer, 1.0 if first else -1.0, f"ai:{model}"))
 
+    # -- AI-proposed links (Phase 5b) --------------------------------------------------------------
+
+    def cached_proposal(self, concept_id: str, template: str, version: int) -> Proposal | None:
+        """The stored answer of the `links` (or `links_sourced`) template for a concept, if any."""
+        data = concept_repo.decision(self.conn, CONCEPT_LINKS, links_key(concept_id, template, version))
+        return Proposal.from_json(concept_id, data) if data is not None else None
+
+    def remember_proposal(self, proposal: Proposal, template: str, version: int, model: str) -> None:
+        key = links_key(proposal.concept_id, template, version)
+        concept_repo.save_decisions(self.conn, CONCEPT_LINKS, {key: proposal.to_json()}, model)
+
+    def resolve_name(self, name: str, exclude: str) -> str | None:
+        """A proposed name → a concept ID, without network: an article title or redirect, then the dictionary
+        (exact, singular, close spelling); each also without a bracketed qualifier, as in "Transformer (deep
+        learning architecture)". An ambiguous name goes to the one candidate in the graph, if there is one."""
+        if self._titles is None:
+            self._titles = self.link_names()[0]
+        bare = _QUALIFIER.sub("", name).strip()
+        for form in dict.fromkeys((name, bare)):
+            cid = self._titles.get(normalize(form))
+            if cid is None:
+                res = self.concepts.resolve(form)
+                if res.concept is not None:
+                    cid = res.concept.id
+                else:
+                    in_graph = [c.id for c in res.candidates if c.id in self.bundle() and c.id != exclude]
+                    cid = in_graph[0] if len(in_graph) == 1 else None
+            if cid is not None:
+                return cid if cid != exclude else None
+        return None
+
+    def apply_proposal(self, proposal: Proposal, source: str, *, kind: str = "ai_proposal",
+                       alone: str = "accepted") -> ProposalResult:
+        """Combine the model's links with structure (PLAN.md Phase 5b). Links decided by the check or the user
+        are never overruled. `alone` is the status of a prerequisite only the model named."""
+        self.ensure()
+        out = ProposalResult()
+        target = proposal.concept_id
+        for pre, why, url in proposal.foundations:
+            note = NewEvidence(kind, f"{pre} before {target}: {why}", 1.0, url or source)
+            fwd = repo.edge(self.conn, pre, target, "prerequisite_of")
+            rev = repo.edge(self.conn, target, pre, "prerequisite_of")
+            if fwd is not None:
+                if _open(fwd):
+                    repo.confirm(self.conn, fwd.id, "ai_proposal", note)
+                    out.agreed += 1
+            elif rev is not None:
+                if _open(rev):  # structure guessed the other way: the model decides
+                    repo.decide(self.conn, rev.id, reverse=True, accept=True, verified_by="ai_proposal", note=note)
+                    out.reversed += 1
+            else:
+                status = alone if alone == "accepted" else "pending"
+                added = repo.insert(self.conn, repo.NewEdge(
+                    pre, target, "prerequisite_of", PROPOSAL_CONFIDENCE, status,
+                    "ai_proposal" if status == "accepted" else None, [note]))
+                out.added += added is not None
+        for other, relation, why, url in proposal.related:
+            note = NewEvidence(kind, f"{other} {relation} {target}: {why}", 0.5, url or source)
+            links = repo.linked(self.conn, target, other)
+            for guess in [e for e in links if e.type == "prerequisite_of" and e.status == "pending"]:
+                # the model calls them related, not one before the other: settles structure's uncertain guess
+                repo.decide(self.conn, guess.id, reverse=False, accept=False, verified_by="ai_proposal", note=note)
+                links.remove(guess)
+            same = [e for e in links if e.type == "related_to"]
+            if same:
+                if _open(same[0]):
+                    repo.confirm(self.conn, same[0].id, "ai_proposal", note)
+                    out.related += 1
+            elif not [e for e in links if e.status != "rejected"]:
+                a, b = sorted((target, other))
+                out.related += repo.insert(self.conn, repo.NewEdge(
+                    a, b, "related_to", RELATED_PROPOSAL_CONFIDENCE, "accepted", "ai_proposal", [note])) is not None
+        if proposal.known:  # structure's related guesses the model did not name are hidden, as for prerequisites
+            named = {c for c, *_ in proposal.foundations} | {c for c, *_ in proposal.related}
+            for e in repo.edges_touching(self.conn, target, ("related_to",)):
+                other = e.from_concept if e.to_concept == target else e.to_concept
+                if e.verified_by == "structure" and other not in named:
+                    repo.decide(self.conn, e.id, reverse=False, accept=False, verified_by="ai_proposal",
+                                note=NewEvidence(kind, f"{other} not named as related to {target}", -0.5, source))
+                    out.hidden += 1
+        return out
+
     # -- importance (for `core`) -----------------------------------------------------------------
 
     def core_concepts(self, domain_id: str, n: int = 6) -> list[importance.Importance]:
@@ -262,6 +380,16 @@ class ConceptGraph:
 
     def stored_importance(self, domain_id: str) -> list[repo.ImportanceRow]:
         return repo.importance(self.conn, domain_id)
+
+
+def _open(edge: EdgeRow) -> bool:
+    """A link a foundation answer may settle: structure's guess, or one only a "related" answer rejected (naming
+    a foundation is the more specific answer). Links the check or the user decided are final."""
+    return edge.verified_by in (None, "structure") or (edge.verified_by == "ai_proposal" and edge.status == "rejected")
+
+
+def links_key(concept_id: str, template: str, version: int) -> str:
+    return hashlib.sha256(f"{concept_id}|{template}|v{version}".encode()).hexdigest()
 
 
 def pair_key(a: str, b: str) -> str:

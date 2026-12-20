@@ -30,13 +30,15 @@ class StyleTemplate:
     max_output_tokens: int
     rules: tuple[str, ...]
     version: int = 1
+    evidence_rules: bool = True  # False: the answer comes from the model's own knowledge (no evidence given)
 
     def system_text(self) -> str:
+        common = COMMON_RULES if self.evidence_rules else COMMON_RULES[-1:]
         lines = [
             f"You are VectorScout's `{self.command}` writer.",
             f"Tone: {self.tone}. Reading level: {self.reading_level}.",
             "Rules:",
-            *(f"- {r}" for r in (*COMMON_RULES, *self.rules)),
+            *(f"- {r}" for r in (*common, *self.rules)),
         ]
         return "\n".join(lines)
 
@@ -75,6 +77,28 @@ _TEMPLATES = [
         "Examples: probability theory / Bayes' theorem → A; BLEU / machine translation → B; "
         "k-means clustering / DBSCAN → neither.",
     ), version=3),
+    # Phase 5b. No evidence: the model answers from how the field is taught (it was competitive with trained
+    # classifiers in published work); `known: false` hands unfamiliar concepts to `links_sourced`.
+    StyleTemplate("links", "mid", "precise", "course designer", 1500, (
+        "For each AI concept, list what a learner must understand first and what is closely related, the way "
+        "the field is normally taught.",
+        "Foundations are direct: the concepts and components this one is built from or needs, typically 3 to "
+        "8 (for U-Net: convolutional neural network, skip connection, image segmentation), not broad fields it "
+        "belongs to and not distant basics.",
+        "Related concepts are typically 4 to 8: its variants, alternatives, concepts used together with it, "
+        "and methods or applications built on it; not its foundations again.",
+        "Use the usual name of each concept, as its Wikipedia article title would give it; no explanations in "
+        "the name.",
+        "If you do not recognise a concept or know it only vaguely, set known to false and leave its lists "
+        "empty; never guess.",
+    ), version=3, evidence_rules=False),
+    StyleTemplate("links_sourced", "mid", "precise", "course designer", 900, (
+        "List what a learner must understand before the concept, and what is closely related, using only what "
+        "the numbered evidence says.",
+        "Every item cites at least one evidence ID in its sources; leave out anything the evidence does not "
+        "support.",
+        "Use the usual name of each concept, as its Wikipedia article title would give it.",
+    )),
     StyleTemplate("isolate", "small", "clear and focused", "beginner", 500, (
         "Explain only the core idea of this one concept; do not introduce other concepts.",
         "Add one or two concrete examples.",

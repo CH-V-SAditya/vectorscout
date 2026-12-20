@@ -40,6 +40,10 @@ def _overview(registry: Registry) -> Output:
         Note("Not sure of a command? Type what you want in plain English, e.g. "
              "\"what do I need to know before learning RAG?\", and VectorScout proposes one.")
     )
+    out.blocks.append(
+        Note("The bottom-right corner shows the model tokens used today and the Tavily web searches used this "
+             "month (1,000 free). They are counted on this computer only; a key also used elsewhere uses more.")
+    )
     out.suggestions = ["help examples", "help combinators", "help teach"]
     return out
 

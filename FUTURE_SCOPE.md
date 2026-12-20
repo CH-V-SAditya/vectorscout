@@ -131,6 +131,12 @@ query the user's knowledge graph and learning paths.
   - The same evaluation suite (citation checks, prerequisite accuracy,
     latency) runs against the local model so quality can be compared with
     the hosted one before switching.
+- **Other web search providers (Phase 5b follow-up):** Phase 5b searches
+  the web through Tavily (PLAN.md Phase 5b, research graph). Claude's web
+  search tool ($10 per 1,000 searches) could be offered as a second search
+  node for users on the Claude provider. Gemini's Grounding with Google
+  Search stays out: its terms forbid storing or learning from results
+  (VectorScout_Development_Challenges.md §2.2).
 - **YouTube videos as a source:** the user pastes a YouTube link and the
   video becomes a concept-learning source in the knowledge graph, like a
   paper or blog post.

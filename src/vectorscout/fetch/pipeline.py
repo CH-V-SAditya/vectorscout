@@ -15,14 +15,16 @@ database write happens on the caller's thread.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from vectorscout.fetch import discovery, robots, scheduler
-from vectorscout.fetch.adapters import arxiv, feeds, hf_papers, semantic_scholar, wikidata, wikipedia, wordpress
+from vectorscout.fetch.adapters import arxiv, feeds, hf_papers, semantic_scholar, tavily, wikidata, wikipedia, wordpress
 from vectorscout.fetch.adapters.base import AdapterError, SourceDocument
 from vectorscout.fetch.http import FetchError, HttpClient
 from vectorscout.fetch.limiter import RateLimited
@@ -32,7 +34,7 @@ from vectorscout.storage.repos import fetch_state
 
 PROVIDERS = ("arxiv", "semantic_scholar")
 PROVIDER_NAMES = {"arxiv": "arXiv", "semantic_scholar": "Semantic Scholar", "wikidata": "Wikidata",
-                  "wikipedia": "Wikipedia"}
+                  "wikipedia": "Wikipedia", "tavily": "Tavily"}
 SITE_KINDS = {"rss", "atom", "wordpress"}  # websites: robots.txt applies
 BUILT_KINDS = {"arxiv_rss", "hf_daily_papers", *SITE_KINDS}
 MAX_PARALLEL_HOSTS = 4
@@ -43,6 +45,8 @@ S2_INTERVAL_MS = 3000
 S2_INTERVAL_WITH_KEY_MS = 1000
 # Wikimedia (2026): 10 requests/min without contact details in the user agent, 200/min with them.
 WIKIMEDIA_INTERVAL_MS = 6000
+TAVILY_INTERVAL_MS = 1000  # the free plan allows 100 a minute; one a second is plenty
+WEB_RESULTS = 5
 MAX_LINK_PAGES = 3  # an article with more than 1500 links is cut there (P5)
 WIKIMEDIA_INTERVAL_WITH_CONTACT_MS = 1000
 
@@ -55,6 +59,7 @@ def limit_intervals(s2_api_key: str | None, contact: str | None = None) -> dict[
         semantic_scholar.HOST: S2_INTERVAL_WITH_KEY_MS if s2_api_key else S2_INTERVAL_MS,
         wikidata.HOST: wikimedia,
         wikipedia.HOST: wikimedia,
+        tavily.HOST: TAVILY_INTERVAL_MS,
     }
 
 
@@ -128,10 +133,13 @@ def _wait(ms: int) -> str:
 
 class FetchPipeline:
     def __init__(self, http: HttpClient, db: Database, *, s2_api_key: str | None = None,
+                 tavily_api_key: str | None = None, usage: Callable[..., None] | None = None,
                  now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
         self.http = http
         self.db = db
         self.s2_api_key = s2_api_key
+        self._tavily_api_key = tavily_api_key
+        self.usage = usage  # each search is logged as one credit (the shell's usage display)
         self.now = now
         self._pool: ThreadPoolExecutor | None = None  # reused threads keep one limiter connection each
 
@@ -214,6 +222,32 @@ class FetchPipeline:
                     break
                 params = {**params, **cont}
         return entity, titles, intro
+
+    def wikipedia_intro(self, title: str) -> str:
+        """The lead of a Wikipedia article as plain text (one request)."""
+        params = {**wikipedia.links_params(title), "prop": "extracts"}
+        _, lead, _ = wikipedia.parse_links(self.http.get(wikipedia.API_URL, params=params,
+                                                         max_wait_ms=WIKIMEDIA_INTERVAL_MS + 2_000).text)
+        return lead
+
+    @property
+    def can_search_web(self) -> bool:
+        return bool(self._tavily_api_key)
+
+    def search_web(self, query: str, max_results: int = WEB_RESULTS, *,
+                   exclude_wikipedia: bool = True) -> list[tavily.WebResult]:
+        """One Tavily basic search (one credit). Raises FetchError (with the status) or RateLimited."""
+        if not self._tavily_api_key:
+            return []
+        body = tavily.search_body(query, max_results, exclude_wikipedia=exclude_wikipedia)
+        started = time.perf_counter()
+        res = self.http.post(tavily.SEARCH_URL, json=body,
+                             headers=tavily.headers(self._tavily_api_key), max_wait_ms=TAVILY_INTERVAL_MS + 5_000)
+        if self.usage is not None:
+            with suppress(Exception):  # the log must never break a search
+                self.usage(command="search_web", status="ok", model=tavily.SEARCH_MODEL,
+                           latency_ms=int((time.perf_counter() - started) * 1000))
+        return tavily.parse_search(res.text)
 
     def _executor(self) -> ThreadPoolExecutor:
         if self._pool is None:

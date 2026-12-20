@@ -16,6 +16,7 @@ The weights were set by the evaluation in tests/eval (precision first: a wrong
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
@@ -75,6 +76,17 @@ def linked_by(evidence: Mapping[str, ConceptEvidence]) -> dict[str, frozenset[st
         for target in ev.links:
             index.setdefault(target, set()).add(ev.id)
     return {k: frozenset(v) for k, v in index.items()}
+
+
+def wlm(a: str, b: str, index: LinkedBy, total: int) -> float:
+    """Wikipedia Link-based Measure (Milne & Witten, 2008): 0–1, how much the articles linking to A and to B
+    overlap, over `total` articles (here the bundled concepts, so it only ranks; it is weak on its own)."""
+    in_a, in_b = index.get(a, frozenset()), index.get(b, frozenset())
+    common = len(in_a & in_b)
+    if not common or total <= min(len(in_a), len(in_b)):
+        return 0.0
+    big, small = max(len(in_a), len(in_b)), min(len(in_a), len(in_b))
+    return max(0.0, 1 - (math.log(big) - math.log(common)) / (math.log(total) - math.log(small)))
 
 
 def refd(a: ConceptEvidence, b: ConceptEvidence, evidence: Mapping[str, ConceptEvidence],
@@ -157,7 +169,12 @@ def score_pair(a: ConceptEvidence, b: ConceptEvidence, evidence: Mapping[str, Co
 # -- every link for a set of concepts ------------------------------------------------------
 
 HIERARCHY = {"subclass_of": "subclass_of", "instance_of": "subclass_of", "part_of": "part_of"}
-RELATED_CONFIDENCE = 0.8  # only pairs whose articles link each other (a one-way link says little)
+# Related without AI: pairs whose articles link each other, only each concept's 2 closest by WLM (kept if
+# either side ranks the other). Measured on tests/eval/gold/related.json with the concepts that build on it:
+# every mutual link (74 a concept) P 0.05 R 0.63; top 2 P 0.25 R 0.20 (top 3 and 5 and "both sides" no better).
+# Weak either way: the AI proposals (P 0.74 for related) replace these for any concept they cover.
+RELATED_PER_CONCEPT = 2
+SCORING_VERSION = 2  # bump when a rule here changes: stored graphs are rebuilt from the bundle
 
 
 def build_edges(evidence: Mapping[str, ConceptEvidence], url: UrlOf, only: Iterable[str] | None = None
@@ -168,6 +185,7 @@ def build_edges(evidence: Mapping[str, ConceptEvidence], url: UrlOf, only: Itera
     wanted = set(only) if only is not None else None
     index = linked_by(evidence)
     edges: list[NewEdge] = []
+    mutual: dict[str, list[tuple[float, str]]] = {}
     for a, b in sorted(pairs(evidence, wanted)):
         ea, eb = evidence[a], evidence[b]
         scored = score_pair(ea, eb, evidence, url, index=index)
@@ -175,10 +193,11 @@ def build_edges(evidence: Mapping[str, ConceptEvidence], url: UrlOf, only: Itera
             edges.append(NewEdge(scored.pre, scored.post, "prerequisite_of", scored.confidence, scored.status,
                                  "structure" if scored.status == "accepted" else None,
                                  [NewEvidence(s.kind, s.detail, s.weight, s.source_url) for s in scored.signals]))
-        elif a in eb.links and b in ea.links:  # each article links the other: related
-            edges.append(NewEdge(a, b, "related_to", RELATED_CONFIDENCE, "accepted", "structure",
-                                 [NewEvidence("wikipedia_link", f"{a} and {b} link each other", 0.0,
-                                              url(a, "wikipedia"))]))
+        elif a in eb.links and b in ea.links:  # each article links the other: maybe related
+            score = wlm(a, b, index, len(evidence))
+            mutual.setdefault(a, []).append((score, b))
+            mutual.setdefault(b, []).append((score, a))
+    edges += _related(mutual, wanted, url)
     for ev in evidence.values():
         if wanted is not None and ev.id not in wanted and not any(
                 t in wanted for r in ("subclass_of", "instance_of", "part_of", "has_part") for t in ev.targets(r)):
@@ -191,6 +210,20 @@ def build_edges(evidence: Mapping[str, ConceptEvidence], url: UrlOf, only: Itera
             if part in evidence:
                 edges.append(_structural(part, ev.id, "part_of", "has_part", url, stated_by=ev.id))
     return _break_cycles(_dedupe(edges))
+
+
+def _related(mutual: Mapping[str, list[tuple[float, str]]], wanted: set[str] | None, url: UrlOf) -> list[NewEdge]:
+    """Each concept's closest mutually linked concepts (by WLM) become `related_to` links, stored once per pair."""
+    best: dict[tuple[str, str], float] = {}
+    for concept, scored in mutual.items():
+        if wanted is not None and concept not in wanted:
+            continue
+        for score, other in sorted(scored, key=lambda s: (-s[0], s[1]))[:RELATED_PER_CONCEPT]:
+            best[tuple(sorted((concept, other)))] = score
+    return [NewEdge(a, b, "related_to", round(min(max(score, 0.05), 1.0), 3), "accepted", "structure",
+                    [NewEvidence("wikipedia_link", f"{a} and {b} link each other; link overlap {score:.2f}", 0.0,
+                                 url(a, "wikipedia"))])
+            for (a, b), score in sorted(best.items())]
 
 
 def _structural(child: str, parent: str, type_: str, relation: str, url: UrlOf, stated_by: str | None = None

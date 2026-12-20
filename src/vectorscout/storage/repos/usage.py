@@ -26,3 +26,19 @@ def record(
 
 def rows(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     return list(conn.execute("SELECT * FROM usage_log ORDER BY id"))
+
+
+SEARCH_MODEL = "tavily-basic"  # one row per Tavily search (one credit); no tokens (= tavily.SEARCH_MODEL)
+
+
+def tokens_since(conn: sqlite3.Connection, since: str) -> int:
+    """Model input + output tokens logged since `since` (UTC, the table's timestamp format)."""
+    row = conn.execute("SELECT COALESCE(SUM(input_tokens + output_tokens), 0) FROM usage_log "
+                       "WHERE created_at >= ? AND model IS NOT NULL AND model != ?", (since, SEARCH_MODEL)).fetchone()
+    return int(row[0])
+
+
+def searches_since(conn: sqlite3.Connection, since: str) -> int:
+    row = conn.execute("SELECT count(*) FROM usage_log WHERE created_at >= ? AND model = ? AND status = 'ok'",
+                       (since, SEARCH_MODEL)).fetchone()
+    return int(row[0])

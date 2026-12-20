@@ -27,7 +27,7 @@ Each research path is a separate workspace.
 | Interface | One interactive CLI shell. No chat mode in the MVP: plain-English input is translated into commands, and every output suggests next steps (§3.10). A chat interface belongs to the later web frontend (see `FUTURE_SCOPE.md`) |
 | Language | Python |
 | AI model | Hosted API behind one provider-neutral client: Gemini by default, Claude as an option (Ollama later) |
-| Orchestration | Fixed **workflows** in plain Python, not autonomous agents; no LangChain or LangGraph (see §5) |
+| Orchestration | Fixed **workflows** in plain Python; one bounded **LangGraph** graph for concept web research (Tavily + Gemini, our own nodes, no LangChain wrappers; see §5) |
 | Information sources | Papers and blogs in the MVP; videos and MCP connectors later. Every item is a generic *source document* with a type |
 | How blogs are read | Open machine-readable endpoints (RSS/Atom XML, WordPress REST API, XML sitemaps); never HTML scraping in the MVP |
 | Fetching etiquette | Every external request goes through one rate-limited fetch pipeline that follows each provider's published limits (§4) |
@@ -64,7 +64,8 @@ Confirmed.
 | Testing | **pytest**, httpx's `MockTransport`, **pytest-benchmark** | Unit, API, latency and citation tests |
 | Code quality | **ruff** | Linting and formatting |
 
-**Not used, on purpose:** LangChain, LangGraph or any agent framework (§5); a
+**Not used, on purpose:** LangChain's model, tool and retriever wrappers, and
+open-ended agents (§5; LangGraph runs only the bounded research graph); a
 separate vector or graph database server; web scrapers. Each can be added
 later only if a measured need appears.
 
@@ -481,6 +482,25 @@ concept) and refreshed when new sources about that concept arrive. Asking
 `learn RAG` a second time, in any path, costs nothing; `teach RAG` reuses
 any lessons already generated.
 
+**Usage display:** the right end of the shell's bottom toolbar always shows
+what this machine has used, for example
+`Gemini 48.2k tok today · Tavily 37/1000 this month`; the syntax hint keeps
+the left side.
+
+- **Model tokens:** input plus output tokens from `usage_log` since local
+  midnight. The label names the active provider (Gemini or Claude).
+- **Tavily searches:** this calendar month's searches against the free
+  allowance (1,000 credits; one basic search is one credit). Each search is
+  written to `usage_log` (model `tavily-basic`, no tokens), because
+  `fetch_log` is pruned after 30 days.
+- **Missing keys:** the Tavily part reads `Tavily off` when no key is set,
+  and the model part reads `AI off` when no AI key is set.
+- **Counts are local:** they cover only this installation. Neither Google
+  nor Tavily is asked, so the display costs nothing; a key shared with
+  other tools uses more than it shows. Help says this.
+- **Speed:** the toolbar reads one cached pair of numbers, refreshed after
+  each command, not on every keystroke.
+
 ## 4. Data fetching pipeline
 
 One pipeline handles **every** external request: feeds, paper APIs,
@@ -582,8 +602,11 @@ DeepLearning.AI's The Batch. These stay out of the MVP; see `FUTURE_SCOPE.md`
 
 ## 5. Workflows, not agents
 
-**Decision: VectorScout uses fixed workflows written in plain Python. It does
-not use autonomous agents, LangChain or LangGraph.**
+**Decision: VectorScout uses fixed workflows written in plain Python, and no
+open-ended agents. One exception, decided 2026-12-20: concept web research
+(Phase 5b) runs as a small LangGraph graph whose nodes are our own functions,
+with hard limits on searches and model calls. LangChain's wrappers are not
+used anywhere.**
 
 - **Workflow vs agent.** In a workflow the code decides the steps; the AI
   model fills in one step. In an agent the model decides which step comes
@@ -608,6 +631,20 @@ not use autonomous agents, LangChain or LangGraph.**
     control cost and check citations.
   - Both add large dependencies that change often, to replace about a
     hundred lines of our own code.
+- **The research graph exception.** Researching a concept has a real
+  branch: search, let the model propose links from the results, and search
+  once more with a better query if the results were weak. The user chose
+  LangGraph for this step. To keep §3.13's cost rules:
+  - Nodes call VectorScout's own Tavily adapter and AI client, so every
+    prompt, token count and citation check is the same as elsewhere; no
+    LangChain chat models, tools or retrievers.
+  - The route between nodes is decided by code from the results (how many
+    cited, resolvable links came back), not by the model choosing tools.
+  - At most 2 searches and 2 model calls per concept, and a recursion
+    limit on the graph; the answer is cached for good in `ai_decisions`.
+  - No checkpointer: the graph runs in memory inside one command.
+  - Dependency: `langgraph` only. Whatever it pulls in (for example
+    `langchain-core`) is checked at install and not imported by our code.
 - **Where an agent might be worth it later:** `whatif` and `expand`, where
   the next search depends on what the last one found. If evaluation shows a
   fixed workflow misses related work there, add one **bounded** tool-use loop
@@ -654,7 +691,8 @@ everything together.
   `foundation`, `teach` and `doc` diagrams) run in memory on the relevant
   subgraph (plain Python since Phase 5; NetworkX was not needed).
 - Links come from structure (Wikidata, Wikipedia: Phase 5) and from one
-  web-search AI call per concept (Phase 5b), combined.
+  batched AI proposal call (Phase 5b), combined; web research only from
+  VectorScout's own sources, for concepts the model does not know.
 - If the graph outgrows SQLite, or multi-user hosting arrives, the same
   node/edge model moves to a graph database behind the Knowledge API without
   changing the commands.
@@ -820,80 +858,148 @@ Phases 9–11 complete the MVP.
 - Latency: cold build and cached lookup.
 - Citation: every link has a source and confidence.
 
-### Phase 5b: AI-researched concept links
+### Phase 5b: AI-proposed concept links (hybrid)
 
-Added 2026-12-20 at the user's request, after Phase 5's evaluation: links
-from structure alone found 13 % of the hand-labelled prerequisites (45 %
-with the AI check), and nothing found links that no Wikipedia lead names
-(positional encoding and softmax before the transformer). Related concepts
-were not measured at all.
+Added 2026-12-20 after Phase 5's evaluation, revised the same day after a
+literature search (PROGRESS.md log). Structure alone found 13 % of the
+hand-labelled prerequisites (45 % with the AI check), and nothing finds a
+link that no Wikipedia lead names (positional encoding and softmax before
+the transformer). Published work agrees that an LLM asked directly is
+competitive with trained prerequisite classifiers (arXiv 2402.14293), and
+that adding retrieved text did not reliably help for well-known concepts.
 
-**Idea.** For each concept, one AI call with web search (Gemini: Grounding
-with Google Search; Claude: the web search tool) researches what the
-concept is and returns its foundational concepts and its related concepts,
-each with the reason and the web pages it came from. This is one call per
-concept, not an agent: the provider runs the searches inside the call.
+**Decision: a hybrid.** Structure proposes and sets direction (Phase 5),
+the model proposes what structure cannot see, and the two are combined.
+Web research (Tavily search combined with Gemini, see step 4) is for
+concepts the model does not know, and for known concepts only if the
+evaluation shows it raises F1.
 
-**Steps (a workflow, per concept, once):**
+**Steps (a workflow, on the first `prerequisites` use of a concept):**
 
-1. *Research call* (mid tier, web search on). Input: the concept's name,
-   description and Wikipedia URL, and the candidates the structural graph
-   already has (so the model confirms or rejects them as well as adding).
-   Output schema: a one-line definition; up to 8 foundational concepts
-   (name, why it is needed, kind: theory / technique / component); up to 10
-   related concepts (name, relation: part of, variant of, used with,
-   alternative to, applied in, why); all with their source pages.
-2. *Sources* come only from the provider's grounding metadata (the pages it
-   actually searched), never from URLs the model writes. Gemini 3 has a
-   reported issue where grounding metadata is empty when structured output
-   is on; if that happens, the call is split in two: a grounded call
-   answering in text, then a cheap ungrounded call that turns the text
-   into the schema. Measured before choosing.
-3. *Names to concepts* through the existing dictionary (exact, plural,
-   fuzzy); unknown names are looked up on Wikidata (Phase 3); still unknown
-   but named on a source page → a provisional concept backed by that page.
-4. *Combine with structure:* AI and structure agree → accepted, high
-   confidence; AI alone, with a source page → accepted, marked
-   `ai_research`; structure alone → stays pending (the Phase 5 check, or
-   dropped if the research call rejected it). Directions are checked for
-   cycles; a contradiction ("A before B" and "B before A") becomes pending.
-5. *Cache forever* (shared by all paths); `foundation --refresh` redoes one
-   concept.
+1. *Proposal call* (mid tier, no web search, one call a run): for the
+   concept and up to 5 of its direct prerequisites not yet proposed, the
+   model lists up to 8 concepts a learner must understand first (direct
+   ones, most important first, each with a reason) and up to 8 closely
+   related concepts (relation: part of, variant of, used with, alternative
+   to, applied in). It says `known: false` for a concept it does not
+   recognise, and then lists nothing.
+2. *Names to concepts* through the dictionary (exact, singular, close
+   spelling), no network. Names it cannot place are kept with the cached
+   answer, not guessed.
+3. *Combine with structure:*
+   - AI and structure agree → accepted, marked `ai_proposal`.
+   - AI alone → accepted with confidence 0.6, marked `ai_proposal`.
+   - AI names the reverse of a structural link → the link is reversed (the
+     model decides the direction, as the check would).
+   - Structure alone → stays pending and unshown; the check is not asked
+     about a concept that has a proposal (measured: it lowered precision
+     from 0.70 to 0.43). Concepts without one are checked as in Phase 5.
+   - Links already decided by the check or the user are never overruled.
+   - Related concepts → `related_to` links, the relation kept as evidence;
+     an uncertain prerequisite guess between the two is rejected.
+4. *Research graph* (LangGraph, our own nodes; §5): for a concept the
+   model does not know (`known: false`, typically very new), and only when
+   a Tavily key is set (`key set tavily`, Phase 11):
+   - `search`: one Tavily basic search (one credit, 5 results, Wikipedia
+     excluded because its lead is fetched separately).
+   - `propose`: one mid-tier call with the Wikipedia lead, the search
+     results and up to 4 stored papers or posts as numbered evidence, and
+     the normal citation rules; an item without a valid citation is dropped.
+   - `judge` (code, no model): fewer than 3 cited links that resolve to
+     dictionary concepts counts as weak.
+   - `refine` (code): a weak first round searches once more with a
+     narrower query (the concept plus "prerequisites", or the names that
+     did not resolve), then `propose` runs again over both result sets.
+   - `combine`: links from both rounds are merged; a link found in both,
+     or that also matches the model's own proposal or the structure, gets
+     the higher confidence, and the cited page is kept as the source.
+   - Without a Tavily key the graph runs only `propose` over the Wikipedia
+     lead and stored sources (as built in step 1). With no evidence at all,
+     the structural graph stands.
+   - Known concepts: the live evaluation compares structure + proposals
+     (F1 0.61) against the same plus the research graph on all 50 gold
+     concepts (about 50–100 credits). It runs for known concepts only if
+     F1 rises. Giving the model the full Wikipedia article lowered F1 to
+     0.49 (PROGRESS log), so this is not assumed.
+   - **Wikipedia or not (the user's rule, 2026-12-20):** if Tavily + Gemini
+     gives higher precision than the Wikipedia-based setup, Wikipedia is
+     dropped. The same evaluation (prerequisites and related, 50 gold
+     concepts) scores these setups:
 
-**When it runs:** lazily, the first time `foundation`, `jargon`, `core`,
-`teach` or `compare` needs a concept. Optionally, a maintainer script
-researches the bundled concepts once and ships the result (about 550 calls;
-see cost), so the common concepts are instant and free for every user.
-Without an AI key, the structural graph from Phase 5 is shown, as now.
+     | Setup | Wikipedia used for |
+     | --- | --- |
+     | A. Structure + proposals (shipped) | links, leads, research lead |
+     | B. A + research graph with the Wikipedia lead | the same |
+     | C. Structure + proposals + research graph, Tavily only (wikipedia.org not excluded from search) | links and leads, not the research lead |
+     | D. Proposals + research graph, Tavily only, no structure | nothing |
 
-**Cost and limits (to confirm on the user's key before building):** Gemini
-3.x grounding: 5,000 grounded requests a month free, then $14 per 1,000;
-plus tokens (about 2–4k in, 600 out per concept on the mid tier). So about
-$0.015–0.02 per concept after the free allowance, once per concept. Claude
-web search: $10 per 1,000 searches plus tokens. A free-tier Gemini key may
-have a lower daily grounding limit; on 429 the structural graph is shown
-and the research is retried on next use.
+     - **C beats B:** research stops fetching the Wikipedia lead.
+     - **D beats A, B and C:** structure stops using Wikipedia as well. The
+       Wikipedia link and lead evidence leaves the bundled graph, and with
+       it the WLM relatedness built on it. A new concept is built from
+       Wikidata and the research graph alone.
+     - **Kept either way:** Wikidata, which supplies the concept IDs, labels,
+       aliases and statements.
+     - **The dictionary:** it uses Wikipedia article titles and link counts
+       for name resolution and importance. If D wins, the plan is revised
+       for those before they are removed; nothing is removed blind.
+     - **Recall and F1** are reported next to precision, so the trade-off is
+       visible when the rule is applied.
+     - **Result (2026-12-20; 109 Tavily searches, 109 mid-tier calls):**
 
-**Latency:** a grounded call takes several seconds; `foundation` on a new
-concept shows the structural graph at once and fills in when the research
-returns (budget stays < 10 s with progress).
+       | Setup | P | R | F1 | Related F1 |
+       | --- | --- | --- | --- | --- |
+       | A | 0.71 | 0.54 | 0.61 | 0.47 |
+       | B | 0.60 | 0.62 | 0.61 | 0.45 |
+       | C | 0.59 | 0.62 | 0.60 | 0.44 |
+       | D | 0.61 | 0.61 | 0.61 | 0.41 |
+
+       Tavily + Gemini did not give higher precision (C 0.59 against B
+       0.60; D 0.61 against A 0.71), so **Wikipedia stays**. Research also
+       lowers precision on known concepts for the same F1, so it stays
+       **only for concepts the model does not know**, as built. Why: the
+       links that research adds beyond the model's own proposal are 29 %
+       precise. Links that both name are 93 % precise (R 0.32), a possible
+       "confirmed" marker for later.
+5. *Cache forever*, per concept and template version (`ai_decisions`).
+
+**Not used:** Gemini's Grounding with Google Search. Its terms forbid
+storing, analysing or learning from grounded results and building an index
+or database from them, and they require Google's Search Suggestions widget
+(VectorScout_Development_Challenges.md §2.2). Tavily's terms allow this use.
+LectureBank has no stated licence, so it is not bundled.
+
+**Second step: relatedness.** *As built:* the Wikipedia Link-based Measure
+(Milne & Witten 2008) over the bundled in-links only ranks: it was weak on its
+own (precision 0.13 for each concept's top 5). Structural `related_to` links
+are now each concept's 2 closest mutual links by that measure (652 links
+instead of 9,047); a concept with a proposal shows the model's related
+concepts instead, and structure's unnamed guesses are hidden. Measured
+against a related-concepts gold set (39 concepts, 222 links, drafted by
+Claude) with the concepts that build on each one: every mutual link P 0.05
+R 0.63; structure now P 0.25 R 0.20; with proposals P 0.52 R 0.43.
+
+**Cost:** one mid-tier call (about 1–1.5k tokens in, 1.5k out) per six
+concepts, once; a second call only for unknown concepts. Answers are shared
+by all paths. Research: at most 2 Tavily credits and 2 calls per researched
+concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 
 #### Tests
 
-- Unit: schema rules (limits, kinds, relations), name resolution, combining
-  with structure, contradictions and cycles, sources only from grounding
-  metadata (a model-written URL is rejected), cache and refresh, fallback
-  without AI or on 429.
-- API: recorded grounded responses from Gemini and Claude (with and without
-  grounding metadata).
-- Evaluation: the reviewed gold set for foundations (54 concepts) and a new
-  gold set for related concepts (about 30 concepts); precision and recall
-  for structure alone, research alone and combined. Target: precision ≥ 0.8
-  and recall ≥ 0.7 for foundations, checked by hand where the gold set is
-  silent.
-- Latency: research call, and the cached read.
-- Citation: every AI-researched link has at least one source page from the
-  grounding metadata; a link without one is not stored.
+- Unit: schema limits, name resolution, every combining rule, decided links
+  untouched, reinstall keeps AI-proposed links, cache and template version,
+  unknown concepts (with and without evidence, uncited items dropped).
+- API: recorded proposal replies (Gemini and Claude shapes).
+- Evaluation (live, about 10 calls): on the gold set, proposals alone,
+  structure + proposals, and + the check; targets precision ≥ 0.6 and
+  recall ≥ 0.6 for direct prerequisites. Related concepts in step two.
+- Latency: the cached read stays < 50 ms.
+- Citation: every link has evidence; researched links cite a source page.
+- Research graph: each route (strong first round; weak then refined; no
+  key; search error or used-up plan) with recorded Tavily replies; never
+  more than 2 searches or 2 calls; the key never appears in a URL or log.
+- Usage display (§3.13): token and search counts, `off` states, refreshed
+  only after a command.
 
 ### Phase 6: `foundation`, `core` and `jargon`
 
@@ -988,12 +1094,18 @@ returns (budget stays < 10 s with progress).
   (the same place future connectors keep credentials); `.env` keys still
   work as an override. When this ships, the development key is removed from
   the repo's `.env`.
+- **Web search key:** the same command sets the search provider's key:
+  `key set tavily` (env `TAVILY_API_KEY` as the override), `key remove
+  tavily`, and `key status` lists it next to the model keys. Without it,
+  concept research runs without web search (structure, model knowledge and
+  the Wikipedia intro), and `key status` says search is off. Each user
+  brings their own Tavily key (free tier: 1,000 searches a month).
 
 #### Tests
 
 - The full suite plus an end-to-end scripted research session.
 - The key command never prints or logs the key; status shows only whether a
-  key is set and which provider is active.
+  key is set and which provider is active, and whether web search is on.
 
 ## 10. Latency budgets (initial targets, to be measured and adjusted)
 
@@ -1021,8 +1133,8 @@ returns (budget stays < 10 s with progress).
 - Anthropic and The Batch have no feed at the usual paths: leave them out,
   or use the scraping fallback after the MVP.
 - Exact default depth for `teach` after the first user tests.
-- Phase 5b: whether to research the ~550 bundled concepts once with the
-  maintainer's key and ship the result, or research every concept lazily on
-  each user's key; and whether grounding metadata arrives with structured
-  output on the chosen Gemini model.
+- LectureBank as a second evaluation set: no licence found; only usable
+  locally, never committed, unless its authors confirm one.
+- Phase 5b: whether to precompute proposals for the ~550 bundled concepts
+  with the maintainer's key and ship them (about 95 calls).
 

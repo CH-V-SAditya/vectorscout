@@ -26,6 +26,7 @@ import pytest
 from vectorscout.knowledge.graph import candidates, scoring
 
 GOLD = Path(__file__).parent / "gold" / "prerequisites.json"
+RELATED = Path(__file__).parent / "gold" / "related.json"
 WIKIDATA = {"wikidata_subclass", "wikidata_instance", "wikidata_part_of", "wikidata_based_on", "wikidata_uses",
             "wikidata_facet"}
 VARIANTS: dict[str, set[str] | None] = {
@@ -63,6 +64,24 @@ def url(concept_id: str, kind: str) -> str:
 def gold() -> dict[str, set[str]]:
     data = json.loads(GOLD.read_text(encoding="utf-8"))
     return {c["id"]: {p["id"] for p in c["prerequisites"]} for c in data["concepts"]}
+
+
+def gold_related() -> dict[str, set[str]]:
+    """Phase 5b: concepts a learner exploring each concept should also see (not its prerequisites)."""
+    data = json.loads(RELATED.read_text(encoding="utf-8"))
+    return {c["id"]: {r["id"] for r in c["related"]} for c in data["concepts"]}
+
+
+def related_score(neighbours, labels: dict[str, set[str]]) -> Score:
+    """`neighbours(concept)` → the concepts shown as related (what `jargon` lists: related links and the concepts
+    that build on it)."""
+    total = Score(0, 0, 0)
+    for concept, wanted in labels.items():
+        found = set(neighbours(concept)) - {concept}
+        total.predicted += len(found)
+        total.gold += len(wanted)
+        total.hits += len(found & wanted)
+    return total
 
 
 def predict(evidence, kinds: set[str] | None, statuses: set[str]) -> list[tuple[str, str]]:
@@ -152,7 +171,35 @@ def test_the_ai_check_has_enough_to_work_with(results):
     assert results[("combined", "+ pending")].recall >= 0.4
 
 
+def structural_related() -> Score:
+    _, evidence = candidates.load_bundle()
+    edges = scoring.build_edges(evidence, url)
+    near: dict[str, set[str]] = defaultdict(set)
+    for e in edges:
+        if e.type == "related_to":
+            near[e.from_concept].add(e.to_concept)
+            near[e.to_concept].add(e.from_concept)
+        elif e.type == "prerequisite_of" and e.status == "accepted":
+            near[e.from_concept].add(e.to_concept)  # builds on it
+    return related_score(lambda c: near[c], gold_related())
+
+
+def test_related_gold_set_is_bundled_and_disjoint_from_prerequisites():
+    _, evidence = candidates.load_bundle()
+    pre, rel = gold(), gold_related()
+    assert len(rel) >= 30 and all(c in evidence and r <= set(evidence) for c, r in rel.items())
+    assert all(not (r & pre.get(c, set())) for c, r in rel.items())
+
+
+def test_structural_related_links_are_few_and_better_than_every_mutual_link():
+    s = structural_related()
+    # Measured 2026-12-20: every mutual link P 0.05 R 0.63; each concept's two closest by WLM P 0.25 R 0.20.
+    assert s.precision >= 0.2 and s.predicted <= 10 * len(gold_related()), (s.precision, s.predicted)
+
+
 if __name__ == "__main__":
+    s = structural_related()
+    print(f"related, structure only: shown {s.predicted} hits {s.hits} P {s.precision:.2f} R {s.recall:.2f}")
     rows = evaluate()
     print(f"{'source':24} {'links':12} {'shown':>6} {'gold':>5} {'hits':>5} {'P':>6} {'R':>6} {'F1':>6}")
     for (name, kind), s in rows.items():
@@ -219,3 +266,222 @@ def ai_checked(home: Path) -> tuple[Score, Score]:
         return before, score(shown(), labels)
     finally:
         db.close()
+
+
+# -- Phase 5b: AI-proposed links (live) ------------------------------------------------------------
+
+
+@pytest.mark.skipif(os.environ.get("VECTORSCOUT_LIVE") != "1",
+                    reason="live: proposals for the gold concepts (~9 mid-tier calls; the check too with EVAL_CHECK=1)")
+def test_live_proposals_raise_recall(tmp_path):
+    rows = proposals_scored(tmp_path)
+    for name, s in rows.items():
+        print(f"{name:34} shown {s.predicted:4d} hits {s.hits:4d} P {s.precision:.2f} R {s.recall:.2f} F1 {s.f1:.2f}")
+    # Measured 2026-12-20 (Gemini 3.6 Flash, mid tier): structure P 0.68 R 0.13; proposals alone P 0.76 R 0.49;
+    # structure + proposals P 0.70 R 0.48; the check on top of that P 0.43 R 0.59, so the workflow skips the
+    # check for proposed concepts (PROGRESS.md).
+    shipped = rows["structure + proposals"]
+    assert shipped.recall >= rows["structure (accepted)"].recall + 0.25 and shipped.precision >= 0.6
+    related = rows["related: structure + proposals"]
+    assert related.precision >= 0.4 and related.recall >= structural_related().recall
+
+
+def proposals_scored(home: Path) -> dict[str, Score]:
+    """Propose links for every gold concept (or reuse the answers saved in VECTORSCOUT_EVAL_PROPOSALS), combine
+    them with the installed graph, then run the check; score each stage on direct prerequisites."""
+    from dataclasses import replace
+
+    from vectorscout.ai.client import AIClient
+    from vectorscout.config import load_settings
+    from vectorscout.knowledge.api import KnowledgeAPI
+    from vectorscout.knowledge.graph.store import Proposal
+    from vectorscout.storage.db import Database
+    from vectorscout.storage.repos import graph as repo
+    from vectorscout.workflows.graph import CHECK_BATCH, PROPOSE_BATCH, GraphWorkflow
+
+    from conftest import HashingEmbedder
+
+    settings = replace(load_settings(), home=home)
+    db = Database(home / "v.db")
+    try:
+        kb = KnowledgeAPI(db, HashingEmbedder())
+        kb.graph.ensure()
+        labels = {k: v for k, v in gold().items() if k in kb.graph.bundle()}
+        flow = GraphWorkflow(kb, None, AIClient(settings))
+
+        def shown() -> list[tuple[str, str]]:
+            return [(e.from_concept, e.to_concept) for e in repo.edges_of_type(db.conn, "prerequisite_of")]
+
+        out = {"structure (accepted)": score(shown(), labels)}
+        saved = os.environ.get("VECTORSCOUT_EVAL_PROPOSALS")
+        if saved and Path(saved).exists():
+            data = json.loads(Path(saved).read_text(encoding="utf-8"))
+            props = [Proposal.from_json(cid, p) for cid, p in data["proposals"].items()]
+            model = data["model"]
+        else:
+            ids = sorted(labels)
+            props, model = [], ""
+            for start in range(0, len(ids), PROPOSE_BATCH):
+                batch, model = flow.propose(ids[start:start + PROPOSE_BATCH])
+                props += batch
+            if saved:
+                Path(saved).write_text(json.dumps({"model": model, "proposals": {
+                    p.concept_id: p.to_json() for p in props}}, indent=1), encoding="utf-8")
+        alone = [(f, p.concept_id) for p in props for f, _, _ in p.foundations]
+        out["proposals alone"] = score(alone, labels)
+        unknown = sum(not p.known for p in props)
+        unresolved = sum(len(p.unresolved) for p in props)
+        print(f"\n{len(props)} concepts proposed with {model}; {unknown} unknown; {unresolved} names unresolved")
+        structural = set(shown())
+        for p in props:
+            flow.graph.apply_proposal(p, f"ai:{model}")
+        out["structure + proposals"] = score(shown(), labels)
+        related_labels = gold_related()
+        out["related: structure + proposals"] = related_score(lambda c: kb.graph.relations(c)["related"],
+                                                              related_labels)
+        new = [(a, b) for a, b in shown() if (a, b) not in structural]
+        hits = sum(a in labels.get(b, ()) for a, b in new if b in labels)
+        print(f"links only the model named: {len(new)}, of which in the gold set: {hits}")
+        if os.environ.get("VECTORSCOUT_EVAL_CHECK") != "1":  # the comparison with the check costs ~15 calls
+            return out
+        pairs = {pp.edge_id: pp for c in labels for pp in kb.graph.pending_pairs(c, depth=1)}
+        todo = list(pairs.values())
+        for start in range(0, len(todo), CHECK_BATCH):
+            batch = todo[start:start + CHECK_BATCH]
+            answers, check_model = flow.decide(batch)
+            for pair in batch:
+                kb.graph.apply_check(pair, answers[pair.edge_id], check_model)
+        print(f"{len(todo)} uncertain links checked")
+        out["+ the check as well (not shipped)"] = score(shown(), labels)
+        return out
+    finally:
+        db.close()
+
+
+# -- Phase 5b: the research graph and Wikipedia (live; PLAN.md Phase 5b step 4, setups A–D) ---------------
+
+
+@pytest.mark.skipif(os.environ.get("VECTORSCOUT_LIVE") != "1" or not os.environ.get("VECTORSCOUT_EVAL_PROPOSALS"),
+                    reason="live: the research graph on every gold concept, twice (≤ 200 Tavily credits and "
+                           "≤ 200 mid-tier calls; reuses saved proposals and answers)")
+def test_live_research_setups(tmp_path):
+    rows = research_scored(tmp_path)
+    print()
+    for name, (pre, rel) in rows.items():
+        print(f"{name:46} P {pre.precision:.2f} R {pre.recall:.2f} F1 {pre.f1:.2f} | related "
+              f"P {rel.precision:.2f} R {rel.recall:.2f} F1 {rel.f1:.2f}")
+    # Measured 2026-12-20 (Gemini 3.6 Flash, Tavily basic; 109 searches, 109 calls): A P 0.71 R 0.54 F1 0.61;
+    # B P 0.60 R 0.62 F1 0.61; C P 0.59 R 0.62 F1 0.60; D P 0.61 R 0.61 F1 0.61. Tavily did not raise precision,
+    # so Wikipedia stays and known concepts are not researched (PLAN.md Phase 5b step 4).
+    assert all(pre.predicted for pre, _ in rows.values())
+    shipped, tavily_only = rows["A. structure + proposals (shipped)"][0], rows["C. A + research, Tavily only"][0]
+    assert tavily_only.recall >= shipped.recall, "research adds links"
+
+
+def research_scored(home: Path) -> dict[str, tuple[Score, Score]]:
+    """Setups A–D on direct prerequisites and related concepts. Research answers are saved next to the proposals
+    (VECTORSCOUT_EVAL_RESEARCH, default: <proposals>.research.json) and reused, so a rerun is free."""
+    import time
+    from dataclasses import replace
+
+    from vectorscout.ai.client import AIClient
+    from vectorscout.config import load_settings
+    from vectorscout.fetch.http import HttpClient
+    from vectorscout.fetch.limiter import HostLimiter
+    from vectorscout.fetch.pipeline import FetchPipeline, limit_intervals
+    from vectorscout.knowledge.api import KnowledgeAPI
+    from vectorscout.knowledge.graph.store import Proposal
+    from vectorscout.knowledge.retrieval import Evidence
+    from vectorscout.storage.db import Database
+    from vectorscout.storage.repos import graph as repo
+    from vectorscout.storage.repos.documents import DocumentRow
+    from vectorscout.workflows.concept_research import ResearchGraph
+    from vectorscout.workflows.graph import GraphWorkflow
+
+    from conftest import HashingEmbedder
+
+    settings = replace(load_settings(), home=home)
+    saved = Path(os.environ["VECTORSCOUT_EVAL_PROPOSALS"])
+    store = Path(os.environ.get("VECTORSCOUT_EVAL_RESEARCH") or saved.with_suffix(".research.json"))
+    data = json.loads(saved.read_text(encoding="utf-8"))
+    proposals = [Proposal.from_json(cid, p) for cid, p in data["proposals"].items()]
+    research = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {"B": {}, "C": {}, "cost": {}}
+    labels = {k: v for k, v in gold().items()}
+    related_labels = gold_related()
+
+    def fresh(name: str):
+        db = Database(home / f"{name}.db")
+        kb = KnowledgeAPI(db, HashingEmbedder())
+        kb.graph.ensure()
+        return db, kb
+
+    # -- research every gold concept twice (B: Wikipedia lead, search without Wikipedia; C: search only) --
+    db, kb = fresh("research")
+    try:
+        labels = {k: v for k, v in labels.items() if k in kb.graph.bundle()}
+        limiter = HostLimiter(db.path, intervals=limit_intervals(None, settings.contact))
+        pipe = FetchPipeline(HttpClient(limiter, contact=settings.contact), db, tavily_api_key=settings.tavily_api_key)
+        flow = GraphWorkflow(kb, pipe, AIClient(settings))
+        for cid in sorted(labels):
+            row = kb.concepts.get(cid)
+            for setup, lead in (("B", True), ("C", False)):
+                if cid in research[setup]:
+                    continue
+                base = []
+                if lead and row.wikipedia_url:
+                    title = row.wikipedia_url.rsplit("/", 1)[1].replace("_", " ")
+                    intro = pipe.wikipedia_intro(title)
+                    if intro:
+                        doc = DocumentRow(-1, "encyclopedia", f"{title} (Wikipedia)", row.wikipedia_url,
+                                          "Wikipedia", [], None, None, {})
+                        base = [Evidence(doc, -1, intro, 0.0, True)]
+                start = time.perf_counter()
+                result = ResearchGraph(flow.ai, pipe, flow._resolve, exclude_wikipedia=lead).run(
+                    cid, row.label, row.description, base)
+                assert not result.problems, result.problems
+                research[setup][cid] = result.proposal.to_json() if result.proposal else None
+                cost = research["cost"].setdefault(setup, {"searches": 0, "calls": 0, "seconds": 0.0})
+                cost["searches"] += result.searches
+                cost["calls"] += result.calls
+                cost["seconds"] += time.perf_counter() - start
+                store.write_text(json.dumps(research, indent=1), encoding="utf-8")
+        pipe.close()
+    finally:
+        db.close()
+    print(f"\nresearch cost: {research['cost']}")
+
+    def researched(setup: str) -> list[Proposal]:
+        return [Proposal.from_json(c, p) for c, p in research[setup].items() if p and c in labels]
+
+    def graph_setup(name: str, extra: list[Proposal]) -> tuple[Score, Score]:
+        db, kb = fresh(name)
+        try:
+            for p in proposals:
+                kb.graph.apply_proposal(p, f"ai:{data['model']}")
+            for p in extra:
+                kb.graph.apply_proposal(p, "ai:research", kind="ai_research")
+            shown = [(e.from_concept, e.to_concept) for e in repo.edges_of_type(db.conn, "prerequisite_of")]
+            return score(shown, labels), related_score(lambda c: kb.graph.relations(c)["related"], related_labels)
+        finally:
+            db.close()
+
+    def without_structure(sets: list[list[Proposal]]) -> tuple[Score, Score]:
+        edges = {(f, p.concept_id) for ps in sets for p in ps for f, *_ in p.foundations}
+        rel: dict[str, set[str]] = defaultdict(set)
+        for ps in sets:
+            for p in ps:
+                for r, *_ in p.related:
+                    rel[p.concept_id].add(r)
+                    rel[r].add(p.concept_id)
+        for pre, post in edges:
+            rel[pre].add(post)  # what `jargon` lists: related links and the concepts that build on it
+        return score(sorted(edges), labels), related_score(lambda c: rel[c], related_labels)
+
+    return {
+        "A. structure + proposals (shipped)": graph_setup("A", []),
+        "B. A + research with the Wikipedia lead": graph_setup("B", researched("B")),
+        "C. A + research, Tavily only": graph_setup("C", researched("C")),
+        "D. proposals + research, Tavily only, no structure": without_structure([proposals, researched("C")]),
+        "(research alone, Tavily only)": without_structure([researched("C")]),
+        "(research alone, with the Wikipedia lead)": without_structure([researched("B")]),
+    }

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from vectorscout.storage.db import transaction
 
 NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
-DECIDED = ("ai_check", "user")
+DECIDED = ("ai_check", "ai_proposal", "user")  # never replaced by structure
 
 
 @dataclass(frozen=True)
@@ -176,6 +176,37 @@ def decide(conn: sqlite3.Connection, edge_id: int, *, reverse: bool, accept: boo
                          (status, verified_by, edge_id))
         conn.execute("INSERT OR REPLACE INTO edge_evidence (edge_id, kind, detail, weight, source_url) "
                      "VALUES (?, ?, ?, ?, ?)", (edge_id, note.kind, note.detail, note.weight, note.source_url))
+
+
+def edge(conn: sqlite3.Connection, from_concept: str, to_concept: str, type_: str) -> EdgeRow | None:
+    row = conn.execute("SELECT * FROM concept_edges WHERE from_concept = ? AND to_concept = ? AND type = ?",
+                       (from_concept, to_concept, type_)).fetchone()
+    return _edge(row) if row else None
+
+
+def linked(conn: sqlite3.Connection, a: str, b: str) -> list[EdgeRow]:
+    """Every link between two concepts, of any type and direction."""
+    rows = conn.execute("SELECT * FROM concept_edges WHERE (from_concept = ? AND to_concept = ?) "
+                        "OR (from_concept = ? AND to_concept = ?) ORDER BY id", (a, b, b, a)).fetchall()
+    return [_edge(r) for r in rows]
+
+
+def confirm(conn: sqlite3.Connection, edge_id: int, verified_by: str, note: NewEvidence) -> None:
+    """Accept a link (or keep it accepted) and record why."""
+    with transaction(conn):
+        conn.execute("UPDATE concept_edges SET status = 'accepted', verified_by = ? WHERE id = ?",
+                     (verified_by, edge_id))
+        add_evidence(conn, edge_id, note)
+
+
+def add_evidence(conn: sqlite3.Connection, edge_id: int, note: NewEvidence) -> None:
+    conn.execute("INSERT OR IGNORE INTO edge_evidence (edge_id, kind, detail, weight, source_url) "
+                 "VALUES (?, ?, ?, ?, ?)", (edge_id, note.kind, note.detail, note.weight, note.source_url))
+
+
+def insert(conn: sqlite3.Connection, edge_: NewEdge) -> int | None:
+    with transaction(conn):
+        return _insert(conn, edge_)
 
 
 def demote(conn: sqlite3.Connection, edge_ids: Sequence[int]) -> None:

@@ -63,9 +63,10 @@ CREATE TABLE schema_migrations (
 | `0003_concepts.sql` | 3 | `concepts`, `aliases`, `mentions`, `ai_decisions` |
 | `0004_stories.sql` | 4 | `stories`, `story_documents` |
 | `0005_graph.sql` | 5 | `concept_edges`, `edge_evidence`, `graph_builds`, `concept_importance`, `path_concepts`, `entry_concepts` |
-| `0006_cache.sql` | 7 | `output_cache`, `nl_translations` |
-| `0007_teach.sql` | 8 | `teach_runs` |
-| `0008_docs.sql` | 9 | `generated_docs` |
+| `0006_ai_proposals.sql` | 5b | rebuilds `concept_edges`, `edge_evidence`, `ai_decisions` with new allowed values (§7, §9.1) |
+| `0007_cache.sql` | 7 | `output_cache`, `nl_translations` |
+| `0008_teach.sql` | 8 | `teach_runs` |
+| `0009_docs.sql` | 9 | `generated_docs` |
 
 Phase 0 creates only `usage_log` (with exactly the definition below, using
 `CREATE TABLE IF NOT EXISTS`); `0001_core.sql` adopts it unchanged.
@@ -267,7 +268,10 @@ CREATE INDEX IF NOT EXISTS usage_log_by_time ON usage_log(created_at);
 
 One row per executed step (and per internal AI call, with `command` set to
 the internal purpose, for example `linking.close_call`). Phase 11 builds the
-cost report from it.
+cost report from it. Since Phase 5b each Tavily search is a row too
+(`command = 'search_web'`, `model = 'tavily-basic'`, no tokens): the shell's
+usage display counts searches this month from it, because `fetch_log` is
+pruned after 30 days.
 
 ## 5. Sources and the fetch pipeline (0002, Phase 2)
 
@@ -588,9 +592,11 @@ CREATE TABLE mentions (
 );
 CREATE INDEX mentions_by_concept ON mentions(concept_id);
 
--- Close-call disambiguations (and later prerequisite checks) are asked once and remembered.
+-- Close-call disambiguations, prerequisite checks and concept-link proposals are asked once and remembered.
+-- 'concept_links' added in 0006 (Phase 5b): key = sha256 of "concept|template|version".
 CREATE TABLE ai_decisions (
-    kind         TEXT NOT NULL CHECK (kind IN ('disambiguation', 'prerequisite_check', 'concept_extraction')),
+    kind         TEXT NOT NULL CHECK (kind IN ('disambiguation', 'prerequisite_check', 'concept_extraction',
+                                               'concept_links')),
     key_hash     TEXT NOT NULL,           -- sha256 of the normalized question
     result_json  TEXT NOT NULL CHECK (json_valid(result_json)),
     model        TEXT NOT NULL,
@@ -734,7 +740,7 @@ Notes:
   answer means the site is not fetched this time. A `Crawl-delay` is copied
   to `host_limits.crawl_delay_ms`, which the limiter already honours.
 
-## 9. Knowledge graph (0005, Phase 5)
+## 9. Knowledge graph (0005, Phase 5; 0006, Phase 5b)
 
 ### 9.1 `concept_edges` and `edge_evidence`
 
@@ -746,7 +752,7 @@ CREATE TABLE concept_edges (
     type          TEXT NOT NULL CHECK (type IN ('prerequisite_of', 'subclass_of', 'part_of', 'related_to')),
     confidence    REAL NOT NULL CHECK (confidence BETWEEN 0 AND 1),
     status        TEXT NOT NULL CHECK (status IN ('accepted', 'pending', 'rejected')),
-    verified_by   TEXT CHECK (verified_by IN ('structure', 'ai_check', 'user')),
+    verified_by   TEXT CHECK (verified_by IN ('structure', 'ai_check', 'ai_proposal', 'user')),
     created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (from_concept, to_concept, type),
     CHECK (from_concept <> to_concept),
@@ -760,7 +766,7 @@ CREATE TABLE edge_evidence (
     kind       TEXT    NOT NULL CHECK (kind IN (
                    'wikidata_subclass', 'wikidata_instance', 'wikidata_part_of', 'wikidata_based_on',
                    'wikidata_uses', 'wikidata_facet', 'wikipedia_lead_link', 'wikipedia_link', 'refd',
-                   'date_order', 'ai_check')),
+                   'date_order', 'ai_check', 'ai_proposal', 'ai_research')),
     detail     TEXT    NOT NULL CHECK (length(detail) > 0),  -- the statement, RefD score, years, AI answer
     weight     REAL    NOT NULL,                             -- negative: evidence against
     source_url TEXT    NOT NULL CHECK (source_url LIKE 'https://%' OR source_url LIKE 'ai:%'),
@@ -770,7 +776,10 @@ CREATE TABLE edge_evidence (
 
 - `A prerequisite_of B` reads "A must be understood before B".
   `subclass_of` and `part_of` run from the narrower concept to the broader
-  one; `related_to` is stored once per pair (lower ID first).
+  one; `related_to` is stored once per pair (lower ID first). From structure,
+  `related_to` holds each concept's 2 closest mutually linked concepts by
+  link overlap (Wikipedia Link-based Measure); a new scoring rule
+  (`SCORING_VERSION`) reinstalls the graph like a new bundle.
 - **States.** `accepted` links are shown. `pending` links are uncertain
   (they wait for one batched AI check on first use). `rejected` links are
   kept so the same question is never asked twice. Accepted links that would
@@ -778,6 +787,14 @@ CREATE TABLE edge_evidence (
 - **Upgrades.** A newer bundled graph replaces the links made from
   structure; links decided by the AI or the user stay, and so do links of
   concepts built online.
+- **AI proposals (Phase 5b).** `verified_by = 'ai_proposal'` marks a link the
+  model named in a `links` proposal (evidence `ai_proposal`, source
+  `ai:<model>`) or found in sources for a concept it did not know (evidence
+  `ai_research`, source the page it cited). A proposal may settle a
+  structural guess (accept, reverse or reject it) but never a link the check
+  or the user decided. 0006 rebuilds the two tables (and `ai_decisions`)
+  because SQLite cannot change a CHECK constraint in place; ids, rows and
+  cascades are kept.
 - Removed from the plan: the `citation_order` evidence kind (there is no
   reliable "paper that introduced this concept" to compare); Wikidata's
   invention dates (`date_order`) take its place as evidence against links
@@ -864,7 +881,7 @@ for `recall all`). `learn`, `teach` and `explain` move a concept to
 `learning`; finishing its `teach` lesson moves it to `learned`. Both tables
 are created in 0005 and first written in Phases 6–8.
 
-## 10. Caches (0006, Phase 7)
+## 10. Caches (0007, Phase 7)
 
 ### 10.1 `output_cache`
 
@@ -902,7 +919,7 @@ Repeated plain-English requests reuse the stored translation (no AI call);
 after several acceptances the confirmation can be skipped if the user turned
 that setting on.
 
-## 11. Teaching and documents (0007–0008, Phases 8–9)
+## 11. Teaching and documents (0008–0009, Phases 8–9)
 
 ```sql
 CREATE TABLE teach_runs (

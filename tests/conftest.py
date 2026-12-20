@@ -302,6 +302,36 @@ class FakeGemini:
         return gemini_response(text, model=kwargs["model"])
 
 
+def graph_answer(known: bool = True, first: str = "neither"):
+    """Answers any graph-workflow call by its template: `links` and `links_sourced` with empty lists (`known` as
+    given), `prereq` with the same verdict for every pair."""
+
+    def answer(kwargs) -> dict:
+        system, contents = request_text(kwargs)
+        items = [int(i) for i in re.findall(r"^(\d+)\. ", contents, flags=re.M)]
+        if "`prereq` writer" in system:
+            return {"verdicts": [{"item": i, "first": first} for i in items]}
+        if "`links_sourced` writer" in system:
+            return {"foundations": [], "related": []}
+        if "`links` writer" in system:
+            return {"concepts": [{"item": i, "known": known, "foundations": [], "related": []} for i in items]}
+        raise AssertionError(f"unexpected call: {system[:60]}")
+
+    return answer
+
+
+def request_text(kwargs) -> tuple[str, str]:
+    """(system text, user text) of a Gemini or Claude request."""
+    if "config" in kwargs:
+        return kwargs["config"]["system_instruction"], kwargs["contents"]
+    return kwargs["system"][0]["text"], kwargs["messages"][0]["content"]
+
+
+def calls_for(fake, command: str) -> list[dict]:
+    """The fake provider's calls made with one template (Gemini or Claude request shape)."""
+    return [c for c in fake.calls if f"`{command}` writer" in request_text(c)[0]]
+
+
 def gemini_response(text: str | None, *, model: str = "gemini-2.5-flash-lite", finish: str = "STOP",
                     prompt_tokens: int = 1500, output_tokens: int = 120, thoughts: int = 0, cached: int = 0,
                     blocked: str | None = None, thought_text: str | None = None):

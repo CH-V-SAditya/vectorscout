@@ -16,6 +16,7 @@ import httpx
 import pytest
 
 from vectorscout.ai.client import AIClient
+from vectorscout.ai.templates import template_for
 from vectorscout.config import Settings
 from vectorscout.fetch.adapters import wikidata, wikipedia
 from vectorscout.fetch.http import HttpClient
@@ -25,11 +26,13 @@ from vectorscout.knowledge.api import KnowledgeAPI
 from vectorscout.knowledge.graph import candidates
 from vectorscout.storage.db import Database
 from vectorscout.storage.repos import fetch_state
+from vectorscout.storage.repos import graph as graph_repo
 from vectorscout.workflows.graph import GraphWorkflow
 
-from conftest import FakeGemini, FakeWeb, HashingEmbedder, recording
+from conftest import FakeClaude, FakeGemini, FakeWeb, HashingEmbedder, calls_for, graph_answer, recording
 
 KAN, ANN, MLP, ACTIVATION = "Q136697096", "Q192776", "Q2991667", "Q4677469"
+GD = "Q1199743"
 REAL_BUNDLE = candidates.load_bundle
 
 
@@ -116,11 +119,13 @@ def test_the_ai_checks_the_new_concepts_uncertain_links_level_by_level(kb, pipel
     flow.prerequisites(KAN)
     first_level = kb.graph.pending_pairs(KAN)
     assert {p.post.id for p in first_level} <= {KAN, ANN}
-    fake = FakeGemini([verdicts, verdicts])
+    fake = FakeGemini([graph_answer(known=False), graph_answer(), verdicts, verdicts])
     flow.ai = AIClient(Settings(home=None, gemini_api_key="k"), create=fake)
     report = flow.prerequisites(KAN)
-    assert len(fake.calls) == 2, "the links into KAN, then the links into the prerequisites just accepted"
-    assert "multilayer perceptron" in fake.calls[0]["contents"].lower()
+    assert report.researched == 1, "the model did not know KAN: researched from its Wikipedia lead"
+    checks = calls_for(fake, "prereq")
+    assert len(checks) == 2, "the links into KAN, then the links into the prerequisites just accepted"
+    assert "multilayer perceptron" in checks[0]["contents"].lower()
     assert report.checked >= len(first_level) and report.problems == []
     assert MLP in report.graph.prerequisites_of(KAN)
 
@@ -131,3 +136,34 @@ def test_a_failed_build_is_reported_and_not_retried(kb, pipeline, web):
     report = flow.prerequisites(KAN)
     assert report.problems and not report.built_online
     assert not kb.graph.needs_build(KAN)
+
+
+def test_proposals_through_claude_add_what_structure_missed(kb, pipeline, web):
+    """Phase 5b through the Claude backend: KAN's proposed foundations become links with AI evidence."""
+    flow = GraphWorkflow(kb, pipeline(kan_web(web)), None)
+    flow.prerequisites(KAN)
+    assert GD not in kb.graph.prerequisites(KAN, 1).prerequisites_of(KAN)
+
+    def proposal(kwargs) -> dict:
+        answer = graph_answer()(kwargs)
+        answer["concepts"][0].update(foundations=[
+            {"name": "multilayer perceptron", "why": "KANs replace its fixed activation functions"},
+            {"name": "splines", "why": "each edge learns a spline function"},
+            {"name": "gradient descent", "why": "how the splines are trained"}],
+            related=[{"name": "multilayer perceptron", "relation": "alternative to", "why": "same role"}])
+        return answer
+
+    fake = FakeClaude([proposal, *[graph_answer()] * 5])
+    flow.ai = AIClient(Settings(home=None, ai_provider="claude", anthropic_api_key="k"), create=fake)
+    report = flow.prerequisites(KAN)
+    request = calls_for(fake, "links")[0]
+    assert request["output_config"]["format"]["type"] == "json_schema", "structured output, no web search"
+    assert "tools" not in request
+    assert report.proposed >= 1 and report.problems == []
+    assert {MLP, GD} <= set(report.graph.prerequisites_of(KAN))
+    added = graph_repo.edge(kb.db.conn, GD, KAN, "prerequisite_of")
+    assert [e.kind for e in kb.graph.evidence([added.id])[added.id]] == ["ai_proposal"]
+    stored = kb.graph.cached_proposal(KAN, "links", template_for("links").version)
+    assert stored.unresolved == [("splines", "foundation")], "a name the dictionary cannot place is kept, not guessed"
+    assert not graph_repo.linked(kb.db.conn, KAN, MLP) or all(
+        e.type != "related_to" for e in graph_repo.linked(kb.db.conn, KAN, MLP)), "a foundation is not also related"

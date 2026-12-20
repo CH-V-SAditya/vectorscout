@@ -63,6 +63,7 @@ class Shell:
         self.ui = ui or InteractiveUI(console)
         self.db = db or Database(settings.database_file)
         self.usage = UsageLog(self.db)
+        self._usage_bar = None  # the bottom toolbar's usage text (interactive prompt only)
         self.workspace = Workspace(self.db, self.state)
         self.services = Services(registry=self.registry, ui=self.ui, workspace=self.workspace,
                                  recorder=self.workspace)
@@ -137,7 +138,8 @@ class Shell:
         limiter = HostLimiter(self.db.path, **options)
         http = HttpClient(limiter, contact=self.settings.contact, transport=self._http_transport,
                           log=lambda **kw: fetch_state.log_fetch(limiter.conn, **kw))
-        self.fetch = FetchPipeline(http, self.db, s2_api_key=self.settings.semantic_scholar_api_key)
+        self.fetch = FetchPipeline(http, self.db, s2_api_key=self.settings.semantic_scholar_api_key,
+                                   tavily_api_key=self.settings.tavily_api_key, usage=self.usage.record)
         ai = AIClient(self.settings, create=self._ai_create, usage=self.usage.record)
         concepts = ConceptWorkflow(knowledge, self.fetch, ai)
         return Stack(search=SearchWorkflow(knowledge, self.fetch, ai, concepts),
@@ -296,6 +298,9 @@ class Shell:
                     self.handle(text)
                 except ExitShell:
                     break
+                finally:
+                    if self._usage_bar is not None:
+                        self._usage_bar.refresh()  # after a command, never per keystroke
         finally:
             self.close()
         self.renderer.message("Goodbye. See you at the frontier.", "dim")
@@ -307,9 +312,15 @@ class Shell:
         from prompt_toolkit.history import FileHistory
 
         from vectorscout.shell.completion import VectorScoutCompleter, syntax_hint
+        from vectorscout.shell.usage_bar import UsageBar, toolbar_line
+
+        bar = self._usage_bar = UsageBar(lambda: self.db.conn, self.settings)
+        bar.refresh()
 
         def toolbar() -> str:
-            return syntax_hint(get_app().current_buffer.text, self.registry) or ""
+            app = get_app()
+            hint = syntax_hint(app.current_buffer.text, self.registry) or ""
+            return toolbar_line(hint, bar.text, app.output.get_size().columns)
 
         return PromptSession(
             history=FileHistory(str(self.settings.history_file)),

@@ -59,3 +59,32 @@ def test_the_schema_rejects_a_link_without_a_source(installed):
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute("INSERT INTO concept_edges (from_concept, to_concept, type, confidence, status, verified_by) "
                      "VALUES ('Q2539', 'Q197536', 'prerequisite_of', 0.9, 'accepted', NULL)")
+
+
+def test_ai_proposed_and_researched_links_say_where_they_came_from(tmp_path):
+    """Phase 5b: a proposed link cites the model that named it; a researched link cites a source page."""
+    from vectorscout.knowledge.graph.store import Proposal
+
+    transformer, attention, gd, dl, ann = "Q85810444", "Q103701642", "Q1199743", "Q197536", "Q192776"
+    db = Database(tmp_path / "v.db")
+    try:
+        kb = KnowledgeAPI(db, HashingEmbedder())
+        kb.graph.ensure()
+        kb.graph.apply_proposal(Proposal(transformer, True, [(attention, "built on it", ""), (gd, "training", "")],
+                                         [(dl, "part of", "field", "")]), "ai:gemini-test")
+        page = "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+        kb.graph.apply_proposal(Proposal(transformer, True, [(ann, "a neural network", page)]), "ai:gemini-test",
+                                kind="ai_research")
+        conn = db.conn
+        rows = conn.execute("SELECT e.id, v.kind, v.source_url FROM concept_edges e JOIN edge_evidence v "
+                            "ON v.edge_id = e.id WHERE e.verified_by = 'ai_proposal'").fetchall()
+        by_edge: dict[int, set[str]] = {}
+        for edge_id, kind, _ in rows:
+            by_edge.setdefault(edge_id, set()).add(kind)
+        proposed = conn.execute("SELECT count(*) FROM concept_edges WHERE verified_by = 'ai_proposal'").fetchone()[0]
+        assert proposed and len(by_edge) == proposed
+        assert all(kinds & {"ai_proposal", "ai_research"} for kinds in by_edge.values()), "the AI evidence is kept"
+        assert all(url == "ai:gemini-test" for _, kind, url in rows if kind == "ai_proposal")
+        assert all(url == page for _, kind, url in rows if kind == "ai_research"), "research cites its page"
+    finally:
+        db.close()

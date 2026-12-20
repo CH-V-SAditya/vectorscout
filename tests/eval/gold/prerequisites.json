@@ -1,6 +1,6 @@
 {
  "about": "Hand-labelled prerequisites for the Phase 5 evaluation: for each concept, the bundled concepts a learner should know first (drafted by Claude, reviewed by the user).",
- "status": "draft",
+ "status": "reviewed 2026-12-20",
  "concepts": [
   {
    "id": "Q85810444",
