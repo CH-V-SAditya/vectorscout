@@ -416,7 +416,7 @@ def test_the_workflow_proposes_for_the_concept_and_its_prerequisites_once(kb, db
                              *[(True, [], [])] * len(direct)),
                        *[graph_answer()] * 10])
     flow = GraphWorkflow(kb, None, AIClient(Settings(home=None, gemini_api_key="k"), create=fake))
-    report = flow.prerequisites(CNN)
+    report = flow.prerequisites(CNN, all_links=True)
     asked = calls_for(fake, "links")
     assert len(asked) == 1 and report.proposed == 1 + len(direct)
     assert asked[0]["contents"].index("convolutional neural network") < asked[0]["contents"].index(
@@ -438,7 +438,7 @@ def test_the_workflow_proposes_for_the_concept_and_its_prerequisites_once(kb, db
 def test_an_unknown_concept_without_evidence_keeps_its_structural_graph(kb):
     fake = FakeGemini([graph_answer(known=False), *[graph_answer()] * 3])
     flow = GraphWorkflow(kb, None, AIClient(Settings(home=None, gemini_api_key="k"), create=fake))
-    report = flow.prerequisites(CNN)
+    report = flow.prerequisites(CNN, all_links=True)
     assert report.researched == 0 and calls_for(fake, "links_sourced") == [] and report.problems == []
     assert ANN in report.graph.prerequisites_of(CNN)
 
@@ -454,13 +454,15 @@ def test_an_unknown_concept_is_researched_from_sources_and_uncited_items_dropped
     monkeypatch.setattr(flow, "_research_evidence", lambda row, report: [Evidence(doc, -1, "A CNN ...", 0, True)])
     report = flow.prerequisites(CNN)
     assert report.problems == []
-    assert report.researched == 1 and len(calls_for(fake, "links_sourced")) == 1
+    sourced_calls = calls_for(fake, "links_sourced")
+    assert report.researched == len(sourced_calls) >= 1, "CNN and its unknown prerequisites, CNN first"
+    assert "convolutional neural network" in sourced_calls[0]["contents"]
     row = edge_row(db, GD, CNN)
     assert row.status == "accepted"
     assert [(e.kind, e.source_url) for e in kb.graph.evidence([row.id])[row.id]] == [("ai_research", page)]
     assert edge_row(db, DL, CNN) is None and not graph_repo.linked(db.conn, CNN, CV), "uncited: not stored"
     flow.prerequisites(CNN)
-    assert len(calls_for(fake, "links_sourced")) == 1, "researched once"
+    assert len(calls_for(fake, "links_sourced")) == len(sourced_calls), "researched once"
 
 
 def test_article_titles_with_a_qualifier_resolve(kb):
@@ -506,3 +508,76 @@ def test_a_proposal_hides_structural_related_links_it_does_not_name(kb, db):
     kb.graph.apply_proposal(proposal(BACKPROP, rel=[ANN]), "ai:gemini-test")
     assert graph_repo.edge(db.conn, *sorted((ANN, BACKPROP)), "related_to").status == "accepted", \
         "the other concept's proposal can name it again"
+
+
+# -- the confirmed view (PLAN.md Phase 5b step 6) -----------------------------------------------------
+
+
+def prop(concept: str, *foundations: str, related: tuple[str, ...] = ()) -> Proposal:
+    return Proposal(concept, True, [(f, "needed", "") for f in foundations],
+                    [(r, "used with", "same area", "") for r in related])
+
+
+def test_is_confirmed_needs_the_model_and_a_second_source():
+    from vectorscout.knowledge.graph.store import SECOND_RESEARCH, SECOND_STRUCTURE, is_confirmed
+
+    assert is_confirmed({"ai_proposal", "ai_research"}, "ai_proposal", SECOND_RESEARCH)
+    assert not is_confirmed({"ai_proposal", "wikidata_subclass"}, "ai_proposal", SECOND_RESEARCH), \
+        "with search on, structure is not the second source (measured 0.90 against 0.93–0.96)"
+    assert is_confirmed({"ai_proposal", "wikidata_subclass"}, "ai_proposal", SECOND_STRUCTURE)
+    assert not is_confirmed({"ai_research", "wikidata_subclass"}, "ai_proposal", SECOND_STRUCTURE), \
+        "research and structure without the model's own answer: 0.23 precise"
+    assert not is_confirmed({"ai_proposal", "ai_check"}, "ai_check", SECOND_STRUCTURE)
+    assert is_confirmed(set(), "user", SECOND_RESEARCH), "the user's own word"
+
+
+def test_research_agreeing_with_an_accepted_proposal_is_recorded(kb, db):
+    kb.graph.ensure()
+    kb.graph.apply_proposal(prop(CNN, GD), "ai:m")
+    row = edge_row(db, GD, CNN)
+    assert kinds_of(db, row.id) == {"ai_proposal"}
+    kb.graph.apply_proposal(prop(CNN, GD), "ai:m", kind="ai_research")
+    assert kinds_of(db, row.id) == {"ai_proposal", "ai_research"}
+    assert edge_row(db, GD, CNN).verified_by == "ai_proposal", "status unchanged; only the evidence is added"
+
+
+def test_the_default_view_shows_only_confirmed_links_and_counts_the_rest(kb):
+    kb.graph.ensure()
+    kb.graph.apply_proposal(prop(CNN, GD, DL), "ai:m")
+    kb.graph.apply_proposal(prop(CNN, GD), "ai:m", kind="ai_research")
+    full = kb.graph.prerequisites(CNN, 1)
+    view = kb.graph.prerequisites(CNN, 1, confirmed_only=True)
+    assert view.prerequisites_of(CNN) == [GD] and view.confirmed == {view.edges[0].id}
+    assert set(full.prerequisites_of(CNN)) >= {GD, DL, ANN} and view.suggested == len(full.edges) - 1
+
+
+def test_a_related_note_is_not_support_for_a_prerequisite(kb, db):
+    """The bug the evaluation found: the model's "related, not a foundation" note settled a pending guess, and
+    research later naming the link counted as two sources agreeing (precision 0.92 instead of 0.95)."""
+    kb.graph.ensure()
+    guess = next(p for p in kb.graph.pending_pairs(CNN, 1))
+    pre = guess.pre.id
+    kb.graph.apply_proposal(prop(CNN, related=(pre,)), "ai:m")
+    kb.graph.apply_proposal(prop(CNN, pre), "ai:m", kind="ai_research")
+    row = edge_row(db, pre, CNN)
+    assert row.status == "accepted" and {"ai_proposal", "ai_research"} <= kinds_of(db, row.id)
+    view = kb.graph.prerequisites(CNN, 1, confirmed_only=True)
+    assert pre not in view.prerequisites_of(CNN)
+
+
+def test_without_ai_the_structure_is_shown_and_nothing_is_marked_confirmed(kb):
+    report = GraphWorkflow(kb, None, None).prerequisites(CNN)
+    assert ANN in report.graph.prerequisites_of(CNN) and report.graph.confirmed == set()
+
+
+def test_with_ai_the_default_view_is_strict_and_all_links_on_request(kb):
+    kb.graph.ensure()
+    direct = kb.graph.prerequisites(CNN, 1).prerequisites_of(CNN)
+    fake = FakeGemini([links((True, ["gradient descent"], []), *[(True, [], [])] * len(direct)),
+                       *[graph_answer()] * 10])
+    flow = GraphWorkflow(kb, None, AIClient(Settings(home=None, gemini_api_key="k"), create=fake))
+    strict = flow.prerequisites(CNN)
+    assert GD not in strict.graph.prerequisites_of(CNN), "the model alone (no structure, no search): suggested"
+    assert ANN in strict.graph.prerequisites_of(CNN) or strict.graph.suggested > 0
+    every = flow.prerequisites(CNN, all_links=True)
+    assert GD in every.graph.prerequisites_of(CNN)

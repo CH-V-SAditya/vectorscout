@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from vectorscout.commands.context import CommandContext, CommandError
 from vectorscout.commands.workspace import _when
 from vectorscout.guidance.suggestions import quote
 from vectorscout.rendering.model import Note, Output, Table
-from vectorscout.workflows.scan import ScanError
-from vectorscout.workflows.sources import SourceError, SourceInfo
+
+if TYPE_CHECKING:  # the workflows load on first use, not at start-up (about 0.7 s: fetch, AI schemas)
+    from vectorscout.workflows.sources import SourceInfo
 
 
 def _need(workflow, what: str):
@@ -26,6 +29,8 @@ def cmd_scan(ctx: CommandContext) -> Output:
 
 
 def cmd_focus(ctx: CommandContext) -> Output:
+    from vectorscout.workflows.scan import ScanError
+
     try:
         out = _need(ctx.services.scan, "focus").run_focus(ctx.subject or "")
     except ScanError as exc:
@@ -36,6 +41,8 @@ def cmd_focus(ctx: CommandContext) -> Output:
 
 
 def cmd_source(ctx: CommandContext) -> Output:
+    from vectorscout.workflows.sources import SourceError
+
     workflow = _need(ctx.services.sources, "source")
     sub, rest = ctx.args.subcommand, ctx.args.rest
     try:

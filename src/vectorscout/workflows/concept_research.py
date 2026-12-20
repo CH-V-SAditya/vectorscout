@@ -52,6 +52,7 @@ class ResearchState(TypedDict, total=False):
     model: str
     problems: list[str]
     stop: bool  # a search or call failed: no further rounds
+    search_failed: bool
 
 
 @dataclass
@@ -61,6 +62,7 @@ class ResearchResult:
     searches: int = 0
     calls: int = 0
     problems: list[str] = field(default_factory=list)
+    search_failed: bool = False  # rate-limited, refused or used up: no more searches this run
 
 
 def first_query(label: str, description: str | None) -> str:
@@ -103,15 +105,16 @@ def web_evidence(results: Sequence[tavily.WebResult]) -> list[Evidence]:
 
 class ResearchGraph:
     def __init__(self, ai: AIClient, fetch: FetchPipeline | None, resolve: Resolver, *,
-                 exclude_wikipedia: bool = True) -> None:
+                 exclude_wikipedia: bool = True, search: bool = True) -> None:
         self.ai = ai
         self.fetch = fetch
         self.resolve = resolve
         self.exclude_wikipedia = exclude_wikipedia  # its lead is already evidence when this is True
+        self.search = search  # False after a search failed earlier in the same run
 
     @property
     def can_search(self) -> bool:
-        return self.fetch is not None and self.fetch.can_search_web
+        return self.search and self.fetch is not None and self.fetch.can_search_web
 
     def run(self, concept_id: str, label: str, description: str | None,
             base_evidence: Sequence[Evidence]) -> ResearchResult:
@@ -127,10 +130,10 @@ class ResearchGraph:
             try:
                 results = self.fetch.search_web(query, exclude_wikipedia=self.exclude_wikipedia)
             except RateLimited as exc:
-                return {"problems": [*problems, describe("tavily", exc)], "stop": True}
+                return {"problems": [*problems, describe("tavily", exc)], "stop": True, "search_failed": True}
             except FetchError as exc:
                 return {"problems": [*problems, f"Web search was skipped: {tavily.problem(exc.status)}"],
-                        "stop": True}  # an error status is not charged
+                        "stop": True, "search_failed": True}  # an error status is not charged
             except AdapterError as exc:
                 return {"problems": [*problems, describe("tavily", exc)], "stop": True,
                         "searches": state.get("searches", 0) + 1}
@@ -187,4 +190,5 @@ class ResearchGraph:
             final = graph.compile().invoke(start, {"recursion_limit": RECURSION_LIMIT})
         rounds = final.get("rounds", [])
         return ResearchResult(combine(rounds, concept_id) if rounds else None, final.get("model", ""),
-                              final.get("searches", 0), final.get("calls", 0), final.get("problems", []))
+                              final.get("searches", 0), final.get("calls", 0), final.get("problems", []),
+                              bool(final.get("search_failed")))

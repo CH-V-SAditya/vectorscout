@@ -5,10 +5,11 @@ from __future__ import annotations
 from vectorscout.commands.context import CommandContext, CommandError
 from vectorscout.guidance.suggestions import quote
 from vectorscout.rendering.model import Output
-from vectorscout.workflows.search import SearchError
 
 
 def cmd_search(ctx: CommandContext) -> Output:
+    from vectorscout.workflows.search import SearchError  # loads on first use, not at start-up
+
     workflow = ctx.services.search
     if workflow is None:
         raise CommandError("search needs the database, which is unavailable in this run.")

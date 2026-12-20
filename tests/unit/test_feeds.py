@@ -47,6 +47,9 @@ def make_pipeline(db, clock):
     made = []
 
     def make(web: FakeWeb, now=None) -> FetchPipeline:
+        # A new source is due from SQLite's real clock; pin unpolled ones to a fixed past time so the
+        # tests' fake clock (2026-12-20 12:00 UTC) finds them due whatever today's date is.
+        db.conn.execute("UPDATE sources SET next_poll_at = '2026-01-01T00:00:00.000Z' WHERE last_polled_at IS NULL")
         limiter = HostLimiter(db.path, clock_ms=clock, sleep=clock.sleep, jitter_ms=lambda: 0,
                               intervals=limit_intervals(None))
         http = HttpClient(limiter, transport=web.transport, log=lambda **kw: fetch_state.log_fetch(limiter.conn, **kw))

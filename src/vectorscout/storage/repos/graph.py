@@ -157,6 +157,26 @@ def evidence(conn: sqlite3.Connection, edge_ids: Sequence[int]) -> dict[int, lis
     return out
 
 
+def evidence_kinds(conn: sqlite3.Connection, edge_ids: Sequence[int]) -> dict[int, set[str]]:
+    """Each link's kinds of supporting evidence (what `foundation` needs to tell confirmed links from suggested
+    ones). AI notes count only when they name the link as a foundation (weight 1): a "related, not a foundation"
+    note (0.5) or a "not named" note (negative) is not support."""
+    out: dict[int, set[str]] = {i: set() for i in edge_ids}
+    for start in range(0, len(edge_ids), 500):
+        part = list(edge_ids[start:start + 500])
+        marks = ",".join("?" * len(part))
+        for r in conn.execute(f"SELECT edge_id, kind FROM edge_evidence WHERE edge_id IN ({marks}) "
+                              "AND (substr(kind, 1, 3) != 'ai_' OR weight >= 1.0)", part):
+            out[r["edge_id"]].add(r["kind"])
+    return out
+
+
+def note(conn: sqlite3.Connection, edge_id: int, note_: NewEvidence) -> None:
+    """Record one more piece of evidence for a link, without changing its status."""
+    with transaction(conn):
+        add_evidence(conn, edge_id, note_)
+
+
 def decide(conn: sqlite3.Connection, edge_id: int, *, reverse: bool, accept: bool, verified_by: str,
            note: NewEvidence) -> None:
     """Settle a pending link: accept it (possibly the other way round) or reject it; the decision is evidence."""

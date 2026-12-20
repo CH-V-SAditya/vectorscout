@@ -30,7 +30,14 @@ from vectorscout.fetch.http import FetchError
 from vectorscout.fetch.limiter import RateLimited
 from vectorscout.fetch.pipeline import FetchPipeline, describe
 from vectorscout.knowledge.api import KnowledgeAPI
-from vectorscout.knowledge.graph.store import DEFAULT_DEPTH, PendingPair, PrereqGraph, Proposal
+from vectorscout.knowledge.graph.store import (
+    DEFAULT_DEPTH,
+    SECOND_RESEARCH,
+    SECOND_STRUCTURE,
+    PendingPair,
+    PrereqGraph,
+    Proposal,
+)
 from vectorscout.knowledge.retrieval import Evidence
 from vectorscout.storage.repos.documents import DocumentRow
 
@@ -41,6 +48,7 @@ RESEARCH_DOCS = 4  # stored papers and posts given as evidence for a concept the
 # The Wikipedia lead as research evidence (then Tavily skips wikipedia.org). Settled by the A–D evaluation
 # (PLAN.md Phase 5b step 4).
 RESEARCH_WIKIPEDIA_LEAD = True
+RESEARCH_PER_RUN = 3  # concepts researched in one run (≤ 2 searches and 2 calls each); the rest on later uses
 
 
 @dataclass
@@ -54,6 +62,7 @@ class GraphReport:
     researched: int = 0  # ... researched from sources, because the model did not know them
     links_proposed: int = 0  # links added or confirmed by proposals
     searched: int = 0  # web searches made in this run (one Tavily credit each)
+    search_failed: bool = False  # no more searches this run (rate limit, refused key, credits used up)
     problems: list[str] = field(default_factory=list)
 
 
@@ -67,14 +76,25 @@ class GraphWorkflow:
     def graph(self):
         return self.knowledge.graph
 
-    def prerequisites(self, concept_id: str, depth: int = DEFAULT_DEPTH) -> GraphReport:
+    @property
+    def can_search(self) -> bool:
+        return self.fetch is not None and self.fetch.can_search_web
+
+    def prerequisites(self, concept_id: str, depth: int = DEFAULT_DEPTH, *, all_links: bool = False) -> GraphReport:
+        """By default only confirmed links: the model and a second source agree (Tavily research, or structure when
+        search is off). `all_links` adds the suggested ones (PLAN.md Phase 5b step 6)."""
         report = GraphReport(None)
         self.graph.ensure()
         if self.graph.needs_build(concept_id):
             self._build(concept_id, depth, report)
         self._propose(concept_id, report)
+        self._research_round(concept_id, report)
         self._check(concept_id, depth, report)
-        report.graph = self.graph.prerequisites(concept_id, depth, with_evidence=True)
+        second = SECOND_RESEARCH if self.can_search else SECOND_STRUCTURE
+        # without AI nothing can be confirmed: the structure's links are shown, none of them marked confirmed
+        strict = not all_links and self.ai is not None
+        report.graph = self.graph.prerequisites(concept_id, depth, with_evidence=True, confirmed_only=strict,
+                                                second=second)
         return report
 
     def _build(self, concept_id: str, depth: int, report: GraphReport) -> None:
@@ -117,9 +137,26 @@ class GraphWorkflow:
             self.graph.remember_proposal(proposal, "links", version, model)
             report.links_proposed += result.agreed + result.added + result.reversed + result.related
         report.proposed += len(proposals)
-        unknown = next((p.concept_id for p in proposals if not p.known), None)
-        if unknown is not None:
-            self._research(unknown, report)
+
+    def _research_round(self, concept_id: str, report: GraphReport) -> None:
+        """Research the concept and then its direct prerequisites, at most RESEARCH_PER_RUN a run (each once).
+        With a Tavily key every concept is researched: that is what confirms the model's links. Without one,
+        only concepts the model does not know are (from the Wikipedia lead and stored sources)."""
+        if self.ai is None or self.knowledge.concepts.get(concept_id) is None:
+            return
+        links_v, sourced_v = template_for("links").version, template_for("links_sourced").version
+        direct = self.graph.prerequisites(concept_id, 1)
+        done = 0
+        for cid in [concept_id, *(direct.prerequisites_of(concept_id) if direct else [])]:
+            if done >= RESEARCH_PER_RUN:
+                return
+            if self.graph.cached_proposal(cid, "links_sourced", sourced_v) is not None:
+                continue
+            proposal = self.graph.cached_proposal(cid, "links", links_v)
+            unknown = proposal is not None and not proposal.known
+            if (self.can_search and not report.search_failed) or unknown:
+                done += 1
+                self._research(cid, report)
 
     def propose(self, concept_ids: list[str]) -> tuple[list[Proposal], str]:
         """One mid-tier call → each concept's proposed foundations and related concepts, names resolved."""
@@ -162,7 +199,7 @@ class GraphWorkflow:
         return proposal
 
     def _research(self, concept_id: str, report: GraphReport) -> None:
-        """A concept the model does not know: the research graph (Tavily search + the model, cited sources)."""
+        """The research graph for one concept (Tavily search + the model, cited sources)."""
         from vectorscout.workflows.concept_research import ResearchGraph
 
         version = template_for("links_sourced").version
@@ -170,10 +207,12 @@ class GraphWorkflow:
             return
         row = self.knowledge.concepts.get(concept_id)
         evidence = self._research_evidence(row, report)
-        research = ResearchGraph(self.ai, self.fetch, self._resolve, exclude_wikipedia=RESEARCH_WIKIPEDIA_LEAD)
+        research = ResearchGraph(self.ai, self.fetch, self._resolve, exclude_wikipedia=RESEARCH_WIKIPEDIA_LEAD,
+                                 search=not report.search_failed)
         result = research.run(concept_id, row.label, row.description, evidence)
         report.searched += result.searches
-        report.problems += result.problems
+        report.search_failed = report.search_failed or result.search_failed
+        report.problems += [p for p in result.problems if p not in report.problems]
         if result.proposal is None:
             return  # nothing to go on, or the call failed: the structural graph stands; tried again next time
         links = self.graph.apply_proposal(result.proposal, f"ai:{result.model}", kind="ai_research")

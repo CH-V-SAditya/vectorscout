@@ -229,6 +229,9 @@ tests/
   set `eval/gold/related.json` (39 concepts) for related concepts. Then `api/test_tavily.py` (adapter,
   POST, errors, every route of the research graph, tracing off), `unit/test_usage_bar.py`, a live
   research test in `api/test_live.py`, and the live A–D comparison in `eval/test_prerequisite_eval.py`.
+  Then `eval/test_stage_b_eval.py` (the verifier experiment) and `eval/runs/2026-12-20/` (every saved
+  answer behind the Phase 5b figures; re-scored with no API calls). `docs/CASE_STUDY_PREREQUISITES.md`
+  tells the whole story for readers outside the project.
 - Phase 5 adds `unit/test_graph.py`, `api/test_graph_api.py`,
   `citation/test_graph_citations.py` and `eval/test_prerequisite_eval.py` with its gold set
   `eval/gold/prerequisites.json` (54 concepts). `uv run python tests/eval/test_prerequisite_eval.py`

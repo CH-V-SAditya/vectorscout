@@ -956,12 +956,44 @@ evaluation shows it raises F1.
 
        Tavily + Gemini did not give higher precision (C 0.59 against B
        0.60; D 0.61 against A 0.71), so **Wikipedia stays**. Research also
-       lowers precision on known concepts for the same F1, so it stays
-       **only for concepts the model does not know**, as built. Why: the
-       links that research adds beyond the model's own proposal are 29 %
-       precise. Links that both name are 93 % precise (R 0.32), a possible
-       "confirmed" marker for later.
+       lowers precision on known concepts for the same F1 when its links
+       are simply added. Why: the links research adds beyond the model's
+       own proposal are 29 % precise. But links that both name are 93–96 %
+       precise, which step 6 uses.
 5. *Cache forever*, per concept and template version (`ai_decisions`).
+6. *Confirmed view* (decided 2026-12-20, the user's choice of the most
+   precise rule; VectorScout_Development_Challenges.md §2.3):
+   - A prerequisite is **confirmed** when the model's own proposal and the
+     research graph both name it as a foundation. With search off, the
+     second source is the structure (Wikidata or Wikipedia) instead. A
+     link the user added or kept is confirmed by them.
+   - With a Tavily key, research runs for every concept looked at, not only
+     unknown ones: the concept first, then its direct prerequisites, at most
+     3 concepts a run (each ≤ 2 searches and 2 calls, once), the rest on
+     later uses. After a failed search (rate limit, refused key, credits
+     used up) the rest of the run does not search.
+   - `foundation` and `teach` show **only confirmed links** by default.
+     The others are kept and shown, marked *suggested*, only on request
+     (`--all`). The default view says how many were left out.
+   - Without any AI key nothing can be confirmed: the structure's links are
+     shown (as in Phase 5), none marked confirmed.
+   - Only an AI note that names the link as a foundation counts as
+     support; a "related, not a foundation" note does not (this bug cost 3
+     points of precision until fixed).
+   - Measured through the store on the gold set: **P 0.95, R 0.32** (all
+     links: P 0.60, R 0.62). Concepts the model does not know have no
+     proposal, so their researched links stay suggested.
+   - False-negative audit of the confirmed view (saved answers): 33 % of
+     gold links confirmed; 31 % named as a foundation by one source only;
+     22 % named by no source (the model lists 4–5 foundations where the
+     gold set has more detail; not an alias problem); 7 % named as related;
+     6 % only in the structure; 3 % two hops away. Measured options to raise
+     recall: structure as an alternative second source (P 0.92, R 0.39);
+     counting "part of" as a foundation changes nothing.
+   - A second-stage verifier typing every candidate (784 pairs, 54 calls)
+     reached P 0.65–0.72 at R 0.51–0.57, so it does not replace this rule.
+     Option, not yet planned: order the `--all` list by it (one-source
+     links it calls direct are 0.69 precise; the rest 0.29).
 
 **Not used:** Gemini's Grounding with Google Search. Its terms forbid
 storing, analysing or learning from grounded results and building an index
@@ -1005,6 +1037,9 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 
 - `foundation` map with numbered branches, animation and drill-down; `core`;
   `jargon` with its three groups.
+- `foundation` shows confirmed prerequisites only (Phase 5b step 6), with a
+  line such as "3 more suggested: `foundation <topic> --all`"; `--all`
+  marks each unconfirmed link *suggested*.
 
 #### Tests
 

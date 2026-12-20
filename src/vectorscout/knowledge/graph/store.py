@@ -32,6 +32,8 @@ DEFAULT_DEPTH = 2
 PREREQUISITE_CHECK = "prerequisite_check"
 CONCEPT_LINKS = "concept_links"
 PROPOSAL_CONFIDENCE = 0.6  # a prerequisite only the model named (measured in tests/eval)
+SECOND_RESEARCH, SECOND_STRUCTURE = "research", "structure"  # what confirms a model's link
+AI_KINDS = frozenset({"ai_proposal", "ai_research", "ai_check"})  # every other evidence kind is structural
 RELATED_PROPOSAL_CONFIDENCE = 0.7
 LINK_ORIGINS = ("label", "wikipedia_redirect")
 
@@ -47,6 +49,8 @@ class PrereqGraph:
     depth: dict[str, int]  # links from each concept up to the target
     pending: int = 0  # uncertain links not yet checked
     evidence: dict[int, list[NewEvidence]] = field(default_factory=dict)
+    confirmed: set[int] = field(default_factory=set)  # edge IDs backed by the model and a second source
+    suggested: int = 0  # accepted links left out because they are not confirmed (confirmed-only view)
 
     def prerequisites_of(self, concept_id: str) -> list[str]:
         return [e.from_concept for e in self.edges if e.to_concept == concept_id]
@@ -186,13 +190,18 @@ class ConceptGraph:
 
     # -- reading ---------------------------------------------------------------------------
 
-    def prerequisites(self, concept_id: str, depth: int = DEFAULT_DEPTH, with_evidence: bool = False
-                      ) -> PrereqGraph | None:
+    def prerequisites(self, concept_id: str, depth: int = DEFAULT_DEPTH, with_evidence: bool = False, *,
+                      confirmed_only: bool = False, second: str = SECOND_RESEARCH) -> PrereqGraph | None:
+        """Accepted prerequisites up to `depth`. `confirmed_only` keeps the links the model and a second source
+        agree on (`second`: Tavily research, or structure when search is off; PLAN.md Phase 5b step 6)."""
         self.ensure()
         target = self.concepts.get(concept_id)
         if target is None:
             return None
-        rows = repo.prerequisite_edges(self.conn, concept_id, depth)
+        every = repo.prerequisite_edges(self.conn, concept_id, depth)
+        kinds = repo.evidence_kinds(self.conn, [e.id for e in every])
+        confirmed = {e.id for e in every if is_confirmed(kinds[e.id], e.verified_by, second)}
+        rows = [e for e in every if e.id in confirmed] if confirmed_only else every
         kept, _ = order.break_cycles(order.Edge(e.from_concept, e.to_concept, e.confidence) for e in rows)
         kept_keys = {(e.pre, e.post) for e in kept}
         edges = [e for e in rows if (e.from_concept, e.to_concept) in kept_keys]
@@ -205,6 +214,8 @@ class ConceptGraph:
             order=order.learning_order(concept_id, [order.Edge(e.from_concept, e.to_concept, e.confidence)
                                                     for e in edges]),
             depth=levels, pending=sum(1 for e in pending if e.status == "pending"),
+            confirmed={e.id for e in edges if e.id in confirmed},
+            suggested=len(every) - len(rows),
         )
         if with_evidence:
             graph.evidence = repo.evidence(self.conn, [e.id for e in edges])
@@ -297,6 +308,9 @@ class ConceptGraph:
                 return cid if cid != exclude else None
         return None
 
+    def _kinds(self, edge_id: int) -> set[str]:
+        return repo.evidence_kinds(self.conn, [edge_id])[edge_id]
+
     def apply_proposal(self, proposal: Proposal, source: str, *, kind: str = "ai_proposal",
                        alone: str = "accepted") -> ProposalResult:
         """Combine the model's links with structure (PLAN.md Phase 5b). Links decided by the check or the user
@@ -311,6 +325,9 @@ class ConceptGraph:
             if fwd is not None:
                 if _open(fwd):
                     repo.confirm(self.conn, fwd.id, "ai_proposal", note)
+                    out.agreed += 1
+                elif fwd.status == "accepted" and kind not in self._kinds(fwd.id):
+                    repo.note(self.conn, fwd.id, note)  # a second AI source agrees: what makes a link confirmed
                     out.agreed += 1
             elif rev is not None:
                 if _open(rev):  # structure guessed the other way: the model decides
@@ -380,6 +397,19 @@ class ConceptGraph:
 
     def stored_importance(self, domain_id: str) -> list[repo.ImportanceRow]:
         return repo.importance(self.conn, domain_id)
+
+
+def is_confirmed(kinds: set[str], verified_by: str | None, second: str = SECOND_RESEARCH) -> bool:
+    """The model's own proposal and a second, independent source name the link (measured on the gold set:
+    model + Tavily research 0.93–0.96 precise, model + structure 0.90; the model alone 0.76). A link the user
+    added or kept is confirmed by them."""
+    if verified_by == "user":
+        return True
+    if "ai_proposal" not in kinds:
+        return False
+    if second == SECOND_RESEARCH:
+        return "ai_research" in kinds
+    return bool(kinds - AI_KINDS)
 
 
 def _open(edge: EdgeRow) -> bool:

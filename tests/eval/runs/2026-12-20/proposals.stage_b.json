@@ -1,0 +1,8031 @@
+{
+ "notes": {
+  "Q1049914>Q103701642": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q1457734>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n2",
+    "n3"
+   ]
+  },
+  "Q192776>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q7554146>Q103701642": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q107675654>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q85810444>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n11",
+    "n12",
+    "n14"
+   ]
+  },
+  "Q116777014>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q2539>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q30642>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q61726893>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q108281205>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q112624345>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q114617315>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q115564437>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q125619872>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q141896396>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n35"
+   ]
+  },
+  "Q22826110>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q25325414>Q103701642": {
+   "type": "related_peer",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q95726727>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q95726734>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q103701642>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q113364820>Q107675654": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q17084460>Q107675654": {
+   "type": "related_peer",
+   "basis": [
+    "n3"
+   ]
+  },
+  "Q192776>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n5"
+   ]
+  },
+  "Q2991667>Q107675654": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q798503>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q85810444>Q107675654": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q1049914>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125977>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q18395344>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q56933>Q107675654": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q844240>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q121322460>Q107675654": {
+   "type": "direct_foundation",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q108281205>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115570683>Q107675654": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q197536>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q25104379>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q77562367>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q786435>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1049914>Q107750691": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q1199743>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q192776>Q107750691": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q2991667>Q107750691": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q798503>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q17084460>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q197536>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12",
+    "n13"
+   ]
+  },
+  "Q21447895>Q107750691": {
+   "type": "implementation_of",
+   "basis": [
+    "n14",
+    "n15"
+   ]
+  },
+  "Q30642>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q42139305>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q47509047>Q107750691": {
+   "type": "implementation_of",
+   "basis": [
+    "n19",
+    "n20"
+   ]
+  },
+  "Q844240>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q85810444>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q33002955>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q74253442>Q107750691": {
+   "type": "related_peer",
+   "basis": [
+    "n26",
+    "n27",
+    "n28"
+   ]
+  },
+  "Q54811238>Q107750691": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q113511451>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1192553>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q275603>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q7554146>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113840014>Q112150238": {
+   "type": "direct_foundation",
+   "basis": [
+    "n30",
+    "n31",
+    "n32",
+    "n33",
+    "n34"
+   ]
+  },
+  "Q176789>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n35"
+   ]
+  },
+  "Q830687>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36",
+    "n37",
+    "n38",
+    "n39"
+   ]
+  },
+  "Q115570683>Q112150238": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n40",
+    "n41",
+    "n42"
+   ]
+  },
+  "Q115564437>Q112150238": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q63788448>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n44",
+    "n45",
+    "n46"
+   ]
+  },
+  "Q65079156>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n47"
+   ]
+  },
+  "Q799897>Q112150238": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1045555>Q1132755": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q10861030>Q1132755": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5"
+   ]
+  },
+  "Q208042>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6",
+    "n7",
+    "n8"
+   ]
+  },
+  "Q1744628>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q192776>Q1132755": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q200726>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q391371>Q1132755": {
+   "type": "direct_foundation",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q526668>Q1132755": {
+   "type": "direct_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q17005494>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q7554146>Q1132755": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n21",
+    "n22"
+   ]
+  },
+  "Q282453>Q1132755": {
+   "type": "related_peer",
+   "basis": [
+    "n23",
+    "n24"
+   ]
+  },
+  "Q812530>Q1132755": {
+   "type": "related_peer",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q1685498>Q1132755": {
+   "type": "direct_foundation",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q16000077>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2873>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176645>Q114617315": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n3"
+   ]
+  },
+  "Q2539>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n5"
+   ]
+  },
+  "Q97311562>Q114617315": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q103701642>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q105078662>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q1394144>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q1513879>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q192776>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n15"
+   ]
+  },
+  "Q197536>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q30642>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q830687>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q957423>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q106179475>Q114617315": {
+   "type": "related_peer",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q107154297>Q114617315": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q112889233>Q114617315": {
+   "type": "implementation_of",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q113660857>Q114617315": {
+   "type": "implementation_of",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q113940039>Q114617315": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n34"
+   ]
+  },
+  "Q1152135>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q115517227>Q114617315": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q117246174>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q113364820>Q115305900": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q11660>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q192776>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n5"
+   ]
+  },
+  "Q197536>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q2539>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7",
+    "n8",
+    "n9"
+   ]
+  },
+  "Q30642>Q115305900": {
+   "type": "related_peer",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q3621696>Q115305900": {
+   "type": "direct_foundation",
+   "basis": [
+    "n13",
+    "n14",
+    "n15"
+   ]
+  },
+  "Q85810444>Q115305900": {
+   "type": "direct_foundation",
+   "basis": [
+    "n17",
+    "n18",
+    "n19",
+    "n20"
+   ]
+  },
+  "Q117322965>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q121362277>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n24",
+    "n25",
+    "n26",
+    "n27",
+    "n28"
+   ]
+  },
+  "Q130145067>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29",
+    "n30",
+    "n31",
+    "n32"
+   ]
+  },
+  "Q139963345>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n33",
+    "n34",
+    "n35",
+    "n36"
+   ]
+  },
+  "Q1513879>Q115305900": {
+   "type": "related_peer",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q1053367>Q115305900": {
+   "type": "unrelated",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q112624345>Q115305900": {
+   "type": "implementation_of",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q112702082>Q115305900": {
+   "type": "related_peer",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q113013356>Q115305900": {
+   "type": "implementation_of",
+   "basis": [
+    "n45",
+    "n46"
+   ]
+  },
+  "Q115564437>Q115305900": {
+   "type": "implementation_of",
+   "basis": [
+    "n48",
+    "n49"
+   ]
+  },
+  "Q116197048>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n51"
+   ]
+  },
+  "Q116470626>Q115305900": {
+   "type": "implementation_of",
+   "basis": [
+    "n53",
+    "n54"
+   ]
+  },
+  "Q112150238>Q115570683": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q3621696>Q115570683": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4"
+   ]
+  },
+  "Q830687>Q115570683": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  },
+  "Q108941486>Q115570683": {
+   "type": "related_peer",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q113940039>Q115570683": {
+   "type": "related_peer",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q1142726>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q132451509>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q141495>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q2539>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n19",
+    "n20"
+   ]
+  },
+  "Q2835765>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q870780>Q115570683": {
+   "type": "related_peer",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q115564437>Q115570683": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q117286419>Q115570683": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q118176939>Q115570683": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q30642>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q844240>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n32",
+    "n33"
+   ]
+  },
+  "Q115305900>Q115570683": {
+   "type": "direct_foundation",
+   "basis": [
+    "n35"
+   ]
+  },
+  "Q107675654>Q115570683": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q139833558>Q115570683": {
+   "type": "related_peer",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q24882728>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q113364820>Q116777014": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q197536>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  "Q3621696>Q116777014": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q77562367>Q116777014": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q85810444>Q116777014": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9",
+    "n10",
+    "n11",
+    "n12",
+    "n13"
+   ]
+  },
+  "Q115305900>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n14",
+    "n15",
+    "n16"
+   ]
+  },
+  "Q11660>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17",
+    "n18",
+    "n19"
+   ]
+  },
+  "Q117246174>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n20",
+    "n21",
+    "n22"
+   ]
+  },
+  "Q118876059>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n23",
+    "n24"
+   ]
+  },
+  "Q123688361>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q131577453>Q116777014": {
+   "type": "related_peer",
+   "basis": [
+    "n27",
+    "n28"
+   ]
+  },
+  "Q2539>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q3985153>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q95726734>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n33",
+    "n34",
+    "n35"
+   ]
+  },
+  "Q103701642>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36",
+    "n37"
+   ]
+  },
+  "Q105078662>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n38",
+    "n39",
+    "n40"
+   ]
+  },
+  "Q115564437>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n41",
+    "n42",
+    "n43"
+   ]
+  },
+  "Q116709136>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n44",
+    "n45"
+   ]
+  },
+  "Q116793893>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n46",
+    "n47"
+   ]
+  },
+  "Q116937684>Q116777014": {
+   "type": "implementation_of",
+   "basis": [
+    "n48",
+    "n49",
+    "n50"
+   ]
+  },
+  "Q1199743>Q117286419": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q197536>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n5"
+   ]
+  },
+  "Q334384>Q117286419": {
+   "type": "direct_foundation",
+   "basis": [
+    "n6",
+    "n7",
+    "n8"
+   ]
+  },
+  "Q6027324>Q117286419": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9",
+    "n10",
+    "n11",
+    "n12"
+   ]
+  },
+  "Q798503>Q117286419": {
+   "type": "direct_foundation",
+   "basis": [
+    "n13",
+    "n14",
+    "n15",
+    "n16"
+   ]
+  },
+  "Q130145067>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17",
+    "n18",
+    "n19",
+    "n20"
+   ]
+  },
+  "Q115564437>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n21",
+    "n22"
+   ]
+  },
+  "Q115570683>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n23",
+    "n24"
+   ]
+  },
+  "Q19246213>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q192776>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n27",
+    "n28"
+   ]
+  },
+  "Q3621696>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q112702082>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q116777014>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n33",
+    "n34",
+    "n35"
+   ]
+  },
+  "Q123663373>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n36",
+    "n37"
+   ]
+  },
+  "Q17084460>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n38",
+    "n39",
+    "n40"
+   ]
+  },
+  "Q116894099>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q117322965>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q121362277>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n42"
+   ]
+  },
+  "Q331309>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q48996162>Q117286419": {
+   "type": "related_peer",
+   "basis": [
+    "n44"
+   ]
+  },
+  "Q108941486>Q117322965": {
+   "type": "direct_foundation",
+   "basis": [
+    "n45",
+    "n46",
+    "n47"
+   ]
+  },
+  "Q113364820>Q117322965": {
+   "type": "direct_foundation",
+   "basis": [
+    "n49"
+   ]
+  },
+  "Q115305900>Q117322965": {
+   "type": "direct_foundation",
+   "basis": [
+    "n50",
+    "n51"
+   ]
+  },
+  "Q30642>Q117322965": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q110797734>Q117322965": {
+   "type": "related_peer",
+   "basis": [
+    "n52"
+   ]
+  },
+  "Q117286419>Q117322965": {
+   "type": "related_peer",
+   "basis": [
+    "n53"
+   ]
+  },
+  "Q121362277>Q117322965": {
+   "type": "related_peer",
+   "basis": [
+    "n54"
+   ]
+  },
+  "Q135305651>Q117322965": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n55"
+   ]
+  },
+  "Q1036748>Q1199743": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q173582>Q1199743": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4"
+   ]
+  },
+  "Q186475>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n5"
+   ]
+  },
+  "Q29175>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q107750691>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n7"
+   ]
+  },
+  "Q117286419>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n8",
+    "n9"
+   ]
+  },
+  "Q130145067>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q197536>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q29410287>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n12",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q5591907>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16",
+    "n17"
+   ]
+  },
+  "Q7617819>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n18",
+    "n19",
+    "n20"
+   ]
+  },
+  "Q11660>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q141495>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2835765>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q51289900>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q755673>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q111939494>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n32"
+   ]
+  },
+  "Q113511451>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1136838>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q115305900>Q121362277": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q118396004>Q121362277": {
+   "type": "direct_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q816826>Q121362277": {
+   "type": "direct_foundation",
+   "basis": [
+    "n7",
+    "n8"
+   ]
+  },
+  "Q116197048>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q117246174>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n13",
+    "n14"
+   ]
+  },
+  "Q3621696>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q125619872>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q870780>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q108941486>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q117286419>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q117322965>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q113660857>Q121362277": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q130145067>Q121362277": {
+   "type": "related_peer",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q1784941>Q121362277": {
+   "type": "direct_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q132451509>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3985153>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q97311562>Q121362277": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q118151690>Q124169113": {
+   "type": "direct_foundation",
+   "basis": [
+    "n30",
+    "n31"
+   ]
+  },
+  "Q17084460>Q124169113": {
+   "type": "direct_foundation",
+   "basis": [
+    "n32"
+   ]
+  },
+  "Q192776>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q43744058>Q124169113": {
+   "type": "direct_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q85810444>Q124169113": {
+   "type": "direct_foundation",
+   "basis": [
+    "n37",
+    "n38"
+   ]
+  },
+  "Q124544998>Q124169113": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q113940039>Q124169113": {
+   "type": "related_peer",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q1784941>Q124169113": {
+   "type": "direct_foundation",
+   "basis": [
+    "n42"
+   ]
+  },
+  "Q25052564>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q96416030>Q124169113": {
+   "type": "related_peer",
+   "basis": [
+    "n44"
+   ]
+  },
+  "Q1394144>Q124169113": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q48522>Q124169113": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q115305900>Q130145067": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q117286419>Q130145067": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6"
+   ]
+  },
+  "Q1199743>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q85810444>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q51289900>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q103701642>Q130145067": {
+   "type": "related_peer",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q121362277>Q130145067": {
+   "type": "related_peer",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q135306075>Q130145067": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n15"
+   ]
+  },
+  "Q198099>Q130145067": {
+   "type": "related_peer",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q115305900>Q139963345": {
+   "type": "direct_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q85810444>Q139963345": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q200726>Q139963345": {
+   "type": "direct_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q2164465>Q139963345": {
+   "type": "related_peer",
+   "basis": [
+    "n23",
+    "n24"
+   ]
+  },
+  "Q116894231>Q139963345": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q125510562>Q139963345": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q74253442>Q139963345": {
+   "type": "related_peer",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q192776>Q1457734": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q4677469>Q1457734": {
+   "type": "direct_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q5441227>Q1457734": {
+   "type": "direct_foundation",
+   "basis": [
+    "n7"
+   ]
+  },
+  "Q103701642>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n9",
+    "n10"
+   ]
+  },
+  "Q6673524>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n12",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q85810444>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q25053937>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q79798>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q125293767>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1407668>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q142019509>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q18393747>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q189436>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25112138>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q25325414>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q25325415>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q30642>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3621696>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q42417573>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q4875410>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q200726>Q1685498": {
+   "type": "direct_foundation",
+   "basis": [
+    "n53",
+    "n54"
+   ]
+  },
+  "Q204570>Q1685498": {
+   "type": "direct_foundation",
+   "basis": [
+    "n57"
+   ]
+  },
+  "Q255166>Q1685498": {
+   "type": "related_peer",
+   "basis": [
+    "n60"
+   ]
+  },
+  "Q1036748>Q1685498": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1132755>Q1685498": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n62"
+   ]
+  },
+  "Q372193>Q1685498": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n63"
+   ]
+  },
+  "Q7554146>Q1685498": {
+   "type": "related_peer",
+   "basis": [
+    "n64"
+   ]
+  },
+  "Q252973>Q1685498": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  "Q210857>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  },
+  "Q4677469>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q798503>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n11",
+    "n12",
+    "n13"
+   ]
+  },
+  "Q107675654>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n15",
+    "n16"
+   ]
+  },
+  "Q124169113>Q17084460": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q18358230>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q2061913>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q25339462>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q331309>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q3985153>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q42139305>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q5441227>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n30",
+    "n31"
+   ]
+  },
+  "Q56933>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q107750691>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n35",
+    "n36"
+   ]
+  },
+  "Q116492331>Q17084460": {
+   "type": "implementation_of",
+   "basis": [
+    "n37",
+    "n38",
+    "n39"
+   ]
+  },
+  "Q116493015>Q17084460": {
+   "type": "implementation_of",
+   "basis": [
+    "n40",
+    "n41",
+    "n42"
+   ]
+  },
+  "Q125293767>Q17084460": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n43",
+    "n44"
+   ]
+  },
+  "Q130552379>Q17084460": {
+   "type": "direct_foundation",
+   "basis": [
+    "n45"
+   ]
+  },
+  "Q130601826>Q17084460": {
+   "type": "related_peer",
+   "basis": [
+    "n47"
+   ]
+  },
+  "Q176645>Q176769": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q182505>Q176769": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5"
+   ]
+  },
+  "Q200726>Q176769": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q5862903>Q176769": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7"
+   ]
+  },
+  "Q192776>Q176769": {
+   "type": "related_peer",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q378859>Q176769": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q1045555>Q176769": {
+   "type": "direct_foundation",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q1271424>Q176769": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q1712451>Q176769": {
+   "type": "implementation_of",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q189436>Q176769": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q5514059>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q60827595>Q176769": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q1124538>Q176769": {
+   "type": "related_peer",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q6673524>Q176769": {
+   "type": "related_peer",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q1275153>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q310401>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176645>Q176789": {
+   "type": "direct_foundation",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q380679>Q176789": {
+   "type": "direct_foundation",
+   "basis": [
+    "n35",
+    "n36"
+   ]
+  },
+  "Q5862903>Q176789": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q112150238>Q176789": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n40"
+   ]
+  },
+  "Q2664563>Q176789": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n41",
+    "n42"
+   ]
+  },
+  "Q65079156>Q176789": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n46"
+   ]
+  },
+  "Q11660>Q176789": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n47"
+   ]
+  },
+  "Q63788448>Q176789": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n49"
+   ]
+  },
+  "Q830687>Q176789": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n50"
+   ]
+  },
+  "Q11785332>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q2539>Q176789": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125977>Q18395344": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q1784941>Q18395344": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3"
+   ]
+  },
+  "Q192776>Q18395344": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5"
+   ]
+  },
+  "Q30642>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7",
+    "n9"
+   ]
+  },
+  "Q22673982>Q18395344": {
+   "type": "implementation_of",
+   "basis": [
+    "n11",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q61726893>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16",
+    "n17"
+   ]
+  },
+  "Q85810444>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q109294696>Q18395344": {
+   "type": "related_peer",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q133284072>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n21",
+    "n22"
+   ]
+  },
+  "Q17013334>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q3621696>Q18395344": {
+   "type": "related_peer",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q107675654>Q18395344": {
+   "type": "unrelated",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q16000077>Q18395344": {
+   "type": "direct_foundation",
+   "basis": [
+    "n30",
+    "n31",
+    "n32"
+   ]
+  },
+  "Q18393747>Q18395344": {
+   "type": "related_peer",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q194152>Q18395344": {
+   "type": "related_peer",
+   "basis": [
+    "n35",
+    "n36"
+   ]
+  },
+  "Q2271421>Q18395344": {
+   "type": "related_peer",
+   "basis": [
+    "n38",
+    "n39"
+   ]
+  },
+  "Q22826110>Q18395344": {
+   "type": "implementation_of",
+   "basis": [
+    "n41",
+    "n42"
+   ]
+  },
+  "Q29043221>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n44",
+    "n45"
+   ]
+  },
+  "Q108941486>Q18395344": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q115305900>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q149972>Q192776": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q177058>Q192776": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n4",
+    "n5"
+   ]
+  },
+  "Q2539>Q192776": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7",
+    "n9"
+   ]
+  },
+  "Q4677469>Q192776": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q690207>Q192776": {
+   "type": "direct_foundation",
+   "basis": [
+    "n15"
+   ]
+  },
+  "Q82571>Q192776": {
+   "type": "direct_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q103701642>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17",
+    "n19"
+   ]
+  },
+  "Q107675654>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n20",
+    "n22"
+   ]
+  },
+  "Q107750691>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n23",
+    "n25"
+   ]
+  },
+  "Q115305900>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n28",
+    "n30"
+   ]
+  },
+  "Q124169113>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n31",
+    "n33"
+   ]
+  },
+  "Q1457734>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n34",
+    "n36"
+   ]
+  },
+  "Q17084460>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n39",
+    "n40"
+   ]
+  },
+  "Q18395344>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n43",
+    "n45"
+   ]
+  },
+  "Q197536>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n46",
+    "n47"
+   ]
+  },
+  "Q22673982>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n50",
+    "n51"
+   ]
+  },
+  "Q25104379>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n52",
+    "n53"
+   ]
+  },
+  "Q25339462>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n56",
+    "n57"
+   ]
+  },
+  "Q30688561>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n60",
+    "n61"
+   ]
+  },
+  "Q55080248>Q192776": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n62",
+    "n63"
+   ]
+  },
+  "Q11660>Q197536": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q1199743>Q197536": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q192776>Q197536": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  },
+  "Q2539>Q197536": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7",
+    "n8",
+    "n9"
+   ]
+  },
+  "Q798503>Q197536": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q115305900>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q116777014>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n12",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q117286419>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n15",
+    "n16",
+    "n17"
+   ]
+  },
+  "Q25104379>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q65079156>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n20",
+    "n21",
+    "n22",
+    "n23",
+    "n24"
+   ]
+  },
+  "Q121362472>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q177058>Q197536": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n27",
+    "n28"
+   ]
+  },
+  "Q208042>Q197536": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q79798>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q812540>Q197536": {
+   "type": "related_peer",
+   "basis": [
+    "n33",
+    "n34"
+   ]
+  },
+  "Q105078662>Q197536": {
+   "type": "implementation_of",
+   "basis": [
+    "n35",
+    "n36"
+   ]
+  },
+  "Q107750691>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n37",
+    "n38"
+   ]
+  },
+  "Q112702082>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n39",
+    "n40"
+   ]
+  },
+  "Q113660857>Q197536": {
+   "type": "implementation_of",
+   "basis": [
+    "n41",
+    "n42",
+    "n43"
+   ]
+  },
+  "Q114617315>Q197536": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n44",
+    "n45"
+   ]
+  },
+  "Q117879>Q198099": {
+   "type": "direct_foundation",
+   "basis": [
+    "n46"
+   ]
+  },
+  "Q130145067>Q198099": {
+   "type": "related_peer",
+   "basis": [
+    "n47"
+   ]
+  },
+  "Q131164003>Q198099": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n48"
+   ]
+  },
+  "Q74253442>Q198099": {
+   "type": "related_peer",
+   "basis": [
+    "n49"
+   ]
+  },
+  "Q96072451>Q198099": {
+   "type": "related_peer",
+   "basis": [
+    "n50"
+   ]
+  },
+  "Q204570>Q198099": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q860962>Q198099": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q18395344>Q22673982": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ]
+  },
+  "Q192776>Q22673982": {
+   "type": "direct_foundation",
+   "basis": [
+    "n6",
+    "n7"
+   ]
+  },
+  "Q30642>Q22673982": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n8",
+    "n9",
+    "n10"
+   ]
+  },
+  "Q125977>Q22673982": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q1784941>Q22673982": {
+   "type": "related_peer",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q2268914>Q22673982": {
+   "type": "related_peer",
+   "basis": [
+    "n13",
+    "n14"
+   ]
+  },
+  "Q29043221>Q22673982": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n16",
+    "n17"
+   ]
+  },
+  "Q22826110>Q22673982": {
+   "type": "related_peer",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q1074173>Q22673982": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1513879>Q22673982": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q16346>Q22673982": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q29124045>Q22673982": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q94489>Q22673982": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q16766476>Q245748": {
+   "type": "direct_foundation",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q799897>Q245748": {
+   "type": "direct_foundation",
+   "basis": [
+    "n24",
+    "n25",
+    "n26"
+   ]
+  },
+  "Q1744628>Q245748": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n27",
+    "n28"
+   ]
+  },
+  "Q42139305>Q245748": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q1026367>Q245748": {
+   "type": "implementation_of",
+   "basis": [
+    "n31",
+    "n32"
+   ]
+  },
+  "Q2061913>Q245748": {
+   "type": "related_peer",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q208042>Q245748": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n34",
+    "n35",
+    "n36"
+   ]
+  },
+  "Q245652>Q245748": {
+   "type": "direct_foundation",
+   "basis": [
+    "n37",
+    "n38"
+   ]
+  },
+  "Q331309>Q245748": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n40",
+    "n41"
+   ]
+  },
+  "Q13582682>Q245748": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q5591907>Q245748": {
+   "type": "related_peer",
+   "basis": [
+    "n44",
+    "n45",
+    "n46"
+   ]
+  },
+  "Q1114630>Q245748": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1277447>Q245748": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q30688561>Q245748": {
+   "type": "related_peer",
+   "basis": [
+    "n47"
+   ]
+  },
+  "Q3560506>Q245748": {
+   "type": "related_peer",
+   "basis": [
+    "n48"
+   ]
+  },
+  "Q622825>Q245748": {
+   "type": "related_peer",
+   "basis": [
+    "n49"
+   ]
+  },
+  "Q6027324>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q117246174>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n5"
+   ]
+  },
+  "Q192776>Q25104379": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8",
+    "n11"
+   ]
+  },
+  "Q197536>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q1036748>Q25104379": {
+   "type": "direct_foundation",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q1142726>Q25104379": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q2539>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q334384>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q3985153>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q106179475>Q25104379": {
+   "type": "related_peer",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q113331561>Q25104379": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n26",
+    "n28"
+   ]
+  },
+  "Q830687>Q25104379": {
+   "type": "related_peer",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q96623369>Q25104379": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n31",
+    "n33"
+   ]
+  },
+  "Q114617315>Q25104379": {
+   "type": "related_peer",
+   "basis": [
+    "n34"
+   ]
+  },
+  "Q107675654>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1457734>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q85014143>Q25104379": {
+   "type": "related_peer",
+   "basis": [
+    "n35"
+   ]
+  },
+  "Q97311562>Q25104379": {
+   "type": "related_peer",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q77562367>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q786435>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q25339462": {
+   "type": "direct_foundation",
+   "basis": [
+    "n37",
+    "n38",
+    "n40"
+   ]
+  },
+  "Q2061913>Q25339462": {
+   "type": "direct_foundation",
+   "basis": [
+    "n41",
+    "n44"
+   ]
+  },
+  "Q331309>Q25339462": {
+   "type": "direct_foundation",
+   "basis": [
+    "n45",
+    "n46",
+    "n48"
+   ]
+  },
+  "Q17084460>Q25339462": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n49"
+   ]
+  },
+  "Q197536>Q25339462": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n51"
+   ]
+  },
+  "Q55080248>Q25339462": {
+   "type": "related_peer",
+   "basis": [
+    "n52"
+   ]
+  },
+  "Q28325009>Q25339462": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q200125>Q255166": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q200726>Q255166": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n3"
+   ]
+  },
+  "Q204570>Q255166": {
+   "type": "direct_foundation",
+   "basis": [
+    "n6",
+    "n8"
+   ]
+  },
+  "Q1685498>Q255166": {
+   "type": "related_peer",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q74253442>Q255166": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q97311562>Q255166": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n12",
+    "n13"
+   ]
+  },
+  "Q252973>Q255166": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q2539>Q255166": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n15",
+    "n17"
+   ]
+  },
+  "Q1045555>Q255166": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176789>Q2664563": {
+   "type": "direct_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q7698910>Q2664563": {
+   "type": "direct_foundation",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q830687>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q65079156>Q2664563": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q1142726>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q141495>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q200125>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n35"
+   ]
+  },
+  "Q63788448>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q113833343>Q2664563": {
+   "type": "related_peer",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q113840014>Q2664563": {
+   "type": "related_peer",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q119840411>Q2664563": {
+   "type": "direct_foundation",
+   "basis": [
+    "n42"
+   ]
+  },
+  "Q170978>Q2664563": {
+   "type": "unrelated",
+   "basis": [
+    "n43"
+   ]
+  },
+  "Q1457734>Q2664563": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q25325415>Q2664563": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q51289900>Q2664563": {
+   "type": "related_peer",
+   "basis": [
+    "n44"
+   ]
+  },
+  "Q6673524>Q2664563": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1036748>Q282453": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q17005494>Q282453": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q1744628>Q282453": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n3"
+   ]
+  },
+  "Q208042>Q282453": {
+   "type": "related_peer",
+   "basis": [
+    "n4"
+   ]
+  },
+  "Q334384>Q282453": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n7",
+    "n8"
+   ]
+  },
+  "Q463359>Q282453": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q620622>Q282453": {
+   "type": "direct_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q10861030>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q282453": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q622825>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7625208>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1026367>Q282453": {
+   "type": "implementation_of",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q1132755>Q282453": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q21948731>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q28324931>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7833965>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q282453": {
+   "type": "related_peer",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q2679145>Q282453": {
+   "type": "implementation_of",
+   "basis": [
+    "n32"
+   ]
+  },
+  "Q1071612>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16000077>Q2873": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q175199>Q2873": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4"
+   ]
+  },
+  "Q190524>Q2873": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6"
+   ]
+  },
+  "Q420904>Q2873": {
+   "type": "direct_foundation",
+   "basis": [
+    "n7"
+   ]
+  },
+  "Q125977>Q2873": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n8",
+    "n9"
+   ]
+  },
+  "Q622825>Q2873": {
+   "type": "related_peer",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q1152135>Q2873": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12",
+    "n13"
+   ]
+  },
+  "Q446488>Q2873": {
+   "type": "related_peer",
+   "basis": [
+    "n14",
+    "n15"
+   ]
+  },
+  "Q620622>Q2873": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q7049464>Q2873": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n19",
+    "n20"
+   ]
+  },
+  "Q10861030>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1132755>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1744628>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1199743>Q29410287": {
+   "type": "direct_foundation",
+   "basis": [
+    "n21",
+    "n22",
+    "n23",
+    "n24"
+   ]
+  },
+  "Q7617819>Q29410287": {
+   "type": "direct_foundation",
+   "basis": [
+    "n25",
+    "n26",
+    "n27"
+   ]
+  },
+  "Q2835765>Q29410287": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q192776>Q29410287": {
+   "type": "related_peer",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q2539>Q29410287": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n30"
+   ]
+  },
+  "Q798503>Q29410287": {
+   "type": "direct_foundation",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q177058>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q4677469>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5"
+   ]
+  },
+  "Q5441227>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n8",
+    "n9"
+   ]
+  },
+  "Q690207>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n12",
+    "n13"
+   ]
+  },
+  "Q798503>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q107675654>Q2991667": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q107750691>Q2991667": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q192776>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n24",
+    "n25"
+   ]
+  },
+  "Q197536>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n26",
+    "n27"
+   ]
+  },
+  "Q136697096>Q2991667": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n28",
+    "n29"
+   ]
+  },
+  "Q17013334>Q2991667": {
+   "type": "related_peer",
+   "basis": [
+    "n30",
+    "n31"
+   ]
+  },
+  "Q21948731>Q2991667": {
+   "type": "related_peer",
+   "basis": [
+    "n32",
+    "n33"
+   ]
+  },
+  "Q25112138>Q2991667": {
+   "type": "related_peer",
+   "basis": [
+    "n34",
+    "n35"
+   ]
+  },
+  "Q526668>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q1457734>Q2991667": {
+   "type": "related_peer",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q17084460>Q2991667": {
+   "type": "related_peer",
+   "basis": [
+    "n40"
+   ]
+  },
+  "Q113511451>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7303176>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q7617819>Q2991667": {
+   "type": "direct_foundation",
+   "basis": [
+    "n42"
+   ]
+  },
+  "Q192776>Q30688561": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q245652>Q30688561": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q7554146>Q30688561": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q798503>Q30688561": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q2260434>Q30688561": {
+   "type": "direct_foundation",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q2539>Q30688561": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q119718658>Q30688561": {
+   "type": "unrelated",
+   "basis": [
+    "n15",
+    "n16"
+   ]
+  },
+  "Q125821149>Q30688561": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q115305900>Q30688561": {
+   "type": "related_peer",
+   "basis": [
+    "n19"
+   ]
+  },
+  "Q245748>Q30688561": {
+   "type": "related_peer",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q125510562>Q30688561": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131577453>Q30688561": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q5152991>Q30688561": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q3504403>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1152135>Q310401": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q847073>Q310401": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n3"
+   ]
+  },
+  "Q141495>Q310401": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6",
+    "n7"
+   ]
+  },
+  "Q1744628>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q175199>Q310401": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q2539>Q310401": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n11",
+    "n12"
+   ]
+  },
+  "Q334384>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q622825>Q310401": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n15",
+    "n16",
+    "n17"
+   ]
+  },
+  "Q1026367>Q310401": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q1071612>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q1275153>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q1981169>Q310401": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q2260434>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q1114630>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n30"
+   ]
+  },
+  "Q1277447>Q310401": {
+   "type": "related_peer",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q176769>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2679684>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q690207>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1049914>Q420904": {
+   "type": "direct_foundation",
+   "basis": [
+    "n32"
+   ]
+  },
+  "Q190524>Q420904": {
+   "type": "direct_foundation",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q82571>Q420904": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n34",
+    "n35",
+    "n36"
+   ]
+  },
+  "Q2873>Q420904": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q44337>Q420904": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n38",
+    "n39"
+   ]
+  },
+  "Q7049464>Q420904": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n40",
+    "n41"
+   ]
+  },
+  "Q1430460>Q420904": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1430640>Q420904": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q175199>Q55080248": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q192776>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n2",
+    "n3"
+   ]
+  },
+  "Q798503>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q1036748>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n7"
+   ]
+  },
+  "Q130601826>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q173582>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q2539>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q43744058>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q65121812>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q121322460>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q18358230>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q2061913>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q25339462>Q55080248": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q17097955>Q55080248": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q25325414>Q55080248": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1036748>Q5591907": {
+   "type": "direct_foundation",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q1199743>Q5591907": {
+   "type": "direct_foundation",
+   "basis": [
+    "n27",
+    "n28"
+   ]
+  },
+  "Q16766476>Q5591907": {
+   "type": "direct_foundation",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q245652>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q466303>Q5591907": {
+   "type": "direct_foundation",
+   "basis": [
+    "n32",
+    "n33"
+   ]
+  },
+  "Q141495>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q2539>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n38"
+   ]
+  },
+  "Q1026367>Q5591907": {
+   "type": "related_peer",
+   "basis": [
+    "n40"
+   ]
+  },
+  "Q245748>Q5591907": {
+   "type": "related_peer",
+   "basis": [
+    "n41"
+   ]
+  },
+  "Q23793561>Q5591907": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n44",
+    "n46"
+   ]
+  },
+  "Q277680>Q5591907": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q767770>Q5591907": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1152135>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q18395344>Q61726893": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n3"
+   ]
+  },
+  "Q3621696>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n4",
+    "n5",
+    "n6"
+   ]
+  },
+  "Q85810444>Q61726893": {
+   "type": "direct_foundation",
+   "basis": [
+    "n7",
+    "n8",
+    "n11"
+   ]
+  },
+  "Q115305900>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n13",
+    "n14"
+   ]
+  },
+  "Q192776>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q334384>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q63087>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q77562367>Q61726893": {
+   "type": "direct_foundation",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q103701642>Q61726893": {
+   "type": "direct_foundation",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q108281205>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q116777014>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n28",
+    "n29"
+   ]
+  },
+  "Q22826110>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q29043221>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n33"
+   ]
+  },
+  "Q30642>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n35",
+    "n36"
+   ]
+  },
+  "Q43744058>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q4677469>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n39"
+   ]
+  },
+  "Q95726727>Q61726893": {
+   "type": "related_peer",
+   "basis": [
+    "n41",
+    "n42"
+   ]
+  },
+  "Q6027324>Q61726893": {
+   "type": "direct_foundation",
+   "basis": [
+    "n44"
+   ]
+  },
+  "Q1074173>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176789>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q192776>Q65079156": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n2"
+   ]
+  },
+  "Q197536>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3",
+    "n4",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q2664563>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n8"
+   ]
+  },
+  "Q830687>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9",
+    "n10",
+    "n12",
+    "n13"
+   ]
+  },
+  "Q2539>Q65079156": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n14",
+    "n15"
+   ]
+  },
+  "Q30642>Q65079156": {
+   "type": "related_peer",
+   "basis": [
+    "n16",
+    "n17"
+   ]
+  },
+  "Q844240>Q65079156": {
+   "type": "related_peer",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q170978>Q65079156": {
+   "type": "related_peer",
+   "basis": [
+    "n20",
+    "n21"
+   ]
+  },
+  "Q112150238>Q65079156": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q113833343>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q22329209>Q65079156": {
+   "type": "implementation_of",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q334384>Q65079156": {
+   "type": "related_peer",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q51289900>Q65079156": {
+   "type": "direct_foundation",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q1457734>Q6673524": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  "Q18358230>Q6673524": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q4677469>Q6673524": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q192776>Q6673524": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n10",
+    "n11"
+   ]
+  },
+  "Q176769>Q6673524": {
+   "type": "related_peer",
+   "basis": [
+    "n12",
+    "n13"
+   ]
+  },
+  "Q189436>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n15",
+    "n16"
+   ]
+  },
+  "Q25325414>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q42417573>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n20",
+    "n21"
+   ]
+  },
+  "Q79798>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q95726727>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n25",
+    "n26"
+   ]
+  },
+  "Q103701642>Q6673524": {
+   "type": "related_peer",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q25112138>Q6673524": {
+   "type": "related_peer",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q25325415>Q6673524": {
+   "type": "related_peer",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q30642>Q6673524": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q85810444>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n32",
+    "n33",
+    "n34"
+   ]
+  },
+  "Q17084460>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2664563>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q55080142>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q60790473>Q6673524": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q786435>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q74253442": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q192776>Q74253442": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  "Q2539>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  },
+  "Q255166>Q74253442": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q334384>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q7554146>Q74253442": {
+   "type": "direct_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q51289900>Q74253442": {
+   "type": "direct_foundation",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q107750691>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q131164003>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17",
+    "n18"
+   ]
+  },
+  "Q141967028>Q74253442": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n20",
+    "n21",
+    "n22"
+   ]
+  },
+  "Q3045304>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q30642>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q139963345>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q16766476>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n30"
+   ]
+  },
+  "Q198099>Q74253442": {
+   "type": "related_peer",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q116894231>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131577453>Q74253442": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1036748>Q7617819": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q1199743>Q7617819": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5",
+    "n6",
+    "n7"
+   ]
+  },
+  "Q186475>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n9"
+   ]
+  },
+  "Q29410287>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n10",
+    "n11",
+    "n12"
+   ]
+  },
+  "Q141495>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q1426666>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n14",
+    "n15"
+   ]
+  },
+  "Q2061913>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q2539>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n19",
+    "n20"
+   ]
+  },
+  "Q3985153>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q47509047>Q7617819": {
+   "type": "implementation_of",
+   "basis": [
+    "n22",
+    "n23"
+   ]
+  },
+  "Q1045555>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n24"
+   ]
+  },
+  "Q2991667>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q463359>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n26"
+   ]
+  },
+  "Q65121812>Q7617819": {
+   "type": "direct_foundation",
+   "basis": [
+    "n27"
+   ]
+  },
+  "Q798503>Q7617819": {
+   "type": "related_peer",
+   "basis": [
+    "n28",
+    "n29"
+   ]
+  },
+  "Q113833343>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1476018>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q331309>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q348261>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q798503": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n3"
+   ]
+  },
+  "Q192776>Q798503": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5",
+    "n7"
+   ]
+  },
+  "Q207455>Q798503": {
+   "type": "direct_foundation",
+   "basis": [
+    "n9",
+    "n10",
+    "n11"
+   ]
+  },
+  "Q107675654>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q107750691>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n14"
+   ]
+  },
+  "Q117286419>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n15",
+    "n16",
+    "n17",
+    "n18"
+   ]
+  },
+  "Q17084460>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n19",
+    "n20",
+    "n21"
+   ]
+  },
+  "Q197536>Q798503": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n23"
+   ]
+  },
+  "Q2991667>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n24",
+    "n25",
+    "n26",
+    "n27",
+    "n28"
+   ]
+  },
+  "Q30688561>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29"
+   ]
+  },
+  "Q55080248>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n30"
+   ]
+  },
+  "Q141495>Q798503": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q173582>Q798503": {
+   "type": "direct_foundation",
+   "basis": [
+    "n32"
+   ]
+  },
+  "Q2539>Q798503": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n34",
+    "n35"
+   ]
+  },
+  "Q2835765>Q798503": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q1136838>Q798503": {
+   "type": "related_peer",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q1199743>Q798503": {
+   "type": "direct_foundation",
+   "basis": [
+    "n38",
+    "n39",
+    "n40"
+   ]
+  },
+  "Q130601826>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n41",
+    "n42"
+   ]
+  },
+  "Q1960039>Q798503": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n43",
+    "n44"
+   ]
+  },
+  "Q21948731>Q798503": {
+   "type": "related_peer",
+   "basis": [
+    "n45",
+    "n46"
+   ]
+  },
+  "Q1045555>Q812530": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q182505>Q812530": {
+   "type": "direct_foundation",
+   "basis": [
+    "n4",
+    "n5",
+    "n6"
+   ]
+  },
+  "Q1744628>Q812530": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n8",
+    "n9"
+   ]
+  },
+  "Q192776>Q812530": {
+   "type": "related_peer",
+   "basis": [
+    "n10"
+   ]
+  },
+  "Q208042>Q812530": {
+   "type": "related_peer",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q2539>Q812530": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n14",
+    "n15"
+   ]
+  },
+  "Q42139305>Q812530": {
+   "type": "direct_foundation",
+   "basis": [
+    "n16"
+   ]
+  },
+  "Q812535>Q812530": {
+   "type": "direct_foundation",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q1132755>Q812530": {
+   "type": "related_peer",
+   "basis": [
+    "n20",
+    "n21"
+   ]
+  },
+  "Q3985153>Q812530": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n23",
+    "n24"
+   ]
+  },
+  "Q812540>Q812530": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n25"
+   ]
+  },
+  "Q302088>Q812530": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n28"
+   ]
+  },
+  "Q1071612>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1275153>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1430460>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16766476>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q245652>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q799897>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q182505>Q812535": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2"
+   ]
+  },
+  "Q200726>Q812535": {
+   "type": "direct_foundation",
+   "basis": [
+    "n3",
+    "n4"
+   ]
+  },
+  "Q1045555>Q812535": {
+   "type": "related_peer",
+   "basis": [
+    "n7",
+    "n8"
+   ]
+  },
+  "Q2061913>Q812535": {
+   "type": "related_peer",
+   "basis": [
+    "n9",
+    "n10"
+   ]
+  },
+  "Q269236>Q812535": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n11",
+    "n12"
+   ]
+  },
+  "Q4874474>Q812535": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n13",
+    "n14"
+   ]
+  },
+  "Q4874476>Q812535": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n15",
+    "n16"
+   ]
+  },
+  "Q812530>Q812535": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q85014143>Q812535": {
+   "type": "related_peer",
+   "basis": [
+    "n19",
+    "n20"
+   ]
+  },
+  "Q1191869>Q812535": {
+   "type": "implementation_of",
+   "basis": [
+    "n21"
+   ]
+  },
+  "Q2539>Q812535": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n22"
+   ]
+  },
+  "Q175199>Q812535": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q210832>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q103701642>Q85810444": {
+   "type": "direct_foundation",
+   "basis": [
+    "n1",
+    "n2",
+    "n4"
+   ]
+  },
+  "Q1049914>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n6"
+   ]
+  },
+  "Q1457734>Q85810444": {
+   "type": "related_peer",
+   "basis": [
+    "n7",
+    "n8"
+   ]
+  },
+  "Q18395344>Q85810444": {
+   "type": "direct_foundation",
+   "basis": [
+    "n11"
+   ]
+  },
+  "Q192776>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n12",
+    "n13",
+    "n14"
+   ]
+  },
+  "Q41589189>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q7554146>Q85810444": {
+   "type": "direct_foundation",
+   "basis": [
+    "n18"
+   ]
+  },
+  "Q107675654>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n19",
+    "n20",
+    "n21"
+   ]
+  },
+  "Q115305900>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n24",
+    "n25",
+    "n26"
+   ]
+  },
+  "Q116777014>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29",
+    "n30",
+    "n31"
+   ]
+  },
+  "Q124169113>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n34",
+    "n35"
+   ]
+  },
+  "Q130145067>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n36"
+   ]
+  },
+  "Q139963345>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n37"
+   ]
+  },
+  "Q61726893>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n38",
+    "n39",
+    "n40"
+   ]
+  },
+  "Q125619872>Q85810444": {
+   "type": "related_peer",
+   "basis": [
+    "n44"
+   ]
+  },
+  "Q170978>Q85810444": {
+   "type": "unrelated",
+   "basis": [
+    "n46"
+   ]
+  },
+  "Q25052564>Q85810444": {
+   "type": "related_peer",
+   "basis": [
+    "n48"
+   ]
+  },
+  "Q3985153>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n50"
+   ]
+  },
+  "Q5441227>Q85810444": {
+   "type": "direct_foundation",
+   "basis": [
+    "n51"
+   ]
+  },
+  "Q830687>Q85810444": {
+   "type": "related_peer",
+   "basis": [
+    "n53"
+   ]
+  },
+  "Q117246174>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n1"
+   ]
+  },
+  "Q192776>Q97311562": {
+   "type": "direct_foundation",
+   "basis": [
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  "Q255166>Q97311562": {
+   "type": "direct_foundation",
+   "basis": [
+    "n5",
+    "n6"
+   ]
+  },
+  "Q786435>Q97311562": {
+   "type": "direct_foundation",
+   "basis": [
+    "n7",
+    "n8",
+    "n9",
+    "n10",
+    "n11"
+   ]
+  },
+  "Q114617315>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n12"
+   ]
+  },
+  "Q107154297>Q97311562": {
+   "type": "direct_foundation",
+   "basis": [
+    "n13"
+   ]
+  },
+  "Q2539>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n15",
+    "n16"
+   ]
+  },
+  "Q331309>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n17"
+   ]
+  },
+  "Q334384>Q97311562": {
+   "type": "related_peer",
+   "basis": [
+    "n18",
+    "n19"
+   ]
+  },
+  "Q3985153>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n20"
+   ]
+  },
+  "Q106179475>Q97311562": {
+   "type": "related_peer",
+   "basis": [
+    "n21",
+    "n22"
+   ]
+  },
+  "Q1152135>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": [
+    "n23",
+    "n24",
+    "n25"
+   ]
+  },
+  "Q5709357>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n26",
+    "n27"
+   ]
+  },
+  "Q113940039>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": [
+    "n29",
+    "n30"
+   ]
+  },
+  "Q25104379>Q97311562": {
+   "type": "related_peer",
+   "basis": [
+    "n31"
+   ]
+  },
+  "Q113660857>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q121362277>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  }
+ },
+ "blind": {
+  "Q1049914>Q103701642": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1457734>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q7554146>Q103701642": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q107675654>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q85810444>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q116777014>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q2539>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q30642>Q103701642": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q61726893>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q108281205>Q103701642": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q112624345>Q103701642": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q114617315>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115564437>Q103701642": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q125619872>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q141896396>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q22826110>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25325414>Q103701642": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q95726727>Q103701642": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q95726734>Q103701642": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q103701642>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113364820>Q107675654": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q17084460>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2991667>Q107675654": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q85810444>Q107675654": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1049914>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125977>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q18395344>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q56933>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q844240>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q121322460>Q107675654": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q108281205>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115570683>Q107675654": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q197536>Q107675654": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q25104379>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q77562367>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q786435>Q107675654": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1049914>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1199743>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q107750691": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2991667>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q798503>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q17084460>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q197536>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q21447895>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q30642>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q42139305>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q47509047>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q844240>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q85810444>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q33002955>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q74253442>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q54811238>Q107750691": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q113511451>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1192553>Q107750691": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q275603>Q107750691": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q7554146>Q107750691": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113840014>Q112150238": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q176789>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q830687>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q115570683>Q112150238": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115564437>Q112150238": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q63788448>Q112150238": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q65079156>Q112150238": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q799897>Q112150238": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1045555>Q1132755": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q10861030>Q1132755": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q208042>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1744628>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q1132755": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q200726>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q391371>Q1132755": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q526668>Q1132755": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q17005494>Q1132755": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q7554146>Q1132755": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q282453>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q812530>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1685498>Q1132755": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q16000077>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2873>Q1132755": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176645>Q114617315": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q97311562>Q114617315": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q103701642>Q114617315": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q105078662>Q114617315": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1394144>Q114617315": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1513879>Q114617315": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q192776>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q30642>Q114617315": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q830687>Q114617315": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q957423>Q114617315": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q106179475>Q114617315": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107154297>Q114617315": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q112889233>Q114617315": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q113660857>Q114617315": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q113940039>Q114617315": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1152135>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q115517227>Q114617315": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117246174>Q114617315": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113364820>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q11660>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q30642>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q115305900": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q85810444>Q115305900": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q117322965>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q121362277>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q130145067>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q139963345>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1513879>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1053367>Q115305900": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q112624345>Q115305900": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q112702082>Q115305900": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113013356>Q115305900": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q115564437>Q115305900": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q116197048>Q115305900": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q116470626>Q115305900": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q112150238>Q115570683": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3621696>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q830687>Q115570683": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q108941486>Q115570683": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113940039>Q115570683": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1142726>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q132451509>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q141495>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2835765>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q870780>Q115570683": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115564437>Q115570683": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q117286419>Q115570683": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q118176939>Q115570683": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q30642>Q115570683": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q844240>Q115570683": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q115305900>Q115570683": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q107675654>Q115570683": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q139833558>Q115570683": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q24882728>Q115570683": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q113364820>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q77562367>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q85810444>Q116777014": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q115305900>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q11660>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q117246174>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q118876059>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q123688361>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q131577453>Q116777014": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q2539>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3985153>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q95726734>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q103701642>Q116777014": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q105078662>Q116777014": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115564437>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q116709136>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q116793893>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q116937684>Q116777014": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1199743>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q334384>Q117286419": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q6027324>Q117286419": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q130145067>Q117286419": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q115564437>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q115570683>Q117286419": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q19246213>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q117286419": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q112702082>Q117286419": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q116777014>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q123663373>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q17084460>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q116894099>Q117286419": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117322965>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q121362277>Q117286419": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q331309>Q117286419": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q48996162>Q117286419": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q108941486>Q117322965": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q113364820>Q117322965": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q115305900>Q117322965": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q30642>Q117322965": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q110797734>Q117322965": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q117286419>Q117322965": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q121362277>Q117322965": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q135305651>Q117322965": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1036748>Q1199743": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q173582>Q1199743": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q186475>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q29175>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q107750691>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117286419>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q130145067>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q197536>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q29410287>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q5591907>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q7617819>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q11660>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q141495>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2835765>Q1199743": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q51289900>Q1199743": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q755673>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q111939494>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113511451>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1136838>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q1199743": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115305900>Q121362277": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q118396004>Q121362277": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q816826>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q116197048>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q117246174>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125619872>Q121362277": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q870780>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q108941486>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q117286419>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q117322965>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113660857>Q121362277": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q130145067>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1784941>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q132451509>Q121362277": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3985153>Q121362277": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q97311562>Q121362277": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q118151690>Q124169113": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q17084460>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q43744058>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q85810444>Q124169113": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q124544998>Q124169113": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q113940039>Q124169113": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1784941>Q124169113": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q25052564>Q124169113": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q96416030>Q124169113": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1394144>Q124169113": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q48522>Q124169113": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q115305900>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q117286419>Q130145067": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1199743>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q85810444>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q51289900>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q103701642>Q130145067": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q121362277>Q130145067": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q135306075>Q130145067": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q198099>Q130145067": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q115305900>Q139963345": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q85810444>Q139963345": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q200726>Q139963345": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2164465>Q139963345": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q116894231>Q139963345": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q125510562>Q139963345": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q74253442>Q139963345": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q1457734": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q4677469>Q1457734": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q5441227>Q1457734": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q103701642>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q6673524>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q85810444>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25053937>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q79798>Q1457734": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125293767>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1407668>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q142019509>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q18393747>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q189436>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25112138>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25325414>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25325415>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q30642>Q1457734": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q1457734": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q42417573>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q4875410>Q1457734": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q200726>Q1685498": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q204570>Q1685498": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q255166>Q1685498": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q1685498": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1132755>Q1685498": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q372193>Q1685498": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q7554146>Q1685498": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q252973>Q1685498": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q17084460": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q210857>Q17084460": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q4677469>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q798503>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q107675654>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q124169113>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q18358230>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q25339462>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q331309>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3985153>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q42139305>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q5441227>Q17084460": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q56933>Q17084460": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q107750691>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q116492331>Q17084460": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q116493015>Q17084460": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q125293767>Q17084460": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q130552379>Q17084460": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q130601826>Q17084460": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q176645>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q182505>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q200726>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q5862903>Q176769": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q378859>Q176769": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1045555>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1271424>Q176769": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1712451>Q176769": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q189436>Q176769": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q5514059>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q60827595>Q176769": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1124538>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q6673524>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1275153>Q176769": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q310401>Q176769": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176645>Q176789": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q380679>Q176789": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q5862903>Q176789": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q112150238>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q2664563>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q65079156>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q11660>Q176789": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q63788448>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q830687>Q176789": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q11785332>Q176789": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q176789": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125977>Q18395344": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1784941>Q18395344": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q30642>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q22673982>Q18395344": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q61726893>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q85810444>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q109294696>Q18395344": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q133284072>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q17013334>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3621696>Q18395344": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107675654>Q18395344": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q16000077>Q18395344": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q18393747>Q18395344": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q194152>Q18395344": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2271421>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q22826110>Q18395344": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q29043221>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q108941486>Q18395344": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q115305900>Q18395344": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q149972>Q192776": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q177058>Q192776": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q192776": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q4677469>Q192776": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q690207>Q192776": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q82571>Q192776": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q103701642>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q107675654>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q107750691>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q115305900>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q124169113>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1457734>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q17084460>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q18395344>Q192776": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q197536>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q22673982>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25104379>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25339462>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q30688561>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q55080248>Q192776": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q11660>Q197536": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1199743>Q197536": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q197536": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q197536": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q197536": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q115305900>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q116777014>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117286419>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25104379>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q65079156>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q121362472>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q177058>Q197536": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q208042>Q197536": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q79798>Q197536": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q812540>Q197536": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q105078662>Q197536": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q107750691>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q112702082>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q113660857>Q197536": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q114617315>Q197536": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117879>Q198099": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q130145067>Q198099": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131164003>Q198099": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q74253442>Q198099": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q96072451>Q198099": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q204570>Q198099": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q860962>Q198099": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q18395344>Q22673982": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q192776>Q22673982": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q30642>Q22673982": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q125977>Q22673982": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1784941>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2268914>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q29043221>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q22826110>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1074173>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1513879>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16346>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q29124045>Q22673982": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q94489>Q22673982": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q16766476>Q245748": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q799897>Q245748": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1744628>Q245748": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q42139305>Q245748": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1026367>Q245748": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q2061913>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q208042>Q245748": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q245652>Q245748": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q331309>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q13582682>Q245748": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q5591907>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1114630>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1277447>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q30688561>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3560506>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q622825>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q6027324>Q245748": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q117246174>Q25104379": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q192776>Q25104379": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q197536>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1036748>Q25104379": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1142726>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q334384>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3985153>Q25104379": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q106179475>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113331561>Q25104379": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q830687>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q96623369>Q25104379": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q114617315>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107675654>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1457734>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q85014143>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q97311562>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q77562367>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q786435>Q25104379": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q25339462": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2061913>Q25339462": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q331309>Q25339462": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q17084460>Q25339462": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q197536>Q25339462": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q55080248>Q25339462": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q28325009>Q25339462": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q200125>Q255166": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q200726>Q255166": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q204570>Q255166": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1685498>Q255166": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q74253442>Q255166": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q97311562>Q255166": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q252973>Q255166": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q255166": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1045555>Q255166": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176789>Q2664563": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q7698910>Q2664563": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q830687>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q65079156>Q2664563": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1142726>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q141495>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q200125>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q2664563": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q63788448>Q2664563": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q113833343>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113840014>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q119840411>Q2664563": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q170978>Q2664563": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1457734>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25325415>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q51289900>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q6673524>Q2664563": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q282453": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q17005494>Q282453": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1744628>Q282453": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q208042>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q334384>Q282453": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q463359>Q282453": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q620622>Q282453": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q10861030>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q282453": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q622825>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7625208>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1026367>Q282453": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1132755>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q21948731>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q28324931>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7833965>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2679145>Q282453": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1071612>Q282453": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16000077>Q2873": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q175199>Q2873": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q190524>Q2873": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q420904>Q2873": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q125977>Q2873": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q622825>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q2873": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q446488>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q620622>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7049464>Q2873": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q10861030>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1132755>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1744628>Q2873": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1199743>Q29410287": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q7617819>Q29410287": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2835765>Q29410287": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q29410287": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q29410287": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q798503>Q29410287": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q177058>Q2991667": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q4677469>Q2991667": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q5441227>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q690207>Q2991667": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107675654>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107750691>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q2991667": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q136697096>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q17013334>Q2991667": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q21948731>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25112138>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q526668>Q2991667": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1457734>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q17084460>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113511451>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q7303176>Q2991667": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q7617819>Q2991667": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q245652>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q7554146>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2260434>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q30688561": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q119718658>Q30688561": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q125821149>Q30688561": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q115305900>Q30688561": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q245748>Q30688561": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q125510562>Q30688561": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131577453>Q30688561": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q5152991>Q30688561": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q3504403>Q30688561": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1152135>Q310401": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q847073>Q310401": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q141495>Q310401": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1744628>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q175199>Q310401": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q310401": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q334384>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q622825>Q310401": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1026367>Q310401": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1071612>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1275153>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1981169>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2260434>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1114630>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1277447>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176769>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2679684>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q690207>Q310401": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1049914>Q420904": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q190524>Q420904": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q82571>Q420904": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2873>Q420904": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q44337>Q420904": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q7049464>Q420904": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1430460>Q420904": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1430640>Q420904": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q175199>Q55080248": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q798503>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q130601826>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q173582>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q43744058>Q55080248": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q65121812>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q121322460>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q18358230>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q55080248": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q25339462>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q17097955>Q55080248": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q25325414>Q55080248": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q5591907": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1199743>Q5591907": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q16766476>Q5591907": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q245652>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q466303>Q5591907": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q141495>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q5591907": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1026367>Q5591907": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q245748>Q5591907": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q23793561>Q5591907": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q277680>Q5591907": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q767770>Q5591907": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1152135>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q18395344>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q3621696>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q85810444>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q115305900>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q192776>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q334384>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q63087>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q77562367>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q103701642>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q108281205>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q116777014>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q22826110>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q29043221>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q30642>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q43744058>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q4677469>Q61726893": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q95726727>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q6027324>Q61726893": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1074173>Q61726893": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q176789>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q65079156": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q197536>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2664563>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q830687>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q65079156": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q30642>Q65079156": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q844240>Q65079156": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q170978>Q65079156": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q112150238>Q65079156": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q113833343>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q22329209>Q65079156": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q334384>Q65079156": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q51289900>Q65079156": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1457734>Q6673524": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q18358230>Q6673524": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q4677469>Q6673524": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q6673524": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q176769>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q189436>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25325414>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q42417573>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q79798>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q95726727>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q103701642>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25112138>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q25325415>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q30642>Q6673524": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q85810444>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q17084460>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2664563>Q6673524": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q55080142>Q6673524": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q60790473>Q6673524": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q786435>Q6673524": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1036748>Q74253442": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2539>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q255166>Q74253442": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q334384>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q7554146>Q74253442": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q51289900>Q74253442": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q107750691>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131164003>Q74253442": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q141967028>Q74253442": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q3045304>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q30642>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q139963345>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16766476>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q198099>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q116894231>Q74253442": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q131577453>Q74253442": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q1036748>Q7617819": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1199743>Q7617819": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q186475>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q29410287>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q141495>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1426666>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q3985153>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q47509047>Q7617819": {
+   "type": "implementation_of",
+   "basis": []
+  },
+  "Q1045555>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2991667>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q463359>Q7617819": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q65121812>Q7617819": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q798503>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q113833343>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1476018>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q331309>Q7617819": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q348261>Q7617819": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1036748>Q798503": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q798503": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q207455>Q798503": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q107675654>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q107750691>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q117286419>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q17084460>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q197536>Q798503": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2991667>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q30688561>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q55080248>Q798503": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q141495>Q798503": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q173582>Q798503": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q798503": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q2835765>Q798503": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1136838>Q798503": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1199743>Q798503": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q130601826>Q798503": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1960039>Q798503": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q21948731>Q798503": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1045555>Q812530": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q182505>Q812530": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1744628>Q812530": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q192776>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q208042>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q812530": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q42139305>Q812530": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q812535>Q812530": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1132755>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3985153>Q812530": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q812540>Q812530": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q302088>Q812530": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q1071612>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1275153>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1430460>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q16766476>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q245652>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q799897>Q812530": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q182505>Q812535": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q200726>Q812535": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1045555>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2061913>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q269236>Q812535": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q4874474>Q812535": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q4874476>Q812535": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q812530>Q812535": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q85014143>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1191869>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q2539>Q812535": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q175199>Q812535": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q210832>Q812535": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q103701642>Q85810444": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q1049914>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q1457734>Q85810444": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q18395344>Q85810444": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q192776>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q41589189>Q85810444": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q7554146>Q85810444": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q107675654>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q115305900>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q116777014>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q124169113>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q130145067>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q139963345>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q61726893>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q125619872>Q85810444": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q170978>Q85810444": {
+   "type": "unrelated",
+   "basis": []
+  },
+  "Q25052564>Q85810444": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3985153>Q85810444": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q5441227>Q85810444": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q830687>Q85810444": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q117246174>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q192776>Q97311562": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q255166>Q97311562": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q786435>Q97311562": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q114617315>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q107154297>Q97311562": {
+   "type": "direct_foundation",
+   "basis": []
+  },
+  "Q2539>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q331309>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q334384>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q3985153>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q106179475>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q1152135>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q5709357>Q97311562": {
+   "type": "transitive_foundation",
+   "basis": []
+  },
+  "Q113940039>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q25104379>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  },
+  "Q113660857>Q97311562": {
+   "type": "target_is_foundation",
+   "basis": []
+  },
+  "Q121362277>Q97311562": {
+   "type": "related_peer",
+   "basis": []
+  }
+ },
+ "model": "gemini-3.6-flash"
+}

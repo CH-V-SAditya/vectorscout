@@ -376,6 +376,9 @@ def test_live_research_setups(tmp_path):
     assert all(pre.predicted for pre, _ in rows.values())
     shipped, tavily_only = rows["A. structure + proposals (shipped)"][0], rows["C. A + research, Tavily only"][0]
     assert tavily_only.recall >= shipped.recall, "research adds links"
+    # The default view (PLAN.md Phase 5b step 6), measured 2026-12-20 through the store: P 0.95 R 0.32.
+    default = rows["confirmed view (default): B, model AND research"][0]
+    assert default.precision >= 0.9 and default.recall >= 0.25
 
 
 def research_scored(home: Path) -> dict[str, tuple[Score, Score]]:
@@ -453,14 +456,18 @@ def research_scored(home: Path) -> dict[str, tuple[Score, Score]]:
     def researched(setup: str) -> list[Proposal]:
         return [Proposal.from_json(c, p) for c, p in research[setup].items() if p and c in labels]
 
-    def graph_setup(name: str, extra: list[Proposal]) -> tuple[Score, Score]:
+    def graph_setup(name: str, extra: list[Proposal], confirmed: bool = False) -> tuple[Score, Score]:
         db, kb = fresh(name)
         try:
             for p in proposals:
                 kb.graph.apply_proposal(p, f"ai:{data['model']}")
             for p in extra:
                 kb.graph.apply_proposal(p, "ai:research", kind="ai_research")
-            shown = [(e.from_concept, e.to_concept) for e in repo.edges_of_type(db.conn, "prerequisite_of")]
+            if confirmed:  # what `foundation` shows by default: the store's confirmed-only view
+                shown = [(e.from_concept, e.to_concept) for c in labels
+                         for e in kb.graph.prerequisites(c, 1, confirmed_only=True).edges]
+            else:
+                shown = [(e.from_concept, e.to_concept) for e in repo.edges_of_type(db.conn, "prerequisite_of")]
             return score(shown, labels), related_score(lambda c: kb.graph.relations(c)["related"], related_labels)
         finally:
             db.close()
@@ -482,6 +489,7 @@ def research_scored(home: Path) -> dict[str, tuple[Score, Score]]:
         "B. A + research with the Wikipedia lead": graph_setup("B", researched("B")),
         "C. A + research, Tavily only": graph_setup("C", researched("C")),
         "D. proposals + research, Tavily only, no structure": without_structure([proposals, researched("C")]),
+        "confirmed view (default): B, model AND research": graph_setup("B2", researched("B"), confirmed=True),
         "(research alone, Tavily only)": without_structure([researched("C")]),
         "(research alone, with the Wikipedia lead)": without_structure([researched("B")]),
     }

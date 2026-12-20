@@ -119,10 +119,10 @@ def test_the_ai_checks_the_new_concepts_uncertain_links_level_by_level(kb, pipel
     flow.prerequisites(KAN)
     first_level = kb.graph.pending_pairs(KAN)
     assert {p.post.id for p in first_level} <= {KAN, ANN}
-    fake = FakeGemini([graph_answer(known=False), graph_answer(), verdicts, verdicts])
+    fake = FakeGemini([graph_answer(known=False), *[graph_answer(first="A")] * 8])
     flow.ai = AIClient(Settings(home=None, gemini_api_key="k"), create=fake)
-    report = flow.prerequisites(KAN)
-    assert report.researched == 1, "the model did not know KAN: researched from its Wikipedia lead"
+    report = flow.prerequisites(KAN, all_links=True)
+    assert report.researched >= 1, "the model did not know KAN: researched from its Wikipedia lead"
     checks = calls_for(fake, "prereq")
     assert len(checks) == 2, "the links into KAN, then the links into the prerequisites just accepted"
     assert "multilayer perceptron" in checks[0]["contents"].lower()
@@ -155,12 +155,15 @@ def test_proposals_through_claude_add_what_structure_missed(kb, pipeline, web):
 
     fake = FakeClaude([proposal, *[graph_answer()] * 5])
     flow.ai = AIClient(Settings(home=None, ai_provider="claude", anthropic_api_key="k"), create=fake)
-    report = flow.prerequisites(KAN)
+    report = flow.prerequisites(KAN, all_links=True)
     request = calls_for(fake, "links")[0]
     assert request["output_config"]["format"]["type"] == "json_schema", "structured output, no web search"
     assert "tools" not in request
     assert report.proposed >= 1 and report.problems == []
     assert {MLP, GD} <= set(report.graph.prerequisites_of(KAN))
+    default = flow.prerequisites(KAN).graph
+    assert MLP in default.prerequisites_of(KAN), "the model and the structure (the Wikipedia lead) agree: confirmed"
+    assert GD not in default.prerequisites_of(KAN) and default.suggested >= 1, "the model alone: on request only"
     added = graph_repo.edge(kb.db.conn, GD, KAN, "prerequisite_of")
     assert [e.kind for e in kb.graph.evidence([added.id])[added.id]] == ["ai_proposal"]
     stored = kb.graph.cached_proposal(KAN, "links", template_for("links").version)

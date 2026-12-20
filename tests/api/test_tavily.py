@@ -188,6 +188,14 @@ def links(*names: str, source: str) -> dict:
     return {"foundations": [{"name": n, "why": "needed", "sources": [source]} for n in names], "related": []}
 
 
+@pytest.fixture
+def one_concept(monkeypatch):
+    """Route tests look at one concept: research stops after KAN (its prerequisites are tested separately)."""
+    from vectorscout.workflows import graph as graph_flow
+
+    monkeypatch.setattr(graph_flow, "RESEARCH_PER_RUN", 1)
+
+
 def research_flow(kb, pipeline, web, answers, key: str | None = KEY):
     fake = FakeGemini([graph_answer(known=False), *answers, *[graph_answer()] * 5])
     return GraphWorkflow(kb, pipeline(web, key), AIClient(Settings(home=None, gemini_api_key="k"), create=fake)), fake
@@ -197,7 +205,7 @@ def searches(web: FakeWeb) -> list[httpx.Request]:
     return [r for r in web.requests if r.url.host == tavily.HOST]
 
 
-def test_a_strong_first_round_needs_one_search_and_one_call(kb, pipeline, web, db):
+def test_a_strong_first_round_needs_one_search_and_one_call(kb, pipeline, web, db, one_concept):
     kan_web(web, lambda req: httpx.Response(200, text=reply(result())))
 
     def sourced(kwargs) -> dict:
@@ -214,10 +222,12 @@ def test_a_strong_first_round_needs_one_search_and_one_call(kb, pipeline, web, d
     added = graph_repo.edge(db.conn, GD, KAN, "prerequisite_of")
     assert [(e.kind, e.source_url) for e in kb.graph.evidence([added.id])[added.id]] == [("ai_research", PAGE)]
     flow.prerequisites(KAN)
-    assert len(searches(web)) == 1 and len(calls_for(fake, "links_sourced")) == 1, "researched once, kept"
+    tasks = [c["contents"] for c in calls_for(fake, "links_sourced")]
+    assert sum("The concept: Kolmogorov" in c for c in tasks) == 1, "KAN researched once, kept"
+    assert len(tasks) > 1, "the next run researches its next prerequisite"
 
 
-def test_a_weak_round_searches_once_more_and_combines_both(kb, pipeline, web, db):
+def test_a_weak_round_searches_once_more_and_combines_both(kb, pipeline, web, db, one_concept):
     kan_web(web, httpx.Response(200, text=reply(result())),
             httpx.Response(200, text=reply(result(), result(url=PAGE2, title="KAN tutorial", content="Backprop."))))
 
@@ -239,7 +249,7 @@ def test_a_weak_round_searches_once_more_and_combines_both(kb, pipeline, web, db
         assert [e.source_url for e in kb.graph.evidence([added.id])[added.id]] == [page]
 
 
-def test_a_used_up_plan_is_reported_and_research_goes_on_without_search(kb, pipeline, web):
+def test_a_used_up_plan_is_reported_and_research_goes_on_without_search(kb, pipeline, web, one_concept):
     kan_web(web, httpx.Response(432, json={"detail": {"error": "plan limit"}}))
     flow, fake = research_flow(kb, pipeline, web, [graph_answer()])
     report = flow.prerequisites(KAN)
@@ -248,7 +258,7 @@ def test_a_used_up_plan_is_reported_and_research_goes_on_without_search(kb, pipe
     assert any("used up" in p for p in report.problems)
 
 
-def test_without_a_key_research_uses_only_what_is_stored(kb, pipeline, web):
+def test_without_a_key_research_uses_only_what_is_stored(kb, pipeline, web, one_concept):
     kan_web(web, httpx.Response(500))
     flow, fake = research_flow(kb, pipeline, web, [graph_answer()], key=None)
     report = flow.prerequisites(KAN)
@@ -256,7 +266,7 @@ def test_without_a_key_research_uses_only_what_is_stored(kb, pipeline, web):
     assert "(Wikipedia)" in calls_for(fake, "links_sourced")[0]["contents"]
 
 
-def test_without_the_wikipedia_lead_search_may_return_wikipedia(kb, pipeline, web, monkeypatch):
+def test_without_the_wikipedia_lead_search_may_return_wikipedia(kb, pipeline, web, monkeypatch, one_concept):
     from vectorscout.workflows import graph as graph_flow
 
     monkeypatch.setattr(graph_flow, "RESEARCH_WIKIPEDIA_LEAD", False)
@@ -267,7 +277,7 @@ def test_without_the_wikipedia_lead_search_may_return_wikipedia(kb, pipeline, we
     assert "(Wikipedia)" not in calls_for(fake, "links_sourced")[0]["contents"]
 
 
-def test_langsmith_tracing_stays_off_even_when_the_environment_asks_for_it(kb, pipeline, web, monkeypatch):
+def test_langsmith_tracing_stays_off_even_when_the_environment_asks_for_it(kb, pipeline, web, monkeypatch, one_concept):
     import langsmith.client
 
     monkeypatch.setenv("LANGSMITH_TRACING", "true")
@@ -292,3 +302,23 @@ def test_unsaved_sources_get_their_own_citation_ids():
     numbered = number_evidence([ev(-1, "https://a.org"), ev(-1, "https://b.org"), ev(-1, "https://a.org"),
                                 ev(7, "https://c.org"), ev(7, "https://c.org")])
     assert [n.id for n in numbered] == ["S1", "S2", "S1", "S3", "S3"]
+
+
+def test_a_failed_search_stops_searching_for_the_rest_of_the_run(kb, pipeline, web):
+    kan_web(web, httpx.Response(432, json={"detail": {"error": "plan limit"}}))
+    flow, fake = research_flow(kb, pipeline, web, [graph_answer()] * 4)
+    report = flow.prerequisites(KAN)
+    assert len(searches(web)) == 1, "KAN's prerequisites are not searched once the plan is used up"
+    assert sum("used up" in p for p in report.problems) == 1, "reported once"
+    assert report.search_failed
+
+
+def test_with_a_key_known_concepts_are_researched_too_concept_first(kb, pipeline, web, monkeypatch):
+    kan_web(web, lambda req: httpx.Response(200, text=reply(result())))
+    fake = FakeGemini([graph_answer(known=True), *[graph_answer()] * 12])
+    flow = GraphWorkflow(kb, pipeline(web), AIClient(Settings(home=None, gemini_api_key="k"), create=fake))
+    report = flow.prerequisites(KAN)
+    tasks = [c["contents"] for c in calls_for(fake, "links_sourced")]
+    assert tasks and "The concept: Kolmogorov" in tasks[0], "the concept itself first"
+    from vectorscout.workflows.graph import RESEARCH_PER_RUN
+    assert 1 <= report.researched <= RESEARCH_PER_RUN and report.searched <= 2 * RESEARCH_PER_RUN

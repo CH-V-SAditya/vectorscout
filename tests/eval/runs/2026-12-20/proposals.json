@@ -1,0 +1,2169 @@
+{
+ "model": "gemini-3.6-flash",
+ "proposals": {
+  "Q103701642": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the underlying framework for trainable vector representations.",
+     ""
+    ],
+    [
+     "Q1049914",
+     "Calculates similarity scores between query, key, and value vectors.",
+     ""
+    ],
+    [
+     "Q7554146",
+     "Normalizes attention scores into a valid probability distribution.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q85810444",
+     "part of",
+     "Core architectural block of modern Transformer networks.",
+     ""
+    ],
+    [
+     "Q113364820",
+     "variant of",
+     "Computes attention weights among elements of the same sequence.",
+     ""
+    ],
+    [
+     "Q1457734",
+     "alternative to",
+     "Replaces sequential processing with parallel contextual attention mechanisms.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Query, Key, Value",
+     "related"
+    ]
+   ]
+  },
+  "Q107675654": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Adapts standard self-attention architectures directly to visual data.",
+     ""
+    ],
+    [
+     "Q103701642",
+     "Computes spatial relationships between non-overlapping image patches.",
+     ""
+    ],
+    [
+     "Q17084460",
+     "Provides traditional baseline for vision representation and patch embeddings.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q844240",
+     "applied in",
+     "Used for image classification, segmentation, and object detection.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Swin Transformer",
+     "related"
+    ]
+   ]
+  },
+  "Q107750691": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides parameterized layers for node and graph feature updates.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q54811238",
+     "variant of",
+     "Applies spectral or spatial convolutions to graph structures.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Graph (discrete mathematics)",
+     "foundation"
+    ],
+    [
+     "Message passing",
+     "foundation"
+    ],
+    [
+     "Graph attention network",
+     "related"
+    ],
+    [
+     "Node classification",
+     "related"
+    ]
+   ]
+  },
+  "Q112150238": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Defines the agent, environment, policy, and reward framework.",
+     ""
+    ],
+    [
+     "Q113840014",
+     "Directly optimizes policy parameters using estimated gradient updates.",
+     ""
+    ],
+    [
+     "Q176789",
+     "Models the underlying decision-making environment and state transitions.",
+     ""
+    ]
+   ],
+   "related": [],
+   "unresolved": [
+    [
+     "Trust Region Policy Optimization",
+     "related"
+    ],
+    [
+     "Actor-critic method",
+     "related"
+    ]
+   ]
+  },
+  "Q1132755": {
+   "known": true,
+   "foundations": [
+    [
+     "Q10861030",
+     "Formulates the linear combination of input features and parameters.",
+     ""
+    ],
+    [
+     "Q1045555",
+     "Estimates model coefficients by maximizing binary cross-entropy loss.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q17005494",
+     "applied in",
+     "Standard statistical algorithm for modeling binary outcome probabilities.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Logistic function",
+     "foundation"
+    ],
+    [
+     "Multinomial logistic regression",
+     "related"
+    ],
+    [
+     "Regularized logistic regression",
+     "related"
+    ]
+   ]
+  },
+  "Q114617315": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Models the forward noise adding process step by step.",
+     ""
+    ],
+    [
+     "Q97311562",
+     "Provides the variational inference framework and ELBO objective bounds.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q25104379",
+     "alternative to",
+     "Generates high-fidelity samples via iterative denoising instead of adversarial training.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Gaussian noise",
+     "foundation"
+    ],
+    [
+     "Denoising diffusion probabilistic model",
+     "related"
+    ],
+    [
+     "Score-based generative model",
+     "related"
+    ]
+   ]
+  },
+  "Q115305900": {
+   "known": true,
+   "foundations": [
+    [
+     "Q3621696",
+     "Provides core statistical modeling of natural language text.",
+     ""
+    ],
+    [
+     "Q85810444",
+     "Provides the foundational neural network architecture for modern LLMs.",
+     ""
+    ],
+    [
+     "Q197536",
+     "Underpins high-capacity multi-layer neural network training techniques.",
+     ""
+    ],
+    [
+     "Q113364820",
+     "Allows capturing long-range contextual token relationships.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q116777014",
+     "variant of",
+     "A dominant architectural paradigm for large language models.",
+     ""
+    ],
+    [
+     "Q108941486",
+     "used with",
+     "Guides model generation without altering internal weight parameters.",
+     ""
+    ],
+    [
+     "Q117322965",
+     "part of",
+     "Emergent capability to perform tasks from input examples.",
+     ""
+    ],
+    [
+     "Q121362277",
+     "used with",
+     "Supplies external factual context during text generation.",
+     ""
+    ],
+    [
+     "Q115570683",
+     "used with",
+     "Aligns language model outputs with human intent.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q115570683": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides the core framework of policy optimization and rewards.",
+     ""
+    ],
+    [
+     "Q112150238",
+     "Serves as the standard algorithm for updating model policies.",
+     ""
+    ],
+    [
+     "Q3621696",
+     "Acts as the initial base policy being fine-tuned.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q139833558",
+     "alternative to",
+     "Optimizes preference alignments directly without a separate reward model.",
+     ""
+    ],
+    [
+     "Q24882728",
+     "applied in",
+     "Ensures model behavior matches human safety and usefulness goals.",
+     ""
+    ],
+    [
+     "Q115305900",
+     "used with",
+     "Commonly applied to adjust responses in generative text models.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q116777014": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Defines the underlying attention-based neural network structure.",
+     ""
+    ],
+    [
+     "Q113364820",
+     "Calculates contextual dependencies across text sequences.",
+     ""
+    ],
+    [
+     "Q3621696",
+     "Defines the goal of predicting likelihoods over text.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q115305900",
+     "variant of",
+     "Standard architectural family for modern scale language modeling.",
+     ""
+    ],
+    [
+     "Q61726893",
+     "alternative to",
+     "Uses bidirectional encoder self-attention rather than autoregressive decoding.",
+     ""
+    ],
+    [
+     "Q117286419",
+     "used with",
+     "Adapts pre-trained decoder models to target application tasks.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q117286419": {
+   "known": true,
+   "foundations": [
+    [
+     "Q6027324",
+     "Provides conceptual basis of reusing learned representations for tasks.",
+     ""
+    ],
+    [
+     "Q1199743",
+     "Executes parameter updates during secondary model optimization.",
+     ""
+    ],
+    [
+     "Q798503",
+     "Computes task-specific loss gradients across network layers.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q130145067",
+     "variant of",
+     "Parameter-efficient technique updating low-rank decomposition matrices during adaptation.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Catastrophic interference",
+     "related"
+    ],
+    [
+     "Pre-training",
+     "related"
+    ]
+   ]
+  },
+  "Q117322965": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Provides parameter scale necessary for context execution capabilities.",
+     ""
+    ],
+    [
+     "Q108941486",
+     "Structures natural language instructions and contextual demonstration patterns.",
+     ""
+    ],
+    [
+     "Q113364820",
+     "Attends across demonstration tokens to steer output probability distributions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q110797734",
+     "variant of",
+     "Solves target problems given a few prompt demonstrations.",
+     ""
+    ],
+    [
+     "Q135305651",
+     "variant of",
+     "Enhances in-context reasoning by prompting step-by-step logic chains.",
+     ""
+    ],
+    [
+     "Q117286419",
+     "alternative to",
+     "Adapts task execution dynamically without updating network weights.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q1199743": {
+   "known": true,
+   "foundations": [
+    [
+     "Q29175",
+     "Defines rate of change and steepest ascent/descent directions.",
+     ""
+    ],
+    [
+     "Q1036748",
+     "Provides scalar objective error value to minimize.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q7617819",
+     "variant of",
+     "Computes gradients on random data subsets for computational efficiency.",
+     ""
+    ],
+    [
+     "Q798503",
+     "used with",
+     "Efficiently calculates network weight gradients for gradient descent steps.",
+     ""
+    ],
+    [
+     "Q29410287",
+     "variant of",
+     "Adaptive learning rate optimization extension of basic gradient descent.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Vector calculus",
+     "foundation"
+    ]
+   ]
+  },
+  "Q121362277": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Generates responses conditioned on retrieved context.",
+     ""
+    ],
+    [
+     "Q816826",
+     "Fetches relevant documents from an external corpus.",
+     ""
+    ],
+    [
+     "Q118396004",
+     "Indexes and searches document embeddings efficiently.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1784941",
+     "used with",
+     "Measures relevance between query and document vectors.",
+     ""
+    ],
+    [
+     "Q108941486",
+     "used with",
+     "Formats retrieved documents into prompt context.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Dense passage retrieval",
+     "related"
+    ]
+   ]
+  },
+  "Q124169113": {
+   "known": true,
+   "foundations": [
+    [
+     "Q17084460",
+     "Processes visual features in image encoders.",
+     ""
+    ],
+    [
+     "Q85810444",
+     "Encodes text and image features efficiently.",
+     ""
+    ],
+    [
+     "Q118151690",
+     "Aligns image and text embeddings in shared space.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q25052564",
+     "applied in",
+     "Jointly processes visual and textual modalities.",
+     ""
+    ],
+    [
+     "Q96416030",
+     "applied in",
+     "Classifies unseen visual categories using text prompts.",
+     ""
+    ],
+    [
+     "Q1784941",
+     "used with",
+     "Computes similarity scores between text and images.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q130145067": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "Optimizes low-rank matrices during fine-tuning.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q135306075",
+     "variant of",
+     "Reduces parameter updates during model adaptation.",
+     ""
+    ],
+    [
+     "Q115305900",
+     "applied in",
+     "Adapts foundation models to specific tasks efficiently.",
+     ""
+    ],
+    [
+     "Q198099",
+     "used with",
+     "Combines with low-bit weights for efficient fine-tuning.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Low-rank approximation",
+     "foundation"
+    ],
+    [
+     "Matrix decomposition",
+     "foundation"
+    ]
+   ]
+  },
+  "Q139963345": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Serves as the main target model for acceleration.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q74253442",
+     "used with",
+     "Trains small draft models to mimic larger models.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Autoregressive model",
+     "foundation"
+    ],
+    [
+     "Rejection sampling",
+     "foundation"
+    ],
+    [
+     "Latency (engineering)",
+     "related"
+    ]
+   ]
+  },
+  "Q1457734": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides basic node and layer architecture.",
+     ""
+    ],
+    [
+     "Q4677469",
+     "Introduces non-linearity to hidden state updates.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q6673524",
+     "variant of",
+     "Gates memory to solve vanishing gradient problems.",
+     ""
+    ],
+    [
+     "Q25325415",
+     "variant of",
+     "Simplifies LSTM architecture for sequential processing.",
+     ""
+    ],
+    [
+     "Q18358230",
+     "used with",
+     "Limits standard RNN performance on long sequences.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Backpropagation through time",
+     "foundation"
+    ]
+   ]
+  },
+  "Q1685498": {
+   "known": true,
+   "foundations": [
+    [
+     "Q204570",
+     "Measures expected information content of a distribution.",
+     ""
+    ],
+    [
+     "Q255166",
+     "Measures relative difference between target and predicted distributions.",
+     ""
+    ],
+    [
+     "Q200726",
+     "Defines target labels and predicted probability outputs.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1036748",
+     "applied in",
+     "Evaluates classification performance in machine learning.",
+     ""
+    ],
+    [
+     "Q7554146",
+     "used with",
+     "Converts raw logits into valid probability distributions.",
+     ""
+    ],
+    [
+     "Q1132755",
+     "applied in",
+     "Uses binary cross entropy as optimization objective.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q17084460": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides basic architecture of layers, weights, and activations.",
+     ""
+    ],
+    [
+     "Q210857",
+     "Mathematical operation used to extract local spatial features.",
+     ""
+    ],
+    [
+     "Q798503",
+     "Algorithm used to optimize network weights and kernel filters.",
+     ""
+    ],
+    [
+     "Q4677469",
+     "Introduces non-linearity to learn complex visual features.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q55636383",
+     "variant of",
+     "Specialized CNN architecture used for image segmentation.",
+     ""
+    ],
+    [
+     "Q43744058",
+     "variant of",
+     "Deep CNN architecture using skip connections.",
+     ""
+    ],
+    [
+     "Q107675654",
+     "alternative to",
+     "Attention-based alternative for visual processing tasks.",
+     ""
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Primary application domain for spatial feature learning.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Pooling (neural networks)",
+     "related"
+    ]
+   ]
+  },
+  "Q176769": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Provides underlying sequence model with memoryless state transitions.",
+     ""
+    ],
+    [
+     "Q200726",
+     "Models transition and emission probabilities across states.",
+     ""
+    ],
+    [
+     "Q182505",
+     "Used to infer hidden states from observed outputs.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1124538",
+     "alternative to",
+     "Discriminative alternative for sequence labeling tasks.",
+     ""
+    ],
+    [
+     "Q1271424",
+     "applied in",
+     "Classic natural language processing application.",
+     ""
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Traditional method for modeling sequential acoustic signals.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Viterbi algorithm",
+     "related"
+    ],
+    [
+     "Baum-Welch algorithm",
+     "related"
+    ]
+   ]
+  },
+  "Q176789": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Assumes next state depends only on current state and action.",
+     ""
+    ],
+    [
+     "Q5862903",
+     "Used to model stochastic state transitions and outcomes.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q830687",
+     "applied in",
+     "Formal mathematical framework for learning optimal policies.",
+     ""
+    ],
+    [
+     "Q2664563",
+     "used with",
+     "Model-free algorithm to solve unknown MDPs.",
+     ""
+    ],
+    [
+     "Q380679",
+     "used with",
+     "Methodology used to compute optimal policies for known MDPs.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Bellman equation",
+     "foundation"
+    ],
+    [
+     "Partially observable Markov decision process",
+     "related"
+    ]
+   ]
+  },
+  "Q18395344": {
+   "known": true,
+   "foundations": [
+    [
+     "Q125977",
+     "Geometric framework representing semantic relationships as distances.",
+     ""
+    ],
+    [
+     "Q1784941",
+     "Metric used to measure semantic distance between word vectors.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q22673982",
+     "variant of",
+     "Popular neural approach for learning word representations.",
+     ""
+    ],
+    [
+     "Q22826110",
+     "variant of",
+     "Global matrix factorization technique for generating word vectors.",
+     ""
+    ],
+    [
+     "Q29124045",
+     "variant of",
+     "Extension that incorporates subword character n-gram information.",
+     ""
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Fundamental feature representation for language modeling.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "One-hot",
+     "foundation"
+    ]
+   ]
+  },
+  "Q192776": {
+   "known": true,
+   "foundations": [
+    [
+     "Q82571",
+     "Provides matrix transformations for inputs and weights.",
+     ""
+    ],
+    [
+     "Q149972",
+     "Derivatives enable optimization via gradient-based methods.",
+     ""
+    ],
+    [
+     "Q690207",
+     "Simplest building block of artificial neural network architectures.",
+     ""
+    ],
+    [
+     "Q4677469",
+     "Applies non-linear transformations to enable complex representations.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q798503",
+     "part of",
+     "Algorithm used for computing gradients during training.",
+     ""
+    ],
+    [
+     "Q17084460",
+     "variant of",
+     "Specialized network architecture designed for grid-like data.",
+     ""
+    ],
+    [
+     "Q1457734",
+     "variant of",
+     "Architecture designed for processing sequential temporal data.",
+     ""
+    ],
+    [
+     "Q1199743",
+     "used with",
+     "Optimization method for updating network weights.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q197536": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Overarching discipline providing foundational principles and evaluation.",
+     ""
+    ],
+    [
+     "Q192776",
+     "Core structural framework expanded into deep multi-layered models.",
+     ""
+    ],
+    [
+     "Q798503",
+     "Enables efficient gradient computation through many network layers.",
+     ""
+    ],
+    [
+     "Q1199743",
+     "Optimization engine used to fit deep representations.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "part of",
+     "Deep architecture used for spatial and visual recognition.",
+     ""
+    ],
+    [
+     "Q85810444",
+     "part of",
+     "Deep architecture relying on self-attention mechanisms.",
+     ""
+    ],
+    [
+     "Q17013334",
+     "used with",
+     "Core paradigm of automatically extracting features from data.",
+     ""
+    ],
+    [
+     "Q25104379",
+     "variant of",
+     "Deep generative modeling framework using competing networks.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q198099": {
+   "known": true,
+   "foundations": [
+    [
+     "Q117879",
+     "Provides the high-precision representation to compress.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q131164003",
+     "part of",
+     "Quantization is a key technique used to compress models.",
+     ""
+    ],
+    [
+     "Q96072451",
+     "used with",
+     "Combined with quantization to reduce neural network size.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Discretization",
+     "foundation"
+    ],
+    [
+     "Vector quantization",
+     "related"
+    ]
+   ]
+  },
+  "Q22673982": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the underlying architecture for learning representations.",
+     ""
+    ],
+    [
+     "Q18395344",
+     "Defines the task of representing words as dense vectors.",
+     ""
+    ],
+    [
+     "Q30642",
+     "Contextualizes the linguistic problems Word2vec solves.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q22826110",
+     "alternative to",
+     "Learns word embeddings using global matrix factorization.",
+     ""
+    ],
+    [
+     "Q29124045",
+     "variant of",
+     "Extends Word2vec to subword n-gram representations.",
+     ""
+    ],
+    [
+     "Q94489",
+     "used with",
+     "Defines local context windows for training target words.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q245748": {
+   "known": true,
+   "foundations": [
+    [
+     "Q16766476",
+     "Serves as the base estimator for ensemble aggregation.",
+     ""
+    ],
+    [
+     "Q799897",
+     "Combines predictions from multiple trees trained on bootstrapped samples.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q5591907",
+     "alternative to",
+     "Sequential tree ensemble method alternative to parallel bagging.",
+     ""
+    ],
+    [
+     "Q331309",
+     "used with",
+     "Random forests reduce variance to prevent overfitting trees.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Feature importance",
+     "related"
+    ]
+   ]
+  },
+  "Q25104379": {
+   "known": true,
+   "foundations": [
+    [
+     "Q197536",
+     "Provides deep neural network representations for generator and discriminator.",
+     ""
+    ],
+    [
+     "Q117246174",
+     "Defines the goal of estimating data probability distributions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q97311562",
+     "alternative to",
+     "Explicit density generative model alternative to implicit GANs.",
+     ""
+    ],
+    [
+     "Q113331561",
+     "variant of",
+     "Uses Earth Mover distance to improve training stability.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Game theory",
+     "foundation"
+    ],
+    [
+     "Mode collapse",
+     "related"
+    ]
+   ]
+  },
+  "Q25339462": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Defines the model architecture modified during training.",
+     ""
+    ],
+    [
+     "Q2061913",
+     "Provides mathematical principles to prevent model overfitting.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q331309",
+     "used with",
+     "Primary issue targeted and mitigated by dropout regularization.",
+     ""
+    ],
+    [
+     "Q55080248",
+     "used with",
+     "Stabilizes network activations often alongside dropout.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Weight decay",
+     "related"
+    ]
+   ]
+  },
+  "Q255166": {
+   "known": true,
+   "foundations": [
+    [
+     "Q200726",
+     "Provides the objects whose divergence is measured.",
+     ""
+    ],
+    [
+     "Q204570",
+     "Defines baseline measure of uncertainty for distributions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1685498",
+     "variant of",
+     "Directly related to KL divergence plus target distribution entropy.",
+     ""
+    ],
+    [
+     "Q97311562",
+     "applied in",
+     "Uses KL divergence as latent space regularization loss.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Jensen\u2013Shannon divergence",
+     "related"
+    ]
+   ]
+  },
+  "Q2664563": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176789",
+     "Provides the formal framework for environment dynamics.",
+     ""
+    ],
+    [
+     "Q7698910",
+     "Base method for bootstrapping value estimates.",
+     ""
+    ],
+    [
+     "Q830687",
+     "Defines the agent-environment interaction loop.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q51289900",
+     "variant of",
+     "Extends Q-learning using deep neural networks.",
+     ""
+    ],
+    [
+     "Q119840411",
+     "used with",
+     "Requires action-selection strategies like epsilon-greedy.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Bellman equation",
+     "foundation"
+    ],
+    [
+     "State-action-reward-state-action",
+     "related"
+    ],
+    [
+     "Value iteration",
+     "related"
+    ]
+   ]
+  },
+  "Q282453": {
+   "known": true,
+   "foundations": [
+    [
+     "Q17005494",
+     "Base model for finding separating hyperplanes.",
+     ""
+    ],
+    [
+     "Q463359",
+     "Used to solve quadratic programming dual problems.",
+     ""
+    ],
+    [
+     "Q620622",
+     "Enables non-linear decision boundaries via the kernel trick.",
+     ""
+    ],
+    [
+     "Q1036748",
+     "Hinge loss defines the soft-margin objective.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1132755",
+     "alternative to",
+     "Probabilistic linear classifier alternative.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Support vector regression",
+     "related"
+    ],
+    [
+     "Radial basis function kernel",
+     "related"
+    ],
+    [
+     "Margin (machine learning)",
+     "related"
+    ]
+   ]
+  },
+  "Q2873": {
+   "known": true,
+   "foundations": [
+    [
+     "Q190524",
+     "Determines principal directions and their variance magnitude.",
+     ""
+    ],
+    [
+     "Q420904",
+     "Matrix factorization method used to compute PCA.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q16000077",
+     "applied in",
+     "Primary use case for compressing high-dimensional datasets.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Covariance matrix",
+     "foundation"
+    ],
+    [
+     "Orthogonal projection",
+     "foundation"
+    ],
+    [
+     "Kernel PCA",
+     "related"
+    ],
+    [
+     "t-distributed stochastic neighbor embedding",
+     "related"
+    ],
+    [
+     "Exploratory factor analysis",
+     "related"
+    ]
+   ]
+  },
+  "Q29410287": {
+   "known": true,
+   "foundations": [
+    [
+     "Q7617819",
+     "Base optimization algorithm that Adam improves upon.",
+     ""
+    ],
+    [
+     "Q1199743",
+     "Fundamental first-order optimization framework.",
+     ""
+    ]
+   ],
+   "related": [],
+   "unresolved": [
+    [
+     "Moving average",
+     "foundation"
+    ],
+    [
+     "RMSProp",
+     "related"
+    ],
+    [
+     "Momentum (machine learning)",
+     "related"
+    ],
+    [
+     "AdaGrad",
+     "related"
+    ],
+    [
+     "AdamW",
+     "related"
+    ]
+   ]
+  },
+  "Q2991667": {
+   "known": true,
+   "foundations": [
+    [
+     "Q690207",
+     "Single-layer linear building block for networks.",
+     ""
+    ],
+    [
+     "Q177058",
+     "Basic node computing weighted sum and activation.",
+     ""
+    ],
+    [
+     "Q798503",
+     "Algorithm for calculating gradient updates across layers.",
+     ""
+    ],
+    [
+     "Q4677469",
+     "Provides non-linearity to learn complex functions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "alternative to",
+     "Specialized architecture for spatial data like images.",
+     ""
+    ],
+    [
+     "Q1457734",
+     "alternative to",
+     "Specialized architecture for sequential data.",
+     ""
+    ],
+    [
+     "Q5441227",
+     "variant of",
+     "MLP is a classic fully-connected feedforward network.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Universal approximation theorem",
+     "related"
+    ]
+   ]
+  },
+  "Q30688561": {
+   "known": true,
+   "foundations": [
+    [
+     "Q245652",
+     "General strategy of combining multiple models.",
+     ""
+    ],
+    [
+     "Q192776",
+     "Sub-networks serve as individual expert components.",
+     ""
+    ],
+    [
+     "Q7554146",
+     "Used in gating networks to assign expert weights.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q245748",
+     "alternative to",
+     "Traditional ensemble model combining independent decision trees.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Gating network",
+     "related"
+    ],
+    [
+     "Sparse mixture of experts",
+     "related"
+    ],
+    [
+     "Switch Transformer",
+     "related"
+    ]
+   ]
+  },
+  "Q310401": {
+   "known": true,
+   "foundations": [
+    [
+     "Q847073",
+     "Computes distance between data points and cluster centroids.",
+     ""
+    ],
+    [
+     "Q1152135",
+     "Provides the machine learning paradigm for unlabelled clustering.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1277447",
+     "alternative to",
+     "Provides nested clusters without fixing cluster count beforehand.",
+     ""
+    ],
+    [
+     "Q1114630",
+     "alternative to",
+     "Clusters data based on density rather than distance centroids.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Centroid",
+     "foundation"
+    ],
+    [
+     "k-means++",
+     "related"
+    ],
+    [
+     "Vector quantization",
+     "related"
+    ],
+    [
+     "Determining the number of clusters in a data set",
+     "related"
+    ]
+   ]
+  },
+  "Q420904": {
+   "known": true,
+   "foundations": [
+    [
+     "Q82571",
+     "Provides the mathematical framework for vector space operations.",
+     ""
+    ],
+    [
+     "Q190524",
+     "Forms the algebraic basis for singular values and vectors.",
+     ""
+    ],
+    [
+     "Q1049914",
+     "Defines how factor matrices reconstruct the original matrix.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q2873",
+     "used with",
+     "Uses SVD computationally for linear dimensionality reduction.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Low-rank approximation",
+     "related"
+    ],
+    [
+     "Latent semantic analysis",
+     "related"
+    ],
+    [
+     "Eigendecomposition of a matrix",
+     "related"
+    ]
+   ]
+  },
+  "Q55080248": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the multi-layer architectures where normalization is applied.",
+     ""
+    ],
+    [
+     "Q798503",
+     "Requires differentiable normalization scale and shift parameters.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q121322460",
+     "alternative to",
+     "Normalizes across features per sample instead of across batches.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Standard score",
+     "foundation"
+    ],
+    [
+     "Instance normalization",
+     "related"
+    ],
+    [
+     "Group normalization",
+     "related"
+    ],
+    [
+     "Internal covariate shift",
+     "related"
+    ]
+   ]
+  },
+  "Q5591907": {
+   "known": true,
+   "foundations": [
+    [
+     "Q16766476",
+     "Acts as the standard weak learner in boosting ensembles.",
+     ""
+    ],
+    [
+     "Q1199743",
+     "Optimizes loss functions by fitting learners to pseudo-residuals.",
+     ""
+    ],
+    [
+     "Q245652",
+     "Combines multiple weak models into a strong predictor.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q23793561",
+     "variant of",
+     "Provides an optimized scalable implementation of gradient boosting.",
+     ""
+    ],
+    [
+     "Q245748",
+     "alternative to",
+     "Builds independent trees in parallel via bagging instead of sequential boosting.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "LightGBM",
+     "related"
+    ],
+    [
+     "CatBoost",
+     "related"
+    ],
+    [
+     "AdaBoost",
+     "related"
+    ]
+   ]
+  },
+  "Q61726893": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Provides the self-attention encoder architecture BERT relies on.",
+     ""
+    ],
+    [
+     "Q18395344",
+     "Converts input tokens into dense vector representations.",
+     ""
+    ],
+    [
+     "Q3621696",
+     "Establishes the objective of predicting words in context.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q116777014",
+     "alternative to",
+     "Uses an autoregressive decoder rather than a bidirectional encoder.",
+     ""
+    ],
+    [
+     "Q6027324",
+     "used with",
+     "Pre-trains on unlabeled text before fine-tuning on specific tasks.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "RoBERTa",
+     "related"
+    ],
+    [
+     "ALBERT (language model)",
+     "related"
+    ]
+   ]
+  },
+  "Q65079156": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides Markov decision processes, rewards, and policy optimization.",
+     ""
+    ],
+    [
+     "Q197536",
+     "Provides neural networks as non-linear high-dimensional function approximators.",
+     ""
+    ],
+    [
+     "Q2664563",
+     "Forms the algorithmic basis for value-based deep reinforcement learning.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q51289900",
+     "part of",
+     "Approximates Q-value functions using deep convolutional neural networks.",
+     ""
+    ],
+    [
+     "Q112150238",
+     "variant of",
+     "Stabilizes policy gradient updates in deep reinforcement learning.",
+     ""
+    ],
+    [
+     "Q113833343",
+     "used with",
+     "Combines value approximation and policy search in deep models.",
+     ""
+    ],
+    [
+     "Q22329209",
+     "applied in",
+     "Combines deep reinforcement learning with Monte Carlo tree search.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q6673524": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1457734",
+     "Provides the base sequential architecture that LSTM improves upon.",
+     ""
+    ],
+    [
+     "Q18358230",
+     "Explains why gated architectures like LSTM are necessary.",
+     ""
+    ],
+    [
+     "Q4677469",
+     "Used in internal gates to regulate information flow.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q25325415",
+     "variant of",
+     "Simplified gated recurrent architecture.",
+     ""
+    ],
+    [
+     "Q25112138",
+     "variant of",
+     "Processes sequences in both forward and backward directions.",
+     ""
+    ],
+    [
+     "Q85810444",
+     "alternative to",
+     "Modern alternative for sequence modeling without recurrence.",
+     ""
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Primary domain for processing text and sequence data.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q74253442": {
+   "known": true,
+   "foundations": [
+    [
+     "Q334384",
+     "Provides the core training paradigm for soft targets.",
+     ""
+    ],
+    [
+     "Q1036748",
+     "Measures discrepancy between student predictions and teacher soft labels.",
+     ""
+    ],
+    [
+     "Q7554146",
+     "Generates soft probability distributions using temperature scaling.",
+     ""
+    ],
+    [
+     "Q255166",
+     "Quantifies difference between teacher and student output distributions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q131164003",
+     "part of",
+     "Broader field of reducing neural network size and complexity.",
+     ""
+    ],
+    [
+     "Q16766476",
+     "alternative to",
+     "Alternative method for reducing model capacity.",
+     ""
+    ],
+    [
+     "Q198099",
+     "used with",
+     "Combined with distillation to produce lightweight models.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Teacher-student configuration",
+     "related"
+    ]
+   ]
+  },
+  "Q7617819": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "Base optimization algorithm using full batch gradients.",
+     ""
+    ],
+    [
+     "Q1036748",
+     "Defines the scalar objective function to be minimized.",
+     ""
+    ],
+    [
+     "Q186475",
+     "Mathematical tool to compute vector gradients.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q29410287",
+     "variant of",
+     "Adaptive learning rate optimization algorithm based on SGD.",
+     ""
+    ],
+    [
+     "Q798503",
+     "used with",
+     "Computes gradients used by SGD during neural network training.",
+     ""
+    ],
+    [
+     "Q65121812",
+     "part of",
+     "Hyperparameter controlling step size along gradient direction.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Stochastic gradient Langevin dynamics",
+     "related"
+    ]
+   ]
+  },
+  "Q798503": {
+   "known": true,
+   "foundations": [
+    [
+     "Q207455",
+     "Calculates derivatives of composite functions across network layers.",
+     ""
+    ],
+    [
+     "Q192776",
+     "Defines the layered computation graph optimized by backpropagation.",
+     ""
+    ],
+    [
+     "Q1036748",
+     "Provides the final objective output to compute gradients against.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q7617819",
+     "used with",
+     "Uses gradients calculated by backpropagation to update weights.",
+     ""
+    ],
+    [
+     "Q18358230",
+     "part of",
+     "Numerical instability affecting deep backpropagation passes.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Automatic differentiation",
+     "related"
+    ],
+    [
+     "Backpropagation through time",
+     "related"
+    ]
+   ]
+  },
+  "Q812530": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "Mathematical foundation for computing posterior class probabilities.",
+     ""
+    ],
+    [
+     "Q1045555",
+     "Used to estimate feature distributions from training data.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q812540",
+     "variant of",
+     "Generalizes naive Bayes by relaxing conditional independence assumptions.",
+     ""
+    ],
+    [
+     "Q1132755",
+     "alternative to",
+     "Discriminative counterpart to the generative naive Bayes classifier.",
+     ""
+    ],
+    [
+     "Q302088",
+     "applied in",
+     "Common practical domain for naive Bayes algorithms.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Conditional independence",
+     "foundation"
+    ],
+    [
+     "Additive smoothing",
+     "related"
+    ]
+   ]
+  },
+  "Q812535": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "Core mathematical formula for updating beliefs with evidence.",
+     ""
+    ],
+    [
+     "Q200726",
+     "Represents prior belief, likelihood, and updated posterior belief.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q1191869",
+     "used with",
+     "Computational method to sample intractable posterior distributions.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Prior probability",
+     "foundation"
+    ],
+    [
+     "Likelihood function",
+     "foundation"
+    ],
+    [
+     "Variational inference",
+     "related"
+    ],
+    [
+     "Conjugate prior",
+     "related"
+    ],
+    [
+     "Frequentist inference",
+     "related"
+    ]
+   ]
+  },
+  "Q85810444": {
+   "known": true,
+   "foundations": [
+    [
+     "Q103701642",
+     "Forms core mechanism for dynamic context weighting.",
+     ""
+    ],
+    [
+     "Q192776",
+     "Provides base layer transformations and backpropagation training framework.",
+     ""
+    ],
+    [
+     "Q1049914",
+     "Computes linear projections and attention scores.",
+     ""
+    ],
+    [
+     "Q7554146",
+     "Converts attention logits into normalized probability distributions.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q61726893",
+     "variant of",
+     "Encoder-only bidirectional transformer architecture for representation learning.",
+     ""
+    ],
+    [
+     "Q116777014",
+     "variant of",
+     "Decoder-only autoregressive transformer architecture for language generation.",
+     ""
+    ],
+    [
+     "Q107675654",
+     "variant of",
+     "Adapts self-attention mechanisms directly to computer vision tasks.",
+     ""
+    ],
+    [
+     "Q1457734",
+     "alternative to",
+     "Processes sequential data using hidden states instead of self-attention.",
+     ""
+    ],
+    [
+     "Q141896396",
+     "part of",
+     "Injects sequence order information into parallelized input embeddings.",
+     ""
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q97311562": {
+   "known": true,
+   "foundations": [
+    [
+     "Q786435",
+     "Provides foundational bottleneck encoder-decoder architecture.",
+     ""
+    ],
+    [
+     "Q255166",
+     "Measures latent distribution distance from a prior distribution.",
+     ""
+    ],
+    [
+     "Q117246174",
+     "Defines objective of learning underlying data probability distribution.",
+     ""
+    ]
+   ],
+   "related": [
+    [
+     "Q25104379",
+     "alternative to",
+     "Generates synthetic data via adversarial minimax game setup.",
+     ""
+    ],
+    [
+     "Q114617315",
+     "alternative to",
+     "Generates data through iterative denoising score-based processes.",
+     ""
+    ],
+    [
+     "Q113940039",
+     "applied in",
+     "Synthesizes novel visual content from latent spaces.",
+     ""
+    ]
+   ],
+   "unresolved": [
+    [
+     "Variational Bayesian methods",
+     "foundation"
+    ],
+    [
+     "Vector quantized variational autoencoder",
+     "related"
+    ]
+   ]
+  }
+ }
+}

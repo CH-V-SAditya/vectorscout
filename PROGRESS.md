@@ -552,6 +552,90 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - **Decision (the user's rule):** Tavily + Gemini did not give higher precision, so Wikipedia stays.
   Research runs only for concepts the model does not know.
 
+### 2026-12-20 (Phase 5b, confirmed view)
+
+- **Decision (the user's):** keep the most precise rule. A link is confirmed when the model's proposal and
+  Tavily research both name it; only confirmed links are shown by default, the rest on request (`--all`).
+  Jev is not used (see VectorScout_Development_Challenges.md §2.3).
+- **Built:**
+  - `is_confirmed`, `repo.evidence_kinds`, and `confirmed_only` in `PrereqGraph`.
+  - `GraphWorkflow.prerequisites(all_links=...)`.
+  - Research for every viewed concept when a Tavily key is set: concept first, at most 3 a run; no more
+    searches in a run after one fails.
+  - Without AI, the structure is shown.
+- **Bug found by the evaluation:** the model's "related, not a foundation" note was counted as support, so
+  research naming the link later made it "confirmed". Only foundation notes (weight 1) count now.
+  Precision went from 0.92 to 0.95.
+- **Measured through the store** (saved answers, no new calls): P 0.95, R 0.32.
+- **False-negative audit** of the confirmed view:
+
+  | Share | Bucket |
+  | --- | --- |
+  | 33 % | confirmed |
+  | 22 % | named by no source |
+  | 13 % | named by the model only |
+  | 7 % | named as related |
+  | 6 % | model only + structure |
+  | 6 % | structure only |
+  | 5 % | research only + structure |
+  | 5 % | research only |
+  | 3 % | two hops away |
+
+  Not an alias problem: names that did not resolve are concepts missing from the dictionary (logistic
+  function, Bellman equation, prior probability).
+- **Measured alternatives:** structure as an alternative second source (P 0.92, R 0.39); counting
+  "part of" as a foundation changes nothing.
+- **Tests:** 6 unit tests and 2 API tests added; the full suite passes.
+
+### 2026-12-20 (Phase 5b, Stage B verifier experiment)
+
+- **Why:** an outside review (pasted by the user) suggested that low recall comes from too few candidates,
+  and proposed two stages: high-recall candidate generation (Stage A), then a verifier that types each
+  candidate (Stage B). Our audit says candidates are not the limit: some source already names 78 % of gold
+  links, but the confirmed rule shows 32 %. So the verifier is the part worth testing.
+- **Already in place or not needed:** alias canonicalization (dictionary with aliases; no alias misses
+  found), keeping edges and filtering only in the view, canonical IDs in the evaluation.
+- **Design** (`tests/eval/test_stage_b_eval.py`):
+  - Stage A: every concept any source links to a gold concept, ranked by support, capped at 20 per concept:
+    784 pairs, reaching 147 of 196 gold links (75 %).
+  - Stage B: one mid-tier call per ~30 pairs types each pair: unrelated, related peer, direct foundation,
+    transitive foundation, implementation of, or the reverse.
+  - Two arms: `notes` (the verifier sees each source's stored reason, page and Wikidata/Wikipedia evidence
+    as numbered notes and names the ones it used) and `blind` (names and descriptions only).
+  - About 55 calls, no Tavily searches: the earlier run's page text was not saved, only reasons and URLs.
+- **Results** (54 calls; answers in `tests/eval/runs/2026-12-20/proposals.stage_b.json`):
+
+  | View | Links | P | R | F1 |
+  | --- | --- | --- | --- | --- |
+  | confirmed view (shipped) | 66 | 0.95 | 0.32 | 0.48 |
+  | Stage B with notes: direct | 170 | 0.65 | 0.57 | 0.61 |
+  | Stage B with notes: direct + transitive | 339 | 0.41 | 0.71 | 0.52 |
+  | Stage B blind: direct | 154 | 0.68 | 0.53 | 0.59 |
+  | Stage B notes AND blind: direct | 137 | 0.72 | 0.51 | 0.59 |
+  | confirmed OR (notes AND blind) | 150 | 0.73 | 0.56 | 0.63 |
+  | one AI source, verifier says direct | 51 | 0.69 | 0.18 | |
+  | one AI source, verifier says not direct | 75 | 0.29 | 0.11 | |
+  | no AI source, verifier says direct | 32 | 0.31 | 0.05 | |
+  | confirmed, verifier says not direct | 13 | 0.77 | 0.05 | |
+
+- **Reading:**
+  - The verifier lands where "show everything" was (0.71 / 0.54).
+  - The notes did not help (0.65 with them, 0.68 blind); a verifier from the same model family is mostly a
+    second sample of the same judgement.
+  - It is informative only on one-source links (0.69 against 0.29), cannot find links no AI named, and
+    should not veto confirmed ones.
+- **Decision:** default view unchanged (the user's highest-precision rule). The verifier is recorded as an
+  option to order suggested links (`--all`: likely 0.69 above unlikely 0.29), at about one cached mid-tier
+  call per concept.
+- **Documentation:**
+  - `docs/CASE_STUDY_PREREQUISITES.md`: the whole project (purpose, planning, architecture, each phase) and the prerequisite story in depth, for interviews and talks.
+  - All saved answers in `tests/eval/runs/2026-12-20/` (re-scored from there with no API calls).
+- **Test clock fix:** four Phase 4 feed tests began failing today, on the committed code too.
+  - Cause: a new source is due from SQLite's real clock, but the tests poll at a fixed fake time,
+    2026-12-20 12:00 UTC. Once the real clock passed that time, nothing was due.
+  - Fix: the `make_pipeline` fixture pins never-polled sources to a fixed past time. Production is unchanged.
+  - Full suite green; ruff clean.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -598,6 +682,8 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | API keys will be set by a `key` command (OS keyring) at the end of the app; `.env` stays for development | The user asked for this once the app is done |
 | 2026-12-20 | Web search through Tavily (Google grounding terms forbid storing results); its key is set by the same command, `key set tavily` | Recorded in VectorScout_Development_Challenges.md §2.2 |
 | 2026-12-20 | Concept web research runs as one bounded LangGraph graph (our own nodes: search → propose → judge → refine once → combine; ≤ 2 searches and 2 calls); §5 amended, LangChain wrappers still unused | The user chose LangGraph; own nodes keep prompts and token counts visible |
+| 2026-12-20 | Confirmed view: a prerequisite shown by default needs the model's proposal and Tavily research to agree (structure when search is off); the rest on request; every viewed concept is researched (≤ 3 a run) | The user's choice of the most precise rule (P 0.95, R 0.32) |
+| 2026-12-20 | Stage B verifier (outside review's suggestion) tested and not adopted for the default view: P 0.72 R 0.51 against the confirmed view's P 0.95 R 0.32; kept as an option to order suggested links | Measured on the gold set (54 calls) |
 | 2026-12-20 | The shell's bottom toolbar shows model tokens today and Tavily searches this month (local counts) | The user asked for it |
 | 2026-12-20 | If Tavily + Gemini gives higher precision than the Wikipedia-based setup, Wikipedia is dropped (setups A–D in PLAN.md Phase 5b step 4; Wikidata stays). **Result: it did not (C 0.59 vs B 0.60; D 0.61 vs A 0.71); Wikipedia stays, research only for unknown concepts** | The user's rule; decided by the live evaluation |
 | 2026-12-20 | Concept dictionary is a bundled seed (Wikidata CC0 + Wikipedia redirects) built offline by a script, not fetched at run time | Linking works offline and costs no requests; Wikimedia limits clients without contact details to 10 requests a minute |

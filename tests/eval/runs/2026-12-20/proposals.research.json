@@ -1,0 +1,5165 @@
+{
+ "B": {
+  "Q103701642": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1457734",
+     "Earlier architecture whose hidden layer weaknesses attention addresses.",
+     "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+    ]
+   ],
+   "related": [
+    [
+     "Q85810444",
+     "used with",
+     "Underlying architecture built around self-attention mechanisms.",
+     "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+    ],
+    [
+     "Q113364820",
+     "variant of",
+     "Core attention mechanism allowing tokens to interact directly.",
+     "https://www.projektron.de/en/blog/details/attention-in-ai-4094"
+    ],
+    [
+     "Q6673524",
+     "alternative to",
+     "Older sequence model replaced by attention-based transformers.",
+     "https://www.linkedin.com/pulse/what-transformer-ai-simple-guide-how-chatgpt-actually-harsh-mankotia-aymxc"
+    ],
+    [
+     "Q5441227",
+     "used with",
+     "Layers connected with attention mechanisms within transformers.",
+     "https://www.projektron.de/en/blog/details/attention-in-ai-4094"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Token embedding",
+     "foundation"
+    ],
+    [
+     "Query, key, and value vectors",
+     "foundation"
+    ],
+    [
+     "Cross-attention",
+     "related"
+    ],
+    [
+     "Context vector",
+     "related"
+    ]
+   ]
+  },
+  "Q107675654": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Processes sequences of linearized patch vector embeddings using attention.",
+     "https://en.wikipedia.org/wiki/Vision_transformer"
+    ],
+    [
+     "Q113364820",
+     "Learns long-range dependencies and global interactions between image patches.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q2991667",
+     "Combines with self-attention in encoder blocks and classification heads.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q798503",
+     "Underpins training by calculating loss gradients to update weights.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q192776",
+     "Serves as underlying network category for vision transformer architectures.",
+     "https://tips@builtin.com/articles/vision-transformer"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "alternative to",
+     "Traditional vision model ViTs replace or form hybrids with.",
+     "https://en.wikipedia.org/wiki/Vision_transformer"
+    ],
+    [
+     "Q56933",
+     "applied in",
+     "Computer vision task where vision transformers are applied.",
+     "https://en.wikipedia.org/wiki/Vision_transformer"
+    ],
+    [
+     "Q121322460",
+     "part of",
+     "Component applied inside each transformer block before attention/MLP.",
+     "https://www.geeksforgeeks.org/computer-vision/vision-transformer-in-computer-vision"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Image classification",
+     "related"
+    ],
+    [
+     "Autonomous driving",
+     "related"
+    ]
+   ]
+  },
+  "Q107750691": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the foundational deep learning model architecture.",
+     "https://en.wikipedia.org/wiki/Graph_neural_network"
+    ],
+    [
+     "Q1049914",
+     "Core operation underlying GNN message passing operations.",
+     "https://github.com/AnvithPothula/graph-neural-networks-textbook/blob/main/docs/chapters/00-math-prerequisites/index.md"
+    ],
+    [
+     "Q2991667",
+     "Prerequisite math and neural network model for GNNs.",
+     "https://github.com/AnvithPothula/graph-neural-networks-textbook/blob/main/docs/chapters/00-math-prerequisites/index.md"
+    ],
+    [
+     "Q798503",
+     "Prerequisite technique for training deep learning models.",
+     "https://github.com/AnvithPothula/graph-neural-networks-textbook/blob/main/docs/chapters/00-math-prerequisites/index.md"
+    ],
+    [
+     "Q1199743",
+     "Optimization method used for training GNNs.",
+     "https://github.com/AnvithPothula/graph-neural-networks-textbook/blob/main/docs/chapters/00-math-prerequisites/index.md"
+    ]
+   ],
+   "related": [
+    [
+     "Q54811238",
+     "variant of",
+     "GNN architecture extending convolutions to arbitrary graphs.",
+     "https://www.upgrad.com/blog/graph-neural-networks"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Graph (abstract data type)",
+     "foundation"
+    ],
+    [
+     "Graph attention network",
+     "related"
+    ],
+    [
+     "GraphSAGE",
+     "related"
+    ],
+    [
+     "Message passing",
+     "related"
+    ],
+    [
+     "Geometric deep learning",
+     "related"
+    ],
+    [
+     "Drug design",
+     "related"
+    ],
+    [
+     "Social network analysis",
+     "related"
+    ],
+    [
+     "Graph Isomorphism Network",
+     "related"
+    ]
+   ]
+  },
+  "Q112150238": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Framework for training agents via policy optimization.",
+     "https://en.wikipedia.org/wiki/Proximal_policy_optimization"
+    ],
+    [
+     "Q113840014",
+     "PPO belongs to the policy gradient class of methods.",
+     "https://en.wikipedia.org/wiki/Proximal_policy_optimization"
+    ]
+   ],
+   "related": [
+    [
+     "Q63788448",
+     "variant of",
+     "PPO is a model-free reinforcement learning algorithm.",
+     "https://inferensys.com/glossary/retrieval-augmented-generation-architectures/retrieval-augmented-fine-tuning/proximal-policy-optimization-ppo"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Linear\u2013quadratic\u2013Gaussian control",
+     "related"
+    ]
+   ]
+  },
+  "Q1132755": {
+   "known": true,
+   "foundations": [
+    [
+     "Q208042",
+     "Estimates parameters of a logistic model from data.",
+     "https://en.wikipedia.org/wiki/Logistic_regression"
+    ]
+   ],
+   "related": [
+    [
+     "Q10861030",
+     "alternative to",
+     "Predicts constant changes rather than changing probability rates.",
+     "https://www.linkedin.com/posts/bruceratner_logistic-regression-model-explained-activity-7416125293964365824-GRND"
+    ],
+    [
+     "Q17005494",
+     "applied in",
+     "Uses threshold cutoff values to assign outcome classes.",
+     "https://aiwiki.ai/wiki/logistic_regression"
+    ],
+    [
+     "Q1045555",
+     "used with",
+     "Serves as a method for fitting parameters.",
+     "https://owiki.org/wiki/Logit_model"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Logistic function",
+     "foundation"
+    ],
+    [
+     "Log-odds",
+     "foundation"
+    ],
+    [
+     "Linear combination",
+     "foundation"
+    ],
+    [
+     "Binary variable",
+     "foundation"
+    ],
+    [
+     "Multinomial logistic regression",
+     "related"
+    ]
+   ]
+  },
+  "Q114617315": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Diffusion models belong to a class of machine learning models.",
+     "https://en.wikipedia.org/wiki/Diffusion_model"
+    ],
+    [
+     "Q176645",
+     "Reverse denoising models Gaussian transformations through a Markov chain.",
+     "https://en.wikipedia.org/wiki/Diffusion_model"
+    ]
+   ],
+   "related": [
+    [
+     "Q55636383",
+     "part of",
+     "Serves as a common neural network backbone for denoising.",
+     "https://en.wikipedia.org/wiki/Diffusion_model"
+    ],
+    [
+     "Q85810444",
+     "part of",
+     "Serves as a neural network backbone for predicting noise.",
+     "https://en.wikipedia.org/wiki/Diffusion_model"
+    ],
+    [
+     "Q97311562",
+     "used with",
+     "Encodes images to latent space for latent diffusion models.",
+     "https://www.slideshare.net/slideshow/efficient-diffusion-models-a-survey-deep-learning-short-story-assignment/287487936"
+    ],
+    [
+     "Q25104379",
+     "alternative to",
+     "Acts as an alternative generative model using implicit probabilities.",
+     "https://bimsa.net/doc/notes/51408.pdf?id=0.9193419306538999"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Main application area including image generation, super-resolution, and inpainting.",
+     "https://en.wikipedia.org/wiki/Diffusion_model"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Latent variable model",
+     "foundation"
+    ],
+    [
+     "Variational inference",
+     "foundation"
+    ],
+    [
+     "Gaussian noise",
+     "foundation"
+    ],
+    [
+     "Autoregressive model",
+     "related"
+    ],
+    [
+     "Stochastic differential equation",
+     "related"
+    ]
+   ]
+  },
+  "Q115305900": {
+   "known": true,
+   "foundations": [
+    [
+     "Q11660",
+     "Provides the broader framework for language model systems.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ],
+    [
+     "Q2539",
+     "Explains how models learn patterns from text data.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ],
+    [
+     "Q192776",
+     "Serves as the foundational computational architecture for LLMs.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ],
+    [
+     "Q85810444",
+     "Underlies the neural network architecture used by LLMs.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ],
+    [
+     "Q30642",
+     "Represents the field of tasks LLMs are designed for.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ]
+   ],
+   "related": [
+    [
+     "Q116777014",
+     "variant of",
+     "A type of LLM pre-trained for next-word prediction.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ],
+    [
+     "Q870780",
+     "applied in",
+     "LLMs serve as the underlying engine powering chatbots.",
+     "https://en.wikipedia.org/wiki/Large_language_model"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Lexical token",
+     "related"
+    ]
+   ]
+  },
+  "Q115570683": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides the underlying policy optimization framework.",
+     "https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback"
+    ]
+   ],
+   "related": [
+    [
+     "Q112150238",
+     "used with",
+     "Algorithm used to optimize model parameters from reward scores.",
+     "https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Domain for tasks like text summarization and conversational agents.",
+     "https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Domain for tasks like text-to-image models.",
+     "https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Supervised fine-tuning",
+     "foundation"
+    ]
+   ]
+  },
+  "Q116777014": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Provides the architecture and self-attention mechanisms for processing language.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q77562367",
+     "Enables pre-training on large datasets of unlabeled text content.",
+     "https://gogloby.com/ai-glossary/generative-pretrained-transformer"
+    ],
+    [
+     "Q197536",
+     "Serves as the foundational neural network paradigm for transformer architectures.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ]
+   ],
+   "related": [
+    [
+     "Q115305900",
+     "part of",
+     "Generative pre-trained transformers are a specific type of LLM.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q870780",
+     "applied in",
+     "Powers generative AI chatbots like ChatGPT, Gemini, and Claude.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q117246174",
+     "applied in",
+     "Serves as a underlying technology for generative AI applications.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q117286419",
+     "used with",
+     "Adapts pre-trained models to specific downstream tasks like summarization.",
+     "https://www.ailoitte.com/topics/what-is-gpt"
+    ],
+    [
+     "Q112702082",
+     "part of",
+     "GPT models act as foundation models for broad applications.",
+     "https://www.miquido.com/ai-glossary/generative-pre-trained-transformer-meaning"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q117286419": {
+   "known": true,
+   "foundations": [
+    [
+     "Q6027324",
+     "Provides foundational concept of reusing pre-trained knowledge.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q197536",
+     "Underlies neural network architecture used in fine-tuning.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q334384",
+     "Primary method used to accomplish fine-tuning.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q798503",
+     "Algorithm used to update weights during training.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q1199743",
+     "Optimization technique applied during retraining.",
+     "https://www.bakedwith.com/en/glossar/fine-tuning"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "applied in",
+     "Architecture where freezing earlier layers is common.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q48996162",
+     "used with",
+     "Adjusting learning rate and batch size during fine-tuning.",
+     "https://schneppat.com/gpt-training-fine-tuning-process.html"
+    ],
+    [
+     "Q65044138",
+     "variant of",
+     "Alternative technique used to fine-tune models.",
+     "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)"
+    ],
+    [
+     "Q331309",
+     "used with",
+     "Risk managed by tuning learning rates during fine-tuning.",
+     "https://www.bakedwith.com/en/glossar/fine-tuning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Pre-trained model",
+     "foundation"
+    ],
+    [
+     "Adapter",
+     "related"
+    ]
+   ]
+  },
+  "Q117322965": {
+   "known": true,
+   "foundations": [
+    [
+     "Q108941486",
+     "Formulate input prompts and manage context formatting for task adaptation.",
+     "https://en.wikipedia.org/wiki/In-context_learning_(natural_language_processing)"
+    ],
+    [
+     "Q115305900",
+     "Provide pretrained autoregressive architecture for zero-gradient emergent context learning.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q30642",
+     "Understand the domain where in-context learning tasks take place.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ]
+   ],
+   "related": [
+    [
+     "Q110797734",
+     "variant of",
+     "Synonym or technique providing a few demonstrations in prompt.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q135305651",
+     "part of",
+     "Prompting method guiding step-by-step reasoning using context demonstrations.",
+     "https://en.wikipedia.org/wiki/In-context_learning_(natural_language_processing)"
+    ],
+    [
+     "Q117286419",
+     "alternative to",
+     "Task adaptation technique that updates parameters unlike in-context learning.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q121362277",
+     "used with",
+     "Automated prompt generation method providing dynamic contextual information.",
+     "https://en.wikipedia.org/wiki/In-context_learning_(natural_language_processing)"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Prompt injection",
+     "related"
+    ]
+   ]
+  },
+  "Q1199743": {
+   "known": true,
+   "foundations": [
+    [
+     "Q173582",
+     "Determines direction of steepest descent for updating parameters.",
+     "https://en.wikipedia.org/wiki/Gradient_descent"
+    ],
+    [
+     "Q1036748",
+     "Provides the target function that gradient descent minimizes.",
+     "https://en.wikipedia.org/wiki/Gradient_descent"
+    ],
+    [
+     "Q186475",
+     "Calculates the directional gradient used in parameter updates.",
+     "https://nadeemm.medium.com/gradient-descent-optimization-machine-learning-f0e64a2d55f9"
+    ]
+   ],
+   "related": [
+    [
+     "Q7617819",
+     "variant of",
+     "Uses single examples or mini-batches to update parameters.",
+     "https://en.wikipedia.org/wiki/Gradient_descent"
+    ],
+    [
+     "Q65121812",
+     "used with",
+     "Hyperparameter that scales step size during parameter updates.",
+     "https://www.kaggle.com/discussions/getting-started/518602"
+    ],
+    [
+     "Q2539",
+     "applied in",
+     "Uses gradient descent to optimize model parameters during training.",
+     "https://en.wikipedia.org/wiki/Gradient_descent"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Convex function",
+     "foundation"
+    ],
+    [
+     "Local search (optimization)",
+     "related"
+    ]
+   ]
+  },
+  "Q121362277": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Base generative model that RAG supplements with external data.",
+     "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+    ],
+    [
+     "Q816826",
+     "Mechanism used to search external knowledge before generating text.",
+     "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+    ]
+   ],
+   "related": [
+    [
+     "Q118396004",
+     "used with",
+     "Indexes and searches external knowledge for RAG pipelines.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q117286419",
+     "alternative to",
+     "Alternative approach to adapt LLMs without retraining model weights.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q870780",
+     "applied in",
+     "Application using RAG to access internal or fresh data.",
+     "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q124169113": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Base architecture trained for image and text understanding.",
+     "https://en.wikipedia.org/wiki/Contrastive_language\u2013image_pre-training"
+    ],
+    [
+     "Q118151690",
+     "Pre-training objective mapping matching pairs close in embedding space.",
+     "https://en.wikipedia.org/wiki/Contrastive_language\u2013image_pre-training"
+    ],
+    [
+     "Q85810444",
+     "Architecture choice for processing text and visual data streams.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q43744058",
+     "Convolutional backbone choice for the visual feature encoder.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ]
+   ],
+   "related": [
+    [
+     "Q96416030",
+     "applied in",
+     "Classifying novel categories without task-specific fine-tuning.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q1784941",
+     "part of",
+     "Metric maximized between embeddings of matching image-text pairs.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q113940039",
+     "applied in",
+     "Application area leveraging joint multimodal embedding alignment.",
+     "https://en.wikipedia.org/wiki/Contrastive_language\u2013image_pre-training"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Vision-language model",
+     "related"
+    ],
+    [
+     "Cross-modal retrieval",
+     "related"
+    ],
+    [
+     "Florence-2",
+     "related"
+    ]
+   ]
+  },
+  "Q130145067": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Target pre-trained model adapted to specific downstream tasks.",
+     "https://en.wikipedia.org/wiki/LoRA_(machine_learning)"
+    ],
+    [
+     "Q117286419",
+     "LoRA provides a parameter-efficient alternative to full fine-tuning.",
+     "https://en.wikipedia.org/wiki/LoRA_(machine_learning)"
+    ],
+    [
+     "Q85810444",
+     "Architecture whose attention layers are modified by LoRA matrices.",
+     "https://www.signalpop.com/2024/01/28/understanding-llm-fine-tuning-with-low-rank-adaptation-lora"
+    ]
+   ],
+   "related": [
+    [
+     "Q121362277",
+     "alternative to",
+     "Alternative approach used when changing factual knowledge.",
+     "https://www.turingpost.com/p/lora"
+    ],
+    [
+     "Q103701642",
+     "part of",
+     "Transformer layers primarily targeted by LoRA adapter weights.",
+     "https://epicneuralai.substack.com/p/low-rank-adaptation-lora-technical"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Matrix decomposition",
+     "foundation"
+    ]
+   ]
+  },
+  "Q139963345": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Target model used for autoregressive generation.",
+     "https://en.wikipedia.org/wiki/Speculative_decoding"
+    ],
+    [
+     "Q85810444",
+     "Processes whole candidate sequences in parallel.",
+     "https://aiwiki.ai/wiki/speculative_decoding/raw"
+    ]
+   ],
+   "related": [
+    [
+     "Q2164465",
+     "variant of",
+     "Computer architecture concept providing the core analogy.",
+     "https://en.wikipedia.org/wiki/Speculative_decoding"
+    ],
+    [
+     "Q74253442",
+     "used with",
+     "Related technique for training smaller draft models.",
+     "https://aiwiki.ai/wiki/speculative_decoding/raw"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Autoregressive model",
+     "foundation"
+    ],
+    [
+     "Rejection sampling",
+     "foundation"
+    ],
+    [
+     "Inference",
+     "foundation"
+    ],
+    [
+     "KV cache",
+     "foundation"
+    ]
+   ]
+  },
+  "Q1457734": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Base network class that recurrent neural networks build upon",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ],
+    [
+     "Q5441227",
+     "Baseline architecture processing inputs independently without recurrence",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ]
+   ],
+   "related": [
+    [
+     "Q6673524",
+     "variant of",
+     "Standard variant designed to handle long-range dependencies",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ],
+    [
+     "Q25325415",
+     "variant of",
+     "Computationally efficient variant of recurrent neural networks",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ],
+    [
+     "Q85810444",
+     "alternative to",
+     "Dominant architecture relying on self-attention instead of recurrence",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Sequential processing task applying temporal network architectures",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Domain utilizing recurrent models for sequential text data",
+     "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Handwriting recognition",
+     "related"
+    ]
+   ]
+  },
+  "Q1685498": {
+   "known": true,
+   "foundations": [
+    [
+     "Q200726",
+     "Defines true and estimated distributions evaluated by cross entropy.",
+     "https://en.wikipedia.org/wiki/Cross-entropy"
+    ]
+   ],
+   "related": [
+    [
+     "Q204570",
+     "applied in",
+     "Shares information theory concepts for measuring expected code length.",
+     "https://leimao.github.io/blog/Entropy-Perplexity"
+    ],
+    [
+     "Q372193",
+     "applied in",
+     "Related information theory metric applied alongside entropy measures.",
+     "https://leimao.github.io/blog/Entropy-Perplexity"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Kraft\u2013McMillan theorem",
+     "foundation"
+    ]
+   ]
+  },
+  "Q17084460": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "CNN is a regularized feedforward neural network type.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q798503",
+     "Optimizes filters and avoids exploding or vanishing gradients.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q210857",
+     "Computes point-wise products across localized sub-regions of input.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ]
+   ],
+   "related": [
+    [
+     "Q85810444",
+     "alternative to",
+     "Has recently replaced CNNs in some deep learning cases.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "CNNs serve as the de-facto standard approach for it.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "CNNs can process text data and NLP tasks.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q554950",
+     "applied in",
+     "One of the practical application domains of CNNs.",
+     "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q176769": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Serves as the basic model that HMMs augment.",
+     "https://builtin.com/articles/hidden-markov-model"
+    ],
+    [
+     "Q5862903",
+     "Provides the overall probabilistic framework for HMMs.",
+     "https://en.wikipedia.org/wiki/Hidden_Markov_model"
+    ]
+   ],
+   "related": [
+    [
+     "Q1045555",
+     "used with",
+     "Performs parameter estimation in an HMM.",
+     "https://en.wikipedia.org/wiki/Hidden_Markov_model"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Applies HMMs to pattern recognition tasks.",
+     "https://en.wikipedia.org/wiki/Hidden_Markov_model"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Baum\u2013Welch algorithm",
+     "related"
+    ],
+    [
+     "Bioinformatics",
+     "related"
+    ]
+   ]
+  },
+  "Q176789": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Provides underlying state transition structure with the Markov property.",
+     "https://en.wikipedia.org/wiki/Markov_decision_process"
+    ],
+    [
+     "Q380679",
+     "Provides recursive solution methods for solving sequential decisions.",
+     "https://en.wikipedia.org/wiki/Markov_decision_process"
+    ]
+   ],
+   "related": [
+    [
+     "Q830687",
+     "applied in",
+     "Uses MDP framework to model agent and environment interactions.",
+     "https://en.wikipedia.org/wiki/Markov_decision_process"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Partially observable Markov decision process",
+     "related"
+    ],
+    [
+     "Linear programming",
+     "related"
+    ],
+    [
+     "Bellman equation",
+     "related"
+    ]
+   ]
+  },
+  "Q18395344": {
+   "known": true,
+   "foundations": [
+    [
+     "Q30642",
+     "Context for applying text analysis techniques.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ],
+    [
+     "Q125977",
+     "Underlying space where words are mapped as vectors.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ],
+    [
+     "Q192776",
+     "Used to learn distributed continuous word vectors.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ]
+   ],
+   "related": [
+    [
+     "Q22673982",
+     "variant of",
+     "Neural network approach mapping words to continuous vectors.",
+     "https://www.geeksforgeeks.org/word-embeddings-in-nlp"
+    ],
+    [
+     "Q194152",
+     "applied in",
+     "NLP task whose performance is boosted by embeddings.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ],
+    [
+     "Q2271421",
+     "applied in",
+     "NLP task benefiting from word vector inputs.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ],
+    [
+     "Q16000077",
+     "used with",
+     "Method applied to word co-occurrence matrix for generating embeddings.",
+     "https://en.wikipedia.org/wiki/Word_embedding"
+    ]
+   ],
+   "unresolved": [
+    [
+     "One-hot",
+     "foundation"
+    ],
+    [
+     "Continuous Bag-of-Words",
+     "related"
+    ],
+    [
+     "Skip-gram",
+     "related"
+    ]
+   ]
+  },
+  "Q192776": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Context for applying and training artificial neural networks.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q177058",
+     "Basic building block forming nodes within neural network layers.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q4677469",
+     "Computes neuron output from total input non-linearly.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ]
+   ],
+   "related": [
+    [
+     "Q51289900",
+     "variant of",
+     "Neural network with at least two hidden layers.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q17084460",
+     "variant of",
+     "Architectural innovation improving computer vision task performance.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q1457734",
+     "variant of",
+     "Architecture enabling sequential data modeling such as speech.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Field where neural networks process and analyze visual information.",
+     "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Field where neural networks learn tasks involving human language.",
+     "https://epictop5.com/ai-neural-networks-guide-2026"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q197536": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Provides the broader framework that deep learning specializes within.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q11660",
+     "Serves as the overarching branch containing machine learning.",
+     "https://press.asus.com/blog/what-is-deep-learning-pattern-recognition"
+    ],
+    [
+     "Q192776",
+     "Forms the core multilayered architecture used to process data.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "variant of",
+     "Specific deep learning architecture mentioned in the evidence.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q1457734",
+     "variant of",
+     "Specific deep learning architecture mentioned in the evidence.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q85810444",
+     "variant of",
+     "Specific deep learning network architecture used in deep learning.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q25104379",
+     "variant of",
+     "Common architecture type within deep learning.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Domain where deep learning architectures are applied.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Field that utilizes deep learning methods.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Application field for deep learning networks.",
+     "https://en.wikipedia.org/wiki/Deep_learning"
+    ],
+    [
+     "Q22245680",
+     "alternative to",
+     "Traditional process replaced by automated learning in deep learning.",
+     "https://www.alexanderthamm.com/en/blog/deep-learning"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q198099": {
+   "known": true,
+   "foundations": [],
+   "related": [],
+   "unresolved": [
+    [
+     "Rounding",
+     "related"
+    ],
+    [
+     "Truncation",
+     "related"
+    ],
+    [
+     "Analog-to-digital converter",
+     "related"
+    ],
+    [
+     "Lossy compression",
+     "related"
+    ],
+    [
+     "Quantization error",
+     "related"
+    ],
+    [
+     "Uniform quantization",
+     "related"
+    ],
+    [
+     "Post-training quantization",
+     "related"
+    ],
+    [
+     "Quantization-aware training",
+     "related"
+    ],
+    [
+     "Continuous function",
+     "foundation"
+    ],
+    [
+     "Countable set",
+     "foundation"
+    ],
+    [
+     "Digital signal processing",
+     "related"
+    ]
+   ]
+  },
+  "Q22673982": {
+   "known": true,
+   "foundations": [
+    [
+     "Q30642",
+     "Context for applying Word2Vec models to text.",
+     "https://en.wikipedia.org/wiki/Word2Vec"
+    ],
+    [
+     "Q18395344",
+     "Target representations created by Word2Vec models.",
+     "https://en.wikipedia.org/wiki/Word2Vec"
+    ],
+    [
+     "Q192776",
+     "Underlying two-layer architecture used to generate vectors.",
+     "https://www.dremio.com/wiki/word2vec"
+    ]
+   ],
+   "related": [
+    [
+     "Q22826110",
+     "alternative to",
+     "Alternative model for creating word embeddings.",
+     "https://www.rapidinnovation.io/post/understanding-embeddings-types-storage-applications-role-llms"
+    ],
+    [
+     "Q29124045",
+     "alternative to",
+     "Word embedding model extending Word2Vec using sub-words.",
+     "https://www.rapidinnovation.io/post/understanding-embeddings-types-storage-applications-role-llms"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Distributional semantics",
+     "foundation"
+    ],
+    [
+     "Continuous Bag-of-Words",
+     "related"
+    ],
+    [
+     "Skip-gram",
+     "related"
+    ],
+    [
+     "Doc2Vec",
+     "related"
+    ],
+    [
+     "ELMo",
+     "related"
+    ]
+   ]
+  },
+  "Q245748": {
+   "known": true,
+   "foundations": [
+    [
+     "Q799897",
+     "Technique for sampling data sets and features with replacement.",
+     "https://en.wikipedia.org/wiki/Random_forest"
+    ]
+   ],
+   "related": [
+    [
+     "Q245652",
+     "part of",
+     "Random forest operates as an ensemble machine learning method.",
+     "https://en.wikipedia.org/wiki/Random_forest"
+    ],
+    [
+     "Q622825",
+     "applied in",
+     "Proximities computed by forests enable unsupervised data clustering.",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC5945019"
+    ],
+    [
+     "Q3560506",
+     "applied in",
+     "Data proximities assist in identifying outlier cases.",
+     "https://www.linkedin.com/pulse/random-forest-asokamoorthy-k"
+    ],
+    [
+     "Q13582682",
+     "applied in",
+     "Tasks where trees vote for majority class prediction.",
+     "https://en.wikipedia.org/wiki/Random_forest"
+    ],
+    [
+     "Q208042",
+     "applied in",
+     "Tasks where predictions across trees are averaged.",
+     "https://en.wikipedia.org/wiki/Random_forest"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Decision tree",
+     "foundation"
+    ],
+    [
+     "Random subspace method",
+     "foundation"
+    ]
+   ]
+  },
+  "Q25104379": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "GANs consist of two competing neural networks.",
+     "https://en.wikipedia.org/wiki/Generative_adversarial_network"
+    ],
+    [
+     "Q1152135",
+     "GANs are primarily generative models for unsupervised learning.",
+     "https://en.wikipedia.org/wiki/Generative_adversarial_network"
+    ]
+   ],
+   "related": [
+    [
+     "Q85014143",
+     "applied in",
+     "Methodology using generated data to expand datasets.",
+     "https://pdfs.semanticscholar.org/74e5/c395b41eba0c54ae4a7be0ca9acaa0ba04a9.pdf"
+    ],
+    [
+     "Q830687",
+     "applied in",
+     "Learning paradigm in which GAN techniques are applied.",
+     "https://en.wikipedia.org/wiki/Generative_adversarial_network"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Game theory",
+     "foundation"
+    ],
+    [
+     "Generator",
+     "related"
+    ],
+    [
+     "Discriminator",
+     "related"
+    ],
+    [
+     "Zero-sum game",
+     "related"
+    ],
+    [
+     "Nash equilibrium",
+     "related"
+    ],
+    [
+     "Semi-supervised learning",
+     "related"
+    ]
+   ]
+  },
+  "Q25339462": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Base architecture where dropout is applied during training.",
+     "https://en.wikipedia.org/wiki/Dropout_(neural_networks)"
+    ],
+    [
+     "Q331309",
+     "Target issue that dropout aims to prevent or reduce.",
+     "https://en.wikipedia.org/wiki/Dropout_(neural_networks)"
+    ]
+   ],
+   "related": [
+    [
+     "Q2061913",
+     "alternative to",
+     "Deterministic regularization method penalizing squared weights.",
+     "https://grokipedia.com/page/Dropout_neural_networks"
+    ],
+    [
+     "Q197536",
+     "applied in",
+     "Domain using dropout in deep neural network models.",
+     "https://medium.com/@ajpundir46/dropout-a-powerful-regularization-technique-for-deep-neural-networks-9db5e7979f1e"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Dilution",
+     "related"
+    ],
+    [
+     "Early stopping",
+     "related"
+    ]
+   ]
+  },
+  "Q255166": {
+   "known": true,
+   "foundations": [
+    [
+     "Q200726",
+     "Defines the statistical models being compared.",
+     "https://en.wikipedia.org/wiki/Kullback\u2013Leibler_divergence"
+    ],
+    [
+     "Q200125",
+     "Used to calculate the expected excess surprisal.",
+     "https://en.wikipedia.org/wiki/Kullback\u2013Leibler_divergence"
+    ],
+    [
+     "Q204570",
+     "Provides the units of surprisal, bits or nats.",
+     "https://en.wikipedia.org/wiki/Kullback\u2013Leibler_divergence"
+    ]
+   ],
+   "related": [
+    [
+     "Q2539",
+     "applied in",
+     "Practical application field for distribution approximation.",
+     "https://en.wikipedia.org/wiki/Kullback\u2013Leibler_divergence"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Relative entropy",
+     "related"
+    ],
+    [
+     "Gibbs' inequality",
+     "related"
+    ],
+    [
+     "Information geometry",
+     "related"
+    ],
+    [
+     "Exponential family",
+     "related"
+    ],
+    [
+     "Variation of information",
+     "related"
+    ]
+   ]
+  },
+  "Q2664563": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Context for learning optimal choices through trial and error.",
+     "https://en.wikipedia.org/wiki/Q-learning"
+    ],
+    [
+     "Q176789",
+     "Framework for problems Q-learning solves by learning policies.",
+     "https://en.wikipedia.org/wiki/Q-learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q113840014",
+     "alternative to",
+     "Alternative method used to naturally handle continuous actions.",
+     "https://eosspacelink.com/best-reinforcement-learning-algorithm"
+    ],
+    [
+     "Q170978",
+     "applied in",
+     "Field where Q-learning applications are found.",
+     "https://iqcode.com/q/3972"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Bellman equation",
+     "foundation"
+    ],
+    [
+     "State-action-reward-state-action",
+     "related"
+    ],
+    [
+     "Epsilon-greedy strategy",
+     "related"
+    ],
+    [
+     "Autonomous driving",
+     "related"
+    ]
+   ]
+  },
+  "Q282453": {
+   "known": true,
+   "foundations": [
+    [
+     "Q334384",
+     "Provides framework for training models from labeled data.",
+     "https://en.wikipedia.org/wiki/Support_vector_machine"
+    ],
+    [
+     "Q1744628",
+     "Defines task of separating data into distinct classes.",
+     "https://en.wikipedia.org/wiki/Support_vector_machine"
+    ],
+    [
+     "Q208042",
+     "Defines target objective for continuous value prediction tasks.",
+     "https://en.wikipedia.org/wiki/Support_vector_machine"
+    ]
+   ],
+   "related": [
+    [
+     "Q620622",
+     "used with",
+     "Implicitly maps data into high-dimensional feature spaces.",
+     "https://en.wikipedia.org/wiki/Support_vector_machine"
+    ],
+    [
+     "Q2679145",
+     "used with",
+     "Provides fast algorithm for training SVM models efficiently.",
+     "https://www.microsoft.com/en-us/research/project/support-vector-machines"
+    ],
+    [
+     "Q192776",
+     "used with",
+     "Combines with SVMs to create enhanced hybrid models.",
+     "https://mmcalumni.ca/blog/artificial-neural-network-support-vector-utilizing-the-power-of-machine-learning-algorithms-for-enhanced-data-analysis"
+    ],
+    [
+     "Q3560506",
+     "applied in",
+     "Uses support vectors to detect outliers or novelty.",
+     "https://www.microsoft.com/en-us/research/project/support-vector-machines"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Vapnik\u2013Chervonenkis theory",
+     "foundation"
+    ],
+    [
+     "Hyperplane",
+     "related"
+    ],
+    [
+     "Support vector clustering",
+     "related"
+    ]
+   ]
+  },
+  "Q2873": {
+   "known": true,
+   "foundations": [
+    [
+     "Q16000077",
+     "Context for reducing data dimensions using linear transformations.",
+     "https://en.wikipedia.org/wiki/Principal_component_analysis"
+    ],
+    [
+     "Q175199",
+     "Measure maximized to capture maximum information along each component.",
+     "https://www.simplilearn.com/tutorials/machine-learning-tutorial/principal-component-analysis"
+    ],
+    [
+     "Q190524",
+     "Determines component weights and directions of maximum variance.",
+     "https://www.articsledge.com/post/principal-component-analysis-pca"
+    ]
+   ],
+   "related": [
+    [
+     "Q446488",
+     "variant of",
+     "PCA collapses correlated features into fewer uncorrelated dimensions.",
+     "https://en.wikipedia.org/wiki/Principal_component_analysis"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Orthogonal transformation",
+     "foundation"
+    ],
+    [
+     "Covariance matrix",
+     "foundation"
+    ],
+    [
+     "Linear combination",
+     "foundation"
+    ],
+    [
+     "Orthogonality",
+     "foundation"
+    ],
+    [
+     "Exploratory data analysis",
+     "related"
+    ],
+    [
+     "Factor analysis",
+     "related"
+    ],
+    [
+     "Population genetics",
+     "related"
+    ],
+    [
+     "Atmospheric science",
+     "related"
+    ]
+   ]
+  },
+  "Q29410287": {
+   "known": true,
+   "foundations": [
+    [
+     "Q7617819",
+     "Provides iterative optimization foundation for calculating gradients.",
+     "https://en.wikipedia.org/wiki/Adam_(optimization_algorithm)"
+    ]
+   ],
+   "related": [
+    [
+     "Q2539",
+     "applied in",
+     "Domain where Adam optimizes parameters and loss functions.",
+     "https://en.wikipedia.org/wiki/Adam_(optimization_algorithm)"
+    ],
+    [
+     "Q192776",
+     "applied in",
+     "Models trained by adjusting weights using Adam.",
+     "https://codingnomads.com/pytorch-adam-optimizer"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Momentum (optimization)",
+     "foundation"
+    ],
+    [
+     "RMSProp",
+     "foundation"
+    ],
+    [
+     "Momentum (optimization)",
+     "related"
+    ],
+    [
+     "RMSProp",
+     "related"
+    ],
+    [
+     "Robbins\u2013Monro algorithm",
+     "related"
+    ]
+   ]
+  },
+  "Q2991667": {
+   "known": true,
+   "foundations": [
+    [
+     "Q690207",
+     "MLPs grew out of efforts to improve single-layer perceptrons.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ],
+    [
+     "Q5441227",
+     "MLPs are a class of feedforward neural networks.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ],
+    [
+     "Q4677469",
+     "Nonlinear activation functions enable MLPs to learn complex mappings.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ],
+    [
+     "Q798503",
+     "Modern MLPs rely on backpropagation to train network weights.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "alternative to",
+     "Uses local, weight-shared connections unlike fully connected MLPs.",
+     "https://aiwiki.ai/wiki/multilayer_perceptron"
+    ],
+    [
+     "Q85810444",
+     "part of",
+     "MLPs serve as feedforward blocks inside transformer layers.",
+     "https://futureagi.com/glossary/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q7617819",
+     "used with",
+     "Common optimization algorithm used alongside backpropagation during training.",
+     "https://www.exxactcorp.com/blog/deep-learning/when-to-use-mlps-vs-transformers"
+    ],
+    [
+     "Q7303176",
+     "part of",
+     "Continuous activation function used within modern MLP layers.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ],
+    [
+     "Q526668",
+     "part of",
+     "Continuous activation function used within modern MLP layers.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q30688561": {
+   "known": true,
+   "foundations": [
+    [
+     "Q245652",
+     "MoE is a specific form of ensemble learning.",
+     "https://en.wikipedia.org/wiki/Mixture_of_experts"
+    ],
+    [
+     "Q192776",
+     "MoE places sub-networks inside a larger neural network.",
+     "https://www.ibm.com/topics/mixture-of-experts"
+    ],
+    [
+     "Q798503",
+     "MoE optimizes both experts and gating network using backpropagation.",
+     "https://www.kisworks.com/blog/understanding-mixture-of-experts-in-machine-learning-what-it-is-and-how-it-functions"
+    ]
+   ],
+   "related": [
+    [
+     "Q115305900",
+     "applied in",
+     "Scales model size and parameters via expert blocks.",
+     "https://www.ibm.com/topics/mixture-of-experts"
+    ],
+    [
+     "Q5152991",
+     "variant of",
+     "Alternative historical name for mixture of experts.",
+     "https://en.wikipedia.org/wiki/Mixture_of_experts"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Gating network",
+     "related"
+    ],
+    [
+     "Sparsity",
+     "related"
+    ],
+    [
+     "Conditional computation",
+     "related"
+    ]
+   ]
+  },
+  "Q310401": {
+   "known": true,
+   "foundations": [
+    [
+     "Q847073",
+     "Used to compute squared errors and measure point deviations.",
+     "https://en.wikipedia.org/wiki/K-means_clustering"
+    ]
+   ],
+   "related": [
+    [
+     "Q1275153",
+     "used with",
+     "Employs a similar iterative refinement heuristic approach.",
+     "https://en.wikipedia.org/wiki/K-means_clustering"
+    ],
+    [
+     "Q2260434",
+     "used with",
+     "Uses cluster centers to model data with varying shapes.",
+     "https://en.wikipedia.org/wiki/K-means_clustering"
+    ],
+    [
+     "Q1071612",
+     "used with",
+     "Shares loose conceptual and naming similarities as a classifier.",
+     "https://en.wikipedia.org/wiki/K-means_clustering"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Vector quantization",
+     "foundation"
+    ],
+    [
+     "Mean",
+     "foundation"
+    ],
+    [
+     "Voronoi diagram",
+     "related"
+    ],
+    [
+     "k-medoids",
+     "related"
+    ],
+    [
+     "Nearest centroid classifier",
+     "related"
+    ],
+    [
+     "Color quantization",
+     "related"
+    ]
+   ]
+  },
+  "Q420904": {
+   "known": true,
+   "foundations": [
+    [
+     "Q82571",
+     "Provides essential framework for matrix factorizations.",
+     "https://en.wikipedia.org/wiki/Singular_value_decomposition"
+    ]
+   ],
+   "related": [
+    [
+     "Q2873",
+     "applied in",
+     "Uses SVD truncated components for data dimensionality reduction.",
+     "https://personal.utdallas.edu/~herve/Abdi-SVD2007-pretty.pdf"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Eigendecomposition of a matrix",
+     "foundation"
+    ],
+    [
+     "Orthogonality",
+     "foundation"
+    ],
+    [
+     "Change of basis",
+     "foundation"
+    ],
+    [
+     "Projection",
+     "foundation"
+    ],
+    [
+     "Least squares",
+     "foundation"
+    ],
+    [
+     "Low-rank approximation",
+     "related"
+    ],
+    [
+     "Polar decomposition",
+     "related"
+    ],
+    [
+     "Moore\u2013Penrose inverse",
+     "related"
+    ],
+    [
+     "Eckart\u2013Young\u2013Mirsky theorem",
+     "related"
+    ],
+    [
+     "Eigendecomposition",
+     "foundation"
+    ]
+   ]
+  },
+  "Q55080248": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Underlies layer activations and network training dynamics.",
+     "https://en.wikipedia.org/wiki/Batch_normalization"
+    ],
+    [
+     "Q175199",
+     "Required to scale activations to a standard size.",
+     "https://medium.com/deep-learning-journal/batch-normalization-the-training-stabilizer-that-changed-deep-learning-f234be911dfe"
+    ]
+   ],
+   "related": [
+    [
+     "Q43744058",
+     "used with",
+     "Employs skip connections to handle initial gradient explosion.",
+     "https://en.wikipedia.org/wiki/Batch_normalization"
+    ],
+    [
+     "Q2061913",
+     "part of",
+     "Batch normalization acts as a regularizer during training.",
+     "https://www.articsledge.com/post/batch-normalization"
+    ],
+    [
+     "Q18358230",
+     "applied in",
+     "Batch normalization helps prevent exploding or vanishing gradients.",
+     "https://en.wikipedia.org/wiki/Batch_normalization"
+    ],
+    [
+     "Q65121812",
+     "used with",
+     "Normalization allows engineers to raise the learning rate.",
+     "https://en.wikipedia.org/wiki/Batch_normalization"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Mean",
+     "foundation"
+    ],
+    [
+     "Standard deviation",
+     "foundation"
+    ],
+    [
+     "Internal covariate shift",
+     "related"
+    ]
+   ]
+  },
+  "Q5591907": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "To understand functional gradient descent and negative gradient step optimization.",
+     "https://www.llms.blog/posts/what-is-gradient-boosting-the-2001-algorithm-that-still-wins-on-tabular-data"
+    ],
+    [
+     "Q1036748",
+     "To understand optimization of arbitrary loss functions and computing gradients.",
+     "https://en.wikipedia.org/wiki/Gradient_boosting"
+    ],
+    [
+     "Q16766476",
+     "To understand fitting weak learners to pseudo-residuals as base models.",
+     "https://en.wikipedia.org/wiki/Gradient_boosting"
+    ],
+    [
+     "Q466303",
+     "To understand the foundational sequential ensemble technique being generalized.",
+     "https://en.wikipedia.org/wiki/Gradient_boosting"
+    ]
+   ],
+   "related": [
+    [
+     "Q245748",
+     "alternative to",
+     "Tree-based ensemble method often outperformed by gradient-boosted trees.",
+     "https://en.wikipedia.org/wiki/Gradient_boosting"
+    ],
+    [
+     "Q23793561",
+     "variant of",
+     "Specific implementation framework of the gradient boosting algorithm.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ]
+   ],
+   "unresolved": [
+    [
+     "AdaBoost",
+     "related"
+    ],
+    [
+     "LightGBM",
+     "related"
+    ]
+   ]
+  },
+  "Q61726893": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Provides the base encoder architecture and attention mechanism.",
+     "https://en.wikipedia.org/wiki/BERT_(language_model)"
+    ],
+    [
+     "Q1152135",
+     "Serves as the initial pre-training mechanism for learning representations.",
+     "https://en.wikipedia.org/wiki/BERT_(language_model)"
+    ],
+    [
+     "Q18395344",
+     "Provides the initial vector representation basis for input tokens.",
+     "https://d2l.ai/slides/tensorflow/chapter_natural-language-processing-pretraining/bert.pdf"
+    ]
+   ],
+   "related": [
+    [
+     "Q95726727",
+     "alternative to",
+     "Unidirectional Transformer language model preceding or contemporaneous with BERT.",
+     "https://en.wikipedia.org/wiki/BERT_(language_model)"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Primary field where BERT downstream tasks are executed.",
+     "https://en.wikipedia.org/wiki/BERT_(language_model)"
+    ]
+   ],
+   "unresolved": [
+    [
+     "ELMo",
+     "related"
+    ],
+    [
+     "RoBERTa",
+     "related"
+    ],
+    [
+     "ELECTRA",
+     "related"
+    ],
+    [
+     "DeBERTa",
+     "related"
+    ]
+   ]
+  },
+  "Q65079156": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides decision-making framework and trial-and-error learning.",
+     "https://en.wikipedia.org/wiki/Deep_reinforcement_learning"
+    ],
+    [
+     "Q197536",
+     "Provides function approximation and feature representation for complex data.",
+     "https://en.wikipedia.org/wiki/Deep_reinforcement_learning"
+    ],
+    [
+     "Q176789",
+     "Serves as foundational theoretical framework for deep reinforcement learning.",
+     "https://madison-proceedings.com/index.php/aetr/article/download/4773/4786"
+    ],
+    [
+     "Q192776",
+     "Approximates value functions and handles high-dimensional state spaces.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q51289900",
+     "variant of",
+     "Approximates Q-values using neural networks for high-dimensional states.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ],
+    [
+     "Q112150238",
+     "variant of",
+     "Core algorithm used for training deep reinforcement learning agents.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ],
+    [
+     "Q334384",
+     "used with",
+     "Combined with reinforcement learning to train neural networks.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ],
+    [
+     "Q170978",
+     "applied in",
+     "Field where deep reinforcement learning is applied.",
+     "https://en.wikipedia.org/wiki/Deep_reinforcement_learning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Value function",
+     "foundation"
+    ],
+    [
+     "Policy optimization",
+     "foundation"
+    ],
+    [
+     "Experience replay",
+     "related"
+    ],
+    [
+     "Advantage actor-critic",
+     "related"
+    ],
+    [
+     "Video game",
+     "related"
+    ],
+    [
+     "Economics",
+     "related"
+    ]
+   ]
+  },
+  "Q6673524": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1457734",
+     "Provides the base architecture that LSTM modifies to handle sequences.",
+     "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    ],
+    [
+     "Q18358230",
+     "Explains the main training issue LSTM was designed to solve.",
+     "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    ]
+   ],
+   "related": [
+    [
+     "Q30642",
+     "applied in",
+     "Utilizes LSTM to model sequences and capture long-range dependencies.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Employs LSTM networks to perform large-scale acoustic sequence modeling.",
+     "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    ],
+    [
+     "Q79798",
+     "applied in",
+     "Uses LSTM to translate and map sequential text data across languages.",
+     "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    ],
+    [
+     "Q176769",
+     "alternative to",
+     "Serves as an alternate method for performing sequence learning tasks.",
+     "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Logistic function",
+     "foundation"
+    ],
+    [
+     "Bidirectional LSTM",
+     "related"
+    ],
+    [
+     "ConvLSTM",
+     "related"
+    ],
+    [
+     "Peephole LSTM",
+     "related"
+    ],
+    [
+     "Time series analysis",
+     "related"
+    ]
+   ]
+  },
+  "Q74253442": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Large teacher and small student models are neural networks.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ],
+    [
+     "Q2539",
+     "Knowledge distillation is a technique in machine learning.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ]
+   ],
+   "related": [
+    [
+     "Q131164003",
+     "alternative to",
+     "Decreases model size without training a new model.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Domain where knowledge distillation is successfully used.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ],
+    [
+     "Q3045304",
+     "applied in",
+     "Task where knowledge distillation has been applied.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ],
+    [
+     "Q107750691",
+     "applied in",
+     "Architecture to which knowledge distillation has been introduced.",
+     "https://en.wikipedia.org/wiki/Knowledge_distillation"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Reverse Knowledge Distillation",
+     "related"
+    ],
+    [
+     "Medical imaging",
+     "related"
+    ],
+    [
+     "DistilBERT",
+     "related"
+    ]
+   ]
+  },
+  "Q7617819": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "Provides the base optimization framework SGD stochastically approximates.",
+     "https://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+    ]
+   ],
+   "related": [
+    [
+     "Q2539",
+     "applied in",
+     "Uses SGD as a key optimization method.",
+     "https://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+    ],
+    [
+     "Q463359",
+     "used with",
+     "Analyzes SGD convergence to global or local minima.",
+     "https://alchetron.com/Stochastic-gradient-descent"
+    ],
+    [
+     "Q1045555",
+     "applied in",
+     "Generates sum-minimization optimization problems.",
+     "https://web.archive.org/web/20160429053241/http://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Differentiable function",
+     "foundation"
+    ],
+    [
+     "Robbins\u2013Monro algorithm",
+     "foundation"
+    ],
+    [
+     "Empirical risk minimization",
+     "related"
+    ],
+    [
+     "Least squares",
+     "related"
+    ],
+    [
+     "M-estimator",
+     "related"
+    ]
+   ]
+  },
+  "Q798503": {
+   "known": true,
+   "foundations": [
+    [
+     "Q207455",
+     "Computes gradients efficiently across multiple neural network layers.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ],
+    [
+     "Q192776",
+     "Provides the multi-layer structure where parameters are optimized.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ],
+    [
+     "Q1036748",
+     "Measures prediction error to guide parameter updates.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ]
+   ],
+   "related": [
+    [
+     "Q1199743",
+     "used with",
+     "Uses computed gradients to adjust network parameters.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ],
+    [
+     "Q7617819",
+     "used with",
+     "Updates parameters in the negative direction of the gradient.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ],
+    [
+     "Q29410287",
+     "used with",
+     "Acts as an optimizer using backpropagation's intermediate gradients.",
+     "https://en.wikipedia.org/wiki/Backpropagation"
+    ],
+    [
+     "Q334384",
+     "applied in",
+     "Serves as a training framework for minimizing network error.",
+     "https://www.academia.edu/Documents/in/Backpropagation_Algorithm?page=last"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Automatic differentiation",
+     "related"
+    ]
+   ]
+  },
+  "Q812530": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "To compute posterior probabilities for class prediction.",
+     "https://en.wikipedia.org/wiki/Naive_Bayes_classifier"
+    ]
+   ],
+   "related": [
+    [
+     "Q1132755",
+     "alternative to",
+     "More advanced probabilistic model for classification tasks.",
+     "https://en.wikipedia.org/wiki/Naive_Bayes_classifier"
+    ],
+    [
+     "Q812540",
+     "variant of",
+     "Naive Bayes is a simple Bayesian network model.",
+     "https://en.wikipedia.org/wiki/Naive_Bayes_classifier"
+    ],
+    [
+     "Q1045555",
+     "used with",
+     "Used for parameter estimation by counting observed occurrences.",
+     "https://en.wikipedia.org/wiki/Naive_Bayes_classifier"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Conditional independence",
+     "foundation"
+    ],
+    [
+     "Prior probability",
+     "foundation"
+    ],
+    [
+     "Gaussian Naive Bayes",
+     "related"
+    ],
+    [
+     "Multinomial Naive Bayes",
+     "related"
+    ]
+   ]
+  },
+  "Q812535": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "Calculates updated posterior probabilities from priors and likelihoods.",
+     "https://en.wikipedia.org/wiki/Bayesian_inference"
+    ],
+    [
+     "Q200726",
+     "Describes unknown parameters and represents prior/posterior uncertainty.",
+     "https://en.wikipedia.org/wiki/Bayesian_inference"
+    ]
+   ],
+   "related": [
+    [
+     "Q2539",
+     "applied in",
+     "Applies Bayesian inference for adaptive learning from data.",
+     "https://inferensys.com/glossary/evaluation-driven-development/a-b-testing-frameworks/bayesian-inference"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Prior probability",
+     "foundation"
+    ],
+    [
+     "Likelihood function",
+     "foundation"
+    ],
+    [
+     "Posterior probability",
+     "related"
+    ],
+    [
+     "Bayesian probability",
+     "related"
+    ],
+    [
+     "Frequentist inference",
+     "related"
+    ],
+    [
+     "A/B testing",
+     "related"
+    ]
+   ]
+  },
+  "Q85810444": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Transformers are deep learning artificial neural network architectures.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q103701642",
+     "Provides the multi-head self-attention mechanisms transformers rely on.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q18395344",
+     "Converts input tokens into numerical vectors within the architecture.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q1457734",
+     "Understanding previous architectures highlights the sequential processing transformers replaced.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q41589189",
+     "Transformers originated from sequence-to-sequence work for machine translation.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ]
+   ],
+   "related": [
+    [
+     "Q116777014",
+     "variant of",
+     "Pre-trained architecture system derived from the original transformer.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q141896396",
+     "part of",
+     "Static or learned signals added to capture token order.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q17084460",
+     "alternative to",
+     "Previous architectural design replaced by self-attention in transformers.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Primary field where transformers are widely adopted.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Domain utilizing transformer adaptations like vision transformers.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ],
+    [
+     "Q79798",
+     "applied in",
+     "Initial target task for which transformers were developed.",
+     "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q97311562": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Forms the computational architecture for encoder and decoder networks.",
+     "https://en.wikipedia.org/wiki/Variational_autoencoder"
+    ],
+    [
+     "Q786435",
+     "Serves as the baseline framework of paired encoder-decoder structures.",
+     "https://en.wikipedia.org/wiki/Variational_autoencoder"
+    ]
+   ],
+   "related": [
+    [
+     "Q1152135",
+     "applied in",
+     "Primary learning domain for discovering underlying data distributions.",
+     "https://en.wikipedia.org/wiki/Variational_autoencoder"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Variational Bayesian methods",
+     "foundation"
+    ],
+    [
+     "Multivariate normal distribution",
+     "foundation"
+    ],
+    [
+     "Reparameterization trick",
+     "related"
+    ],
+    [
+     "Evidence lower bound",
+     "related"
+    ],
+    [
+     "Disentangled representation learning",
+     "related"
+    ],
+    [
+     "Semi-supervised learning",
+     "related"
+    ]
+   ]
+  }
+ },
+ "C": {
+  "Q103701642": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Attention functions as a mechanism within neural network architectures.",
+     "https://www.projektron.de/en/blog/details/attention-in-ai-4094"
+    ]
+   ],
+   "related": [
+    [
+     "Q113364820",
+     "variant of",
+     "Form of attention where tokens attend to the same sequence.",
+     "https://mljourney.com/understanding-attention-mechanism-in-large-language-models-2"
+    ],
+    [
+     "Q85810444",
+     "used with",
+     "Architecture relying on attention mechanisms to process sequential data.",
+     "https://www.projektron.de/en/blog/details/attention-in-ai-4094"
+    ],
+    [
+     "Q115305900",
+     "applied in",
+     "Models driven by attention mechanisms to process text context.",
+     "https://mljourney.com/understanding-attention-mechanism-in-large-language-models-2"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Token embedding",
+     "foundation"
+    ],
+    [
+     "Cross-attention",
+     "related"
+    ]
+   ]
+  },
+  "Q107675654": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Provides the encoder architecture for processing sequences.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q113364820",
+     "Enables learning long-range dependencies between image patches.",
+     "https://tips@builtin.com/articles/vision-transformer"
+    ],
+    [
+     "Q2991667",
+     "Forms feed-forward layers within each transformer encoder layer.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ]
+   ],
+   "related": [
+    [
+     "Q103701642",
+     "part of",
+     "Attends to information across different representation subspaces in parallel.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q141896396",
+     "part of",
+     "Adds spatial structure awareness to input patch vectors.",
+     "https://github.com/Alyssonmach/tf-vision-transformer"
+    ],
+    [
+     "Q121322460",
+     "part of",
+     "Stabilizes learning and normalizes activations between model operations.",
+     "https://www.analyticsvidhya.com/blog/2023/06/vision-transformers-vit-revolutionizing-computer-vision"
+    ],
+    [
+     "Q43744058",
+     "part of",
+     "Adds original layer inputs back after self-attention and MLP.",
+     "https://www.youtube.com/watch?v=HdTcLJTQkcU"
+    ],
+    [
+     "Q17084460",
+     "alternative to",
+     "Matched or exceeded by vision transformers in image tasks.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ],
+    [
+     "Q24901201",
+     "applied in",
+     "Benchmark dataset used for pretraining and transferring vision transformers.",
+     "https://ai.miraheze.org/wiki/Vision_Transformer"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Linear projection",
+     "foundation"
+    ]
+   ]
+  },
+  "Q107750691": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Base class of models GNNs specialize from.",
+     "https://csrc.nist.gov/glossary/term/graph_neural_network"
+    ],
+    [
+     "Q17084460",
+     "Traditional neural network model GNNs improve upon for graphs.",
+     "https://www.ibm.com/us-en/think/topics/graph-neural-network#490107832"
+    ],
+    [
+     "Q1457734",
+     "Sequence model whose non-Euclidean data shortcomings GNNs address.",
+     "https://hitechnectar.com/blogs/graph-neural-networks-gnn-explained-what-they-are-applications-implementation-more"
+    ],
+    [
+     "Q47509047",
+     "Deep learning framework used to construct GNNs.",
+     "https://hitechnectar.com/blogs/graph-neural-networks-gnn-explained-what-they-are-applications-implementation-more"
+    ]
+   ],
+   "related": [
+    [
+     "Q54811238",
+     "variant of",
+     "CNN-derived GNN architecture scaling linearly with edges.",
+     "https://www.ibm.com/us-en/think/topics/graph-neural-network#490107832"
+    ],
+    [
+     "Q786435",
+     "variant of",
+     "Unsupervised GNN variant using GCN encoders for graph reconstruction.",
+     "https://www.ibm.com/us-en/think/topics/graph-neural-network#490107832"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Graph (abstract data type)",
+     "foundation"
+    ],
+    [
+     "Message passing",
+     "foundation"
+    ],
+    [
+     "Permutation invariance",
+     "foundation"
+    ],
+    [
+     "Graph attention network",
+     "related"
+    ],
+    [
+     "Social network analysis",
+     "related"
+    ],
+    [
+     "Cheminformatics",
+     "related"
+    ]
+   ]
+  },
+  "Q112150238": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides the overall context of training agents via rewards.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/reinforcement-learning-for-robotics/proximal-policy-optimization-ppo"
+    ],
+    [
+     "Q113840014",
+     "PPO directly optimizes a parameterized policy function.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/reinforcement-learning-for-robotics/proximal-policy-optimization-ppo"
+    ]
+   ],
+   "related": [
+    [
+     "Q170978",
+     "applied in",
+     "Serves as an application area for PPO control tasks.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/reinforcement-learning-for-robotics/proximal-policy-optimization-ppo"
+    ],
+    [
+     "Q63788448",
+     "part of",
+     "PPO is a type of model-free reinforcement learning algorithm.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/reinforcement-learning-for-robotics/proximal-policy-optimization-ppo"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Linear-quadratic regulator",
+     "related"
+    ]
+   ]
+  },
+  "Q1132755": {
+   "known": true,
+   "foundations": [
+    [
+     "Q391371",
+     "Logistic function acts as its natural parameter.",
+     "https://en.wikipedia.org/wiki/Binary_logit_model"
+    ]
+   ],
+   "related": [
+    [
+     "Q17005494",
+     "applied in",
+     "Task where logistic regression provides output probabilities.",
+     "https://aiwiki.ai/wiki/logistic_regression"
+    ],
+    [
+     "Q334384",
+     "applied in",
+     "Machine learning setting where model is used.",
+     "https://aiwiki.ai/wiki/logistic_regression"
+    ],
+    [
+     "Q208042",
+     "applied in",
+     "Field that estimates logistic model coefficients.",
+     "https://handwiki.org/wiki/Logistic_regression"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Linear combination",
+     "foundation"
+    ],
+    [
+     "Log-odds",
+     "foundation"
+    ],
+    [
+     "Probability",
+     "foundation"
+    ],
+    [
+     "Logistic function",
+     "related"
+    ],
+    [
+     "Odds ratio",
+     "related"
+    ]
+   ]
+  },
+  "Q114617315": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Models the step-by-step reverse transformation from random noise.",
+     "https://arxiv.org/html/2403.15766v1"
+    ],
+    [
+     "Q55636383",
+     "Acts as the backbone neural network predicting added noise.",
+     "https://www.slideshare.net/slideshow/efficient-diffusion-models-a-survey-deep-learning-short-story-assignment/287487936"
+    ],
+    [
+     "Q85810444",
+     "Serves as an alternative backbone for noise prediction.",
+     "https://www.slideshare.net/slideshow/efficient-diffusion-models-a-survey-deep-learning-short-story-assignment/287487936"
+    ],
+    [
+     "Q97311562",
+     "Compresses input images into latent space for latent diffusion.",
+     "https://www.slideshare.net/slideshow/efficient-diffusion-models-a-survey-deep-learning-short-story-assignment/287487936"
+    ]
+   ],
+   "related": [
+    [
+     "Q25104379",
+     "alternative to",
+     "Generates data samples using implicit probabilities via min-max training.",
+     "https://bimsa.net/doc/notes/51408.pdf?id=0.9193419306538999"
+    ],
+    [
+     "Q799897",
+     "applied in",
+     "Combines base classifiers generated using neural network parameter diffusion.",
+     "https://arxiv.org/html/2403.15766v1"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Gaussian noise",
+     "foundation"
+    ],
+    [
+     "Autoregressive model",
+     "related"
+    ]
+   ]
+  },
+  "Q115305900": {
+   "known": true,
+   "foundations": [
+    [
+     "Q11660",
+     "Broader field of AI systems and language models.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ],
+    [
+     "Q2539",
+     "Training models to learn patterns from text data.",
+     "https://www.daytona.io/definitions/l/llm-large-language-model"
+    ],
+    [
+     "Q192776",
+     "Base network structure underlying language models.",
+     "https://www.daytona.io/definitions/l/llm-large-language-model"
+    ],
+    [
+     "Q85810444",
+     "Neural architecture enabling simultaneous sentence pattern analysis.",
+     "https://www.daytona.io/definitions/l/llm-large-language-model"
+    ]
+   ],
+   "related": [
+    [
+     "Q115564437",
+     "applied in",
+     "Conversational assistant tool powered by large language models.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ],
+    [
+     "Q118876059",
+     "applied in",
+     "AI assistant powered by large language models.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ],
+    [
+     "Q123688361",
+     "applied in",
+     "AI tool powered by large language models.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ],
+    [
+     "Q116894231",
+     "variant of",
+     "Specific large language model powered system.",
+     "https://writesonic.com/blog/what-are-large-language-models-llms"
+    ]
+   ],
+   "unresolved": [
+    [
+     "GitHub Copilot",
+     "related"
+    ]
+   ]
+  },
+  "Q115570683": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Core optimization paradigm that refines model parameters using rewards.",
+     "https://dextralabs.com/blog/rlhf-for-llms?ekit-blog-posts-paged=40"
+    ],
+    [
+     "Q115305900",
+     "Base system generating text outputs evaluated by human annotators.",
+     "https://dextralabs.com/blog/rlhf-for-llms?ekit-blog-posts-paged=40"
+    ]
+   ],
+   "related": [
+    [
+     "Q112150238",
+     "used with",
+     "Algorithm adjusting language model parameters to maximize reward scores.",
+     "https://dextralabs.com/blog/rlhf-for-llms?ekit-blog-posts-paged=40"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Supervised fine-tuning",
+     "foundation"
+    ],
+    [
+     "Reward model",
+     "related"
+    ]
+   ]
+  },
+  "Q116777014": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Provides the base architecture for processing and generating text.",
+     "https://www.ailoitte.com/topics/what-is-gpt"
+    ],
+    [
+     "Q197536",
+     "Serves as the underlying machine learning approach for transformers.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q77562367",
+     "Used during the initial pre-training phase on unlabeled datasets.",
+     "https://www.nyongesasande.com/generative-pre-trained-transformer"
+    ]
+   ],
+   "related": [
+    [
+     "Q115305900",
+     "part of",
+     "Categorizes the specific model class GPT belongs to.",
+     "https://www.ailoitte.com/topics/what-is-gpt"
+    ],
+    [
+     "Q117246174",
+     "applied in",
+     "Powers AI chatbots and novel content creation tools.",
+     "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+    ],
+    [
+     "Q112702082",
+     "part of",
+     "Describes GPT's role as a broad base for applications.",
+     "https://www.miquido.com/ai-glossary/generative-pre-trained-transformer-meaning"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Enables translation, summarization, and question answering tasks.",
+     "https://www.ailoitte.com/topics/what-is-gpt"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Attention Is All You Need",
+     "foundation"
+    ]
+   ]
+  },
+  "Q117286419": {
+   "known": true,
+   "foundations": [
+    [
+     "Q334384",
+     "Requires annotated or task-specific datasets for adaptation.",
+     "https://schneppat.com/gpt-training-fine-tuning-process.html"
+    ],
+    [
+     "Q1199743",
+     "Used as the technique to adjust weights during retraining.",
+     "https://www.bakedwith.com/en/glossar/fine-tuning"
+    ],
+    [
+     "Q28374376",
+     "Requires adjusting parameters like learning rate and batch size.",
+     "https://schneppat.com/gpt-training-fine-tuning-process.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q6027324",
+     "variant of",
+     "Fine-tuning is a specific form of transfer learning.",
+     "https://www.truefoundry.com/glossary/what-is-fine-tuning"
+    ],
+    [
+     "Q331309",
+     "used with",
+     "Hyperparameters are adjusted during fine-tuning to prevent overfitting.",
+     "https://www.bakedwith.com/en/glossar/fine-tuning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Pre-trained model",
+     "foundation"
+    ]
+   ]
+  },
+  "Q117322965": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "ICL is an emergent technique used with pre-trained LLMs.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q108941486",
+     "ICL formats instructions and examples within a natural language prompt.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q125619872",
+     "Temporary learning occurs exclusively within the prompt's context window.",
+     "https://www.alexanderthamm.com/en/blog/an-introduction-to-in-context-learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q110797734",
+     "variant of",
+     "Used synonymously with in-context learning via task demonstrations.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q135305651",
+     "variant of",
+     "Uses few-shot examples to output reasoning before answering questions.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ],
+    [
+     "Q117286419",
+     "alternative to",
+     "Adapts models to new tasks without updating underlying parameters.",
+     "http://library.eshikshya.org/kiwix/content/wikipedia_en_all_maxi_2023-05/A/Few-shot_learning_(natural_language_processing)"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q1199743": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1036748",
+     "Quantifies the error or score to be minimized.",
+     "https://www.kaggle.com/discussions/getting-started/518602"
+    ],
+    [
+     "Q29175",
+     "Provides the gradient required to guide parameter updates.",
+     "https://www.kaggle.com/discussions/getting-started/518602"
+    ]
+   ],
+   "related": [
+    [
+     "Q65121812",
+     "used with",
+     "Hyperparameter that controls step size during optimization updates.",
+     "https://www.kaggle.com/discussions/getting-started/518602"
+    ],
+    [
+     "Q7617819",
+     "variant of",
+     "Computes gradients using a single random training example.",
+     "https://www.kaggle.com/discussions/getting-started/518602"
+    ],
+    [
+     "Q29410287",
+     "variant of",
+     "Adaptive optimizer combining first and second moment estimates.",
+     "https://api@github.com/mahendranandi/Optimization-Algorithm"
+    ],
+    [
+     "Q10861030",
+     "applied in",
+     "Model that uses gradient descent to find optimal parameters.",
+     "https://www.analyticsvidhya.com/blog/2020/10/how-does-the-gradient-descent-algorithm-work-in-machine-learning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Convex function",
+     "foundation"
+    ],
+    [
+     "Mini-batch gradient descent",
+     "related"
+    ],
+    [
+     "Momentum (machine learning)",
+     "related"
+    ]
+   ]
+  },
+  "Q121362277": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Provides pre-trained generative model grounded by RAG.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q816826",
+     "Fetches external documents to augment the prompt.",
+     "https://www.infoworld.com/article/2335814/what-is-retrieval-augmented-generation-more-accurate-and-reliable-llms.html"
+    ],
+    [
+     "Q118396004",
+     "Indexes and searches external knowledge sources efficiently.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q108941486",
+     "Combines retrieved text with user query for generation.",
+     "https://www.infoworld.com/article/2335814/what-is-retrieval-augmented-generation-more-accurate-and-reliable-llms.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q117246174",
+     "applied in",
+     "Improves generative AI accuracy and relevance.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q117286419",
+     "alternative to",
+     "Cheaper way to adapt models without retraining.",
+     "https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation?dyn_redirect=zh-hant_en"
+    ],
+    [
+     "Q116197048",
+     "used with",
+     "RAG reduces hallucinations by grounding responses.",
+     "https://github.com/resources/articles/ai/software-development-with-retrieval-augmentation-generation-rag"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q124169113": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Processes text input inside the text encoder.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q107675654",
+     "Serves as an image encoder option for extracting visual features.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q43744058",
+     "Serves as an image encoder option for feature extraction.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ],
+    [
+     "Q1784941",
+     "Measures alignment between image and text embeddings.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ]
+   ],
+   "related": [
+    [
+     "Q96416030",
+     "used with",
+     "Enables classification into novel categories without task-specific fine-tuning.",
+     "https://inferensys.com/glossary/embodied-intelligence-systems/egocentric-perception-and-vision/contrastive-language-image-pre-training-clip"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Cross-entropy loss",
+     "foundation"
+    ],
+    [
+     "Vision-language model",
+     "related"
+    ],
+    [
+     "Florence-2",
+     "related"
+    ],
+    [
+     "PaliGemma",
+     "related"
+    ]
+   ]
+  },
+  "Q130145067": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Base pretrained models adapted using low-rank decomposition matrices.",
+     "https://www.signalpop.com/2024/01/28/understanding-llm-fine-tuning-with-low-rank-adaptation-lora"
+    ],
+    [
+     "Q85810444",
+     "Architecture whose attention and linear layers are modified by LoRA.",
+     "https://www.signalpop.com/2024/01/28/understanding-llm-fine-tuning-with-low-rank-adaptation-lora"
+    ],
+    [
+     "Q117286419",
+     "Training process optimized by updating low-rank adapter matrices.",
+     "https://www.signalpop.com/2024/01/28/understanding-llm-fine-tuning-with-low-rank-adaptation-lora"
+    ]
+   ],
+   "related": [
+    [
+     "Q135306075",
+     "variant of",
+     "Broader category of fine-tuning techniques that LoRA belongs to.",
+     "https://epicneuralai.substack.com/p/low-rank-adaptation-lora-technical"
+    ],
+    [
+     "Q121362277",
+     "alternative to",
+     "Alternative approach suited for updating factual knowledge rather than style.",
+     "https://www.turingpost.com/p/lora"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Rank (linear algebra)",
+     "foundation"
+    ],
+    [
+     "Full fine-tuning",
+     "related"
+    ]
+   ]
+  },
+  "Q139963345": {
+   "known": true,
+   "foundations": [
+    [
+     "Q115305900",
+     "Provides the target model evaluated during speculative decoding verification.",
+     "https://en.wikipedia.org/wiki/Speculative_decoding"
+    ],
+    [
+     "Q85810444",
+     "Serves as the model architecture used in speculative decoding.",
+     "https://aiwiki.ai/wiki/speculative_decoding/raw"
+    ]
+   ],
+   "related": [
+    [
+     "Q2164465",
+     "variant of",
+     "CPU architectural concept from which speculative decoding draws its name.",
+     "https://en.wikipedia.org/wiki/Speculative_decoding"
+    ],
+    [
+     "Q74253442",
+     "used with",
+     "Technique associated with speculative decoding draft models.",
+     "https://aiwiki.ai/wiki/speculative_decoding/raw"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Autoregressive model",
+     "foundation"
+    ],
+    [
+     "Rejection sampling",
+     "foundation"
+    ],
+    [
+     "Inference",
+     "foundation"
+    ],
+    [
+     "KV cache",
+     "foundation"
+    ]
+   ]
+  },
+  "Q1457734": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Serves as the overarching class of neural networks.",
+     "https://static.hlt.bme.hu/semantics/external/pages/m%C3%A9ly_tanul%C3%A1s/en.wikipedia.org/wiki/Recurrent_neural_networks.html"
+    ],
+    [
+     "Q5441227",
+     "Provides contrast to networks with internal state memory.",
+     "https://static.hlt.bme.hu/semantics/external/pages/m%C3%A9ly_tanul%C3%A1s/en.wikipedia.org/wiki/Recurrent_neural_networks.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q189436",
+     "applied in",
+     "Processes speech sequence data effectively.",
+     "https://serp.co/posts/recurrent-neural-network"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Processes natural language sequence data.",
+     "https://serp.co/posts/recurrent-neural-network"
+    ],
+    [
+     "Q17084460",
+     "used with",
+     "Paired with RNNs in sequence and spatial modeling.",
+     "https://www.cs.cmu.edu/~epxing/Class/10708-17/notes-17/10708-scribe-lecture20.pdf"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Directed graph",
+     "foundation"
+    ],
+    [
+     "Handwriting recognition",
+     "related"
+    ]
+   ]
+  },
+  "Q1685498": {
+   "known": true,
+   "foundations": [
+    [
+     "Q200726",
+     "Represents the true and predicted distributions",
+     "https://parasdahal.com/notes/cross%2Bentropy"
+    ],
+    [
+     "Q200125",
+     "Calculates the average message length per datum",
+     "https://nimasarang.com/blog/2024-08-24-information-theory"
+    ]
+   ],
+   "related": [
+    [
+     "Q204570",
+     "part of",
+     "Equals cross entropy when distributions p and q match",
+     "https://parasdahal.com/notes/cross%2Bentropy"
+    ],
+    [
+     "Q255166",
+     "part of",
+     "Added to entropy to equal cross entropy",
+     "https://parasdahal.com/notes/cross%2Bentropy"
+    ],
+    [
+     "Q2539",
+     "applied in",
+     "Evaluates predictions by comparing model guesses to true probabilities",
+     "https://nimasarang.com/blog/2024-08-24-information-theory"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q17084460": {
+   "known": true,
+   "foundations": [
+    [
+     "Q5441227",
+     "CNNs are a specialized feed-forward neural network type.",
+     "https://www.linkedin.com/posts/analytics-edge-llc_ai-artificialintelligence-education-activity-7373696511752192001-_927"
+    ],
+    [
+     "Q192776",
+     "CNNs are a type of artificial neural network.",
+     "https://handwiki.org/wiki/Convolutional_neural_network"
+    ],
+    [
+     "Q798503",
+     "Used in earlier neural networks where gradient issues occur.",
+     "https://www.linkedin.com/posts/tscottclendaniel_%F0%9D%97%9C%F0%9D%97%BB%F0%9D%98%81%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%B1%F0%9D%98%82%F0%9D%97%B0%F0%9D%98%81%F0%9D%97%B6%F0%9D%97%BC%F0%9D%97%BB-%F0%9D%98%81%F0%9D%97%BC-%F0%9D%97%96%F0%9D%97%BC-activity-7272127976895397890-ZiL9"
+    ]
+   ],
+   "related": [
+    [
+     "Q197536",
+     "applied in",
+     "CNNs are a prominent deep learning network type.",
+     "https://www.linkedin.com/posts/analytics-edge-llc_ai-artificialintelligence-education-activity-7373696511752192001-_927"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "CNNs serve as the standard approach for computer vision.",
+     "https://www.linkedin.com/posts/tscottclendaniel_%F0%9D%97%9C%F0%9D%97%BB%F0%9D%98%81%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%B1%F0%9D%98%82%F0%9D%97%B0%F0%9D%98%81%F0%9D%97%B6%F0%9D%97%BC%F0%9D%97%BB-%F0%9D%98%81%F0%9D%97%BC-%F0%9D%97%96%F0%9D%97%BC-activity-7272127976895397890-ZiL9"
+    ],
+    [
+     "Q85810444",
+     "alternative to",
+     "Transformers have recently replaced CNNs in some applications.",
+     "https://www.linkedin.com/posts/tscottclendaniel_%F0%9D%97%9C%F0%9D%97%BB%F0%9D%98%81%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%B1%F0%9D%98%82%F0%9D%97%B0%F0%9D%98%81%F0%9D%97%B6%F0%9D%97%BC%F0%9D%97%BB-%F0%9D%98%81%F0%9D%97%BC-%F0%9D%97%96%F0%9D%97%BC-activity-7272127976895397890-ZiL9"
+    ],
+    [
+     "Q554950",
+     "applied in",
+     "CNNs are applied in constructing recommender systems.",
+     "https://www.linkedin.com/posts/tscottclendaniel_%F0%9D%97%9C%F0%9D%97%BB%F0%9D%98%81%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%B1%F0%9D%98%82%F0%9D%97%B0%F0%9D%98%81%F0%9D%97%B6%F0%9D%97%BC%F0%9D%97%BB-%F0%9D%98%81%F0%9D%97%BC-%F0%9D%97%96%F0%9D%97%BC-activity-7272127976895397890-ZiL9"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Image processing",
+     "related"
+    ],
+    [
+     "Deconvolutional neural network",
+     "related"
+    ]
+   ]
+  },
+  "Q176769": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "HMMs augment Markov chains with hidden states and observations.",
+     "https://builtin.com/articles/hidden-markov-model"
+    ],
+    [
+     "Q5862903",
+     "HMMs rely on probability theory for parameter definitions.",
+     "https://www.wikiprompt.org/wiki/hidden-markov-model"
+    ]
+   ],
+   "related": [
+    [
+     "Q189436",
+     "applied in",
+     "HMMs model data sequences in speech recognition.",
+     "https://medium.com/@yxinli92/hidden-markov-model-clearly-explained-07ece8c7d7b8"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Stochastic process",
+     "foundation"
+    ],
+    [
+     "Markov model",
+     "related"
+    ],
+    [
+     "Bioinformatics",
+     "related"
+    ],
+    [
+     "Finance",
+     "related"
+    ]
+   ]
+  },
+  "Q176789": {
+   "known": true,
+   "foundations": [
+    [
+     "Q176645",
+     "Assumes current state contains all relevant past information.",
+     "https://in.indeed.com/hire/c/info/markov-decision-process"
+    ],
+    [
+     "Q380679",
+     "Provides recursive solution methods for solving MDPs.",
+     "https://note.com/tad_shimizu/n/n129cdf67fcd0?hl=en"
+    ],
+    [
+     "Q5862903",
+     "Necessary for understanding probabilistic state transitions and random outcomes.",
+     "https://metricgate.com/docs/markov-decision-process"
+    ],
+    [
+     "Q200125",
+     "Required to compute expected discounted cumulative rewards across states.",
+     "https://metricgate.com/docs/markov-decision-process"
+    ]
+   ],
+   "related": [
+    [
+     "Q2664563",
+     "used with",
+     "Estimates state-action values to learn optimal action selection.",
+     "https://in.indeed.com/hire/c/info/markov-decision-process"
+    ],
+    [
+     "Q830687",
+     "applied in",
+     "Learns optimal MDP policies directly through environment interaction.",
+     "https://in.indeed.com/hire/c/info/markov-decision-process"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Bellman equation",
+     "related"
+    ],
+    [
+     "Value iteration",
+     "related"
+    ],
+    [
+     "Policy iteration",
+     "related"
+    ],
+    [
+     "Linear programming",
+     "related"
+    ],
+    [
+     "State-value function",
+     "related"
+    ],
+    [
+     "Action-value function",
+     "related"
+    ]
+   ]
+  },
+  "Q18395344": {
+   "known": true,
+   "foundations": [
+    [
+     "Q125977",
+     "Words are mapped into continuous vector spaces.",
+     "https://www.geeksforgeeks.org/word-embeddings-in-nlp"
+    ],
+    [
+     "Q30642",
+     "Word embeddings serve as input for NLP models.",
+     "https://www.geeksforgeeks.org/word-embeddings-in-nlp"
+    ]
+   ],
+   "related": [
+    [
+     "Q22673982",
+     "variant of",
+     "Popular neural network approach for generating word embeddings.",
+     "https://www.geeksforgeeks.org/word-embeddings-in-nlp"
+    ],
+    [
+     "Q22826110",
+     "variant of",
+     "Popular model for generating word embeddings.",
+     "https://www.slideshare.net/slideshow/word-embedding-248166814/248166814"
+    ],
+    [
+     "Q3460803",
+     "part of",
+     "Continuous bag-of-words (CBOW) is an embedding architecture.",
+     "https://www.geeksforgeeks.org/word-embeddings-in-nlp"
+    ],
+    [
+     "Q16000077",
+     "used with",
+     "Technique used to generate word embeddings.",
+     "https://www.slideshare.net/slideshow/word-embedding-248166814/248166814"
+    ],
+    [
+     "Q3621696",
+     "applied in",
+     "Word embedding is a language modeling technique.",
+     "https://static.hlt.bme.hu/semantics/external/pages/deep_learning/en.wikipedia.org/wiki/Word_embedding.html"
+    ]
+   ],
+   "unresolved": [
+    [
+     "One-hot",
+     "foundation"
+    ]
+   ]
+  },
+  "Q192776": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Provides the broader framework for training computational models.",
+     "https://www.ituonline.com/blogs/understanding-artificial-neural-networks-in-machine-learning"
+    ],
+    [
+     "Q177058",
+     "Serves as the basic connected node within the network.",
+     "https://handwiki.org/wiki/Artificial_neural_network"
+    ]
+   ],
+   "related": [
+    [
+     "Q172491",
+     "applied in",
+     "Uses neural network models to extract patterns from data.",
+     "https://handwiki.org/wiki/Artificial_neural_network"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Utilizes neural networks to process and analyze text.",
+     "https://www.ituonline.com/blogs/understanding-artificial-neural-networks-in-machine-learning"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Employs neural networks to perform image recognition tasks.",
+     "https://www.ituonline.com/blogs/understanding-artificial-neural-networks-in-machine-learning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Biological neural network",
+     "related"
+    ]
+   ]
+  },
+  "Q197536": {
+   "known": true,
+   "foundations": [
+    [
+     "Q11660",
+     "Deep learning is a subset of artificial intelligence.",
+     "https://press.asus.com/blog/what-is-deep-learning-pattern-recognition"
+    ],
+    [
+     "Q2539",
+     "Deep learning is a specialized subset of machine learning.",
+     "https://press.asus.com/blog/what-is-deep-learning-pattern-recognition"
+    ],
+    [
+     "Q192776",
+     "Deep learning relies on neural networks to learn patterns.",
+     "https://press.asus.com/blog/what-is-deep-learning-pattern-recognition"
+    ]
+   ],
+   "related": [
+    [
+     "Q22245680",
+     "alternative to",
+     "Deep learning automatically learns features without traditional feature engineering.",
+     "https://www.alexanderthamm.com/en/blog/deep-learning"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Deep learning powers natural language processing tasks and language translation.",
+     "https://www.alexanderthamm.com/en/blog/deep-learning"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Deep learning handles image processing, image recognition, and vision.",
+     "https://www.alexanderthamm.com/en/blog/deep-learning"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "Deep learning processes audio for speech recognition and voice assistants.",
+     "https://www.articsledge.com/post/what-is-deep-learning-everything-you-must-know-from-basics-to-breakthroughs"
+    ],
+    [
+     "Q117246174",
+     "applied in",
+     "Deep learning serves as a core technology behind generative AI.",
+     "https://www.youtube.com/watch?v=Dd07dwkr-rE"
+    ],
+    [
+     "Q554950",
+     "applied in",
+     "Deep learning powers modern recommendation systems.",
+     "https://www.youtube.com/watch?v=Dd07dwkr-rE"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Autonomous vehicle",
+     "related"
+    ]
+   ]
+  },
+  "Q198099": {
+   "known": true,
+   "foundations": [],
+   "related": [],
+   "unresolved": [
+    [
+     "Analog-to-digital converter",
+     "foundation"
+    ],
+    [
+     "Rounding",
+     "foundation"
+    ],
+    [
+     "Truncation",
+     "foundation"
+    ],
+    [
+     "Quantization error",
+     "related"
+    ],
+    [
+     "Post-training quantization",
+     "related"
+    ],
+    [
+     "Quantization-aware training",
+     "related"
+    ],
+    [
+     "Vector quantization",
+     "related"
+    ],
+    [
+     "Bit depth",
+     "related"
+    ],
+    [
+     "Dynamic range",
+     "related"
+    ],
+    [
+     "Digital signal processing",
+     "related"
+    ],
+    [
+     "Continuous function",
+     "foundation"
+    ],
+    [
+     "Countable set",
+     "foundation"
+    ],
+    [
+     "Analog-to-digital converter",
+     "related"
+    ],
+    [
+     "Rounding",
+     "related"
+    ],
+    [
+     "Truncation",
+     "related"
+    ]
+   ]
+  },
+  "Q22673982": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the shallow two-layer network architecture used in Word2vec.",
+     "https://klu.ai/glossary/word2vec"
+    ],
+    [
+     "Q30642",
+     "Establishes the field and context for learning word representations.",
+     "https://www.dremio.com/wiki/word2vec"
+    ],
+    [
+     "Q3460803",
+     "Underlies the context prediction assumptions used in CBOW architecture.",
+     "https://static.hlt.bme.hu/semantics/external/pages/deep_learning/en.wikipedia.org/wiki/Word2vec.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q18395344",
+     "part of",
+     "Word2vec produces word embeddings as vector representations of words.",
+     "https://klu.ai/glossary/word2vec"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Continuous Bag-of-Words",
+     "related"
+    ],
+    [
+     "Skip-gram",
+     "related"
+    ]
+   ]
+  },
+  "Q245748": {
+   "known": true,
+   "foundations": [
+    [
+     "Q799897",
+     "Creates dataset subsets by sampling with replacement to train trees.",
+     "https://datasciencedojo.com/blog/random-forest-algorithm"
+    ]
+   ],
+   "related": [
+    [
+     "Q2539",
+     "applied in",
+     "Random forest operates as a machine learning tool and algorithm.",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC5945019"
+    ],
+    [
+     "Q622825",
+     "applied in",
+     "Used to cluster data points into functional groups.",
+     "https://simple.wikipedia.org/wiki/Random_forest"
+    ],
+    [
+     "Q331309",
+     "used with",
+     "Ensemble randomness prevents models from overfitting dataset samples.",
+     "https://www.spotfire.com/glossary/what-is-a-random-forest"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Decision tree",
+     "foundation"
+    ],
+    [
+     "Decision tree",
+     "related"
+    ]
+   ]
+  },
+  "Q25104379": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "GANs consist of two competing neural networks.",
+     "https://compart.uni-bremen.de/content/4-teaching/0-summer-2019/1-neural-networks-all-that/3-material/gan_02wikipedia.pdf"
+    ],
+    [
+     "Q2539",
+     "GANs are a class of machine learning frameworks.",
+     "https://compart.uni-bremen.de/content/4-teaching/0-summer-2019/1-neural-networks-all-that/3-material/gan_02wikipedia.pdf"
+    ],
+    [
+     "Q1152135",
+     "GANs are frameworks designed for unsupervised learning.",
+     "https://www.lyzr.ai/glossaries/generative-adversarial-network#addtoany"
+    ],
+    [
+     "Q17005494",
+     "Discriminator performs binary classification distinguishing real from fake.",
+     "https://www.artificial-intelligence.blog/terminology/generative-adversarial-network"
+    ]
+   ],
+   "related": [
+    [
+     "Q751319",
+     "used with",
+     "Optimization process used during simultaneous network training.",
+     "https://www.artificial-intelligence.blog/terminology/generative-adversarial-network"
+    ],
+    [
+     "Q97311562",
+     "alternative to",
+     "Probabilistic model alternative for data generation.",
+     "https://www.lyzr.ai/glossaries/generative-adversarial-network#addtoany"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Game theory",
+     "foundation"
+    ],
+    [
+     "Zero-sum game",
+     "foundation"
+    ],
+    [
+     "Generator (GAN)",
+     "related"
+    ],
+    [
+     "Discriminator (GAN)",
+     "related"
+    ],
+    [
+     "Mode collapse",
+     "related"
+    ]
+   ]
+  },
+  "Q25339462": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Base architecture where dropout is applied.",
+     "https://grokipedia.com/page/Dropout_neural_networks"
+    ],
+    [
+     "Q331309",
+     "The primary problem dropout is designed to mitigate.",
+     "https://grokipedia.com/page/Dropout_neural_networks"
+    ],
+    [
+     "Q2061913",
+     "General category of techniques to prevent overfitting.",
+     "https://grokipedia.com/page/Dropout_neural_networks"
+    ],
+    [
+     "Q798503",
+     "Pass during training where gradient updates occur.",
+     "https://schneppat.com/dropout.html"
+    ]
+   ],
+   "related": [],
+   "unresolved": [
+    [
+     "Weight decay",
+     "related"
+    ],
+    [
+     "Ensemble averaging",
+     "related"
+    ]
+   ]
+  },
+  "Q255166": {
+   "known": true,
+   "foundations": [
+    [
+     "Q200726",
+     "KL divergence measures how one probability distribution differs from another.",
+     "https://narrativegoldmine.com/notes/pages/Kullback-Leibler-Divergence"
+    ],
+    [
+     "Q200125",
+     "KL divergence is defined as an expectation under the first distribution.",
+     "https://narrativegoldmine.com/notes/pages/Kullback-Leibler-Divergence"
+    ]
+   ],
+   "related": [
+    [
+     "Q1685498",
+     "used with",
+     "KL divergence equals cross-entropy minus entropy.",
+     "https://alchetron.com/Kullback%E2%80%93Leibler-divergence"
+    ],
+    [
+     "Q204570",
+     "used with",
+     "KL divergence subtracts entropy from cross-entropy.",
+     "https://alchetron.com/Kullback%E2%80%93Leibler-divergence"
+    ],
+    [
+     "Q115570683",
+     "applied in",
+     "Uses KL divergence as a regularization penalty against reference policies.",
+     "https://livebook.manning.com/learn/concepts/kl-divergence--math-concept/reinforcement-learning-from-human-feedback"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Information theory",
+     "foundation"
+    ],
+    [
+     "Probability density function",
+     "foundation"
+    ],
+    [
+     "Absolute continuity",
+     "foundation"
+    ],
+    [
+     "Relative entropy",
+     "related"
+    ],
+    [
+     "Gibbs' inequality",
+     "related"
+    ],
+    [
+     "Large deviations theory",
+     "related"
+    ],
+    [
+     "Youden's J statistic",
+     "related"
+    ],
+    [
+     "Logarithm",
+     "foundation"
+    ],
+    [
+     "Integral",
+     "foundation"
+    ]
+   ]
+  },
+  "Q2664563": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides the overall learning framework via environmental interaction.",
+     "https://www.emergentmind.com/topics/model-free-q-learning-algorithm"
+    ],
+    [
+     "Q176789",
+     "Defines the decision environment where policies are learned.",
+     "https://iqcode.com/q/3972"
+    ]
+   ],
+   "related": [
+    [
+     "Q170978",
+     "applied in",
+     "Serves as an application domain for autonomous control.",
+     "https://iqcode.com/q/3972"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Bellman equation",
+     "foundation"
+    ],
+    [
+     "Action-value function",
+     "related"
+    ],
+    [
+     "SARSA",
+     "related"
+    ],
+    [
+     "Epsilon-greedy strategy",
+     "related"
+    ],
+    [
+     "Autonomous driving",
+     "related"
+    ]
+   ]
+  },
+  "Q282453": {
+   "known": true,
+   "foundations": [
+    [
+     "Q334384",
+     "SVMs belong to supervised statistical learning algorithms.",
+     "https://www.sciencedirect.com/science/article/abs/pii/S003132031830061X"
+    ]
+   ],
+   "related": [
+    [
+     "Q620622",
+     "part of",
+     "Transforms non-linear data into higher-dimensional spaces.",
+     "https://www.articsledge.com/post/support-vector-machines-svms"
+    ],
+    [
+     "Q2679145",
+     "part of",
+     "Serves as a fast algorithm for training SVMs.",
+     "https://www.microsoft.com/en-us/research/project/support-vector-machines"
+    ],
+    [
+     "Q192776",
+     "used with",
+     "Combined with SVMs to form enhanced hybrid models.",
+     "https://mmcalumni.ca/blog/artificial-neural-network-support-vector-utilizing-the-power-of-machine-learning-algorithms-for-enhanced-data-analysis"
+    ],
+    [
+     "Q812530",
+     "alternative to",
+     "Commonly used alternative model for text classification tasks.",
+     "https://www.ibm.com/us-en/think/topics/support-vector-machine#1840295164"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Vapnik\u2013Chervonenkis theory",
+     "foundation"
+    ],
+    [
+     "Decision tree",
+     "related"
+    ]
+   ]
+  },
+  "Q2873": {
+   "known": true,
+   "foundations": [
+    [
+     "Q175199",
+     "Understanding how data spread is maximized per component.",
+     "https://www.definitions.net/definition/principal+component+analysis"
+    ],
+    [
+     "Q190524",
+     "Calculating component scores and variance values.",
+     "https://dev.to/landisaac1/how-principal-component-analysis-compresses-correlated-variables-4o13"
+    ]
+   ],
+   "related": [
+    [
+     "Q16000077",
+     "part of",
+     "Reducing original variables into a smaller set.",
+     "https://methods.sagepub.com/book/mono/preview/principal-components-analysis.pdf"
+    ],
+    [
+     "Q622825",
+     "applied in",
+     "Using principal component scores as input.",
+     "https://dev.to/landisaac1/how-principal-component-analysis-compresses-correlated-variables-4o13"
+    ],
+    [
+     "Q11660",
+     "applied in",
+     "Utilizing PCA techniques within AI applications.",
+     "https://www.ijert.org/usage-of-principal-component-analysis-pca-in-ai-applications"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Correlation",
+     "foundation"
+    ],
+    [
+     "Orthogonal transformation",
+     "foundation"
+    ],
+    [
+     "Linear combination",
+     "foundation"
+    ],
+    [
+     "Multivariate normal distribution",
+     "related"
+    ]
+   ]
+  },
+  "Q29410287": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "Computes gradients to update model parameters during optimization.",
+     "https://apxml.com/zh/courses/optimization-techniques-ml/chapter-3-adaptive-learning-rate-algorithms/adam-optimizer"
+    ],
+    [
+     "Q7617819",
+     "Uses mini-batches of training data for optimization updates.",
+     "https://www.byteplus.com/en/what-is/adam-optimizer"
+    ]
+   ],
+   "related": [
+    [
+     "Q192776",
+     "applied in",
+     "Adam is used to train machine learning neural networks.",
+     "https://codingnomads.com/pytorch-adam-optimizer"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Momentum (machine learning)",
+     "related"
+    ],
+    [
+     "RMSprop",
+     "related"
+    ]
+   ]
+  },
+  "Q2991667": {
+   "known": true,
+   "foundations": [
+    [
+     "Q5441227",
+     "MLPs are a class of feedforward neural networks.",
+     "https://www.emergentmind.com/topics/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q177058",
+     "MLPs consist of layers of connected neurons.",
+     "https://www.emergentmind.com/topics/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q4677469",
+     "Nonlinear activations enable MLPs to learn complex functions.",
+     "https://www.emergentmind.com/topics/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q798503",
+     "MLPs are trained using the backpropagation of error.",
+     "https://futureagi.com/glossary/multilayer-perceptron-mlp"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "alternative to",
+     "Uses sparse connectivity unlike dense MLP layers.",
+     "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    ],
+    [
+     "Q85810444",
+     "part of",
+     "Uses an FFN block based on MLPs internally.",
+     "https://futureagi.com/glossary/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q7617819",
+     "used with",
+     "Commonly updates weights during MLP training.",
+     "https://www.exxactcorp.com/blog/deep-learning/when-to-use-mlps-vs-transformers"
+    ],
+    [
+     "Q1744628",
+     "applied in",
+     "MLPs serve as foundational models for classification tasks.",
+     "https://www.emergentmind.com/topics/multilayer-perceptron-mlp"
+    ],
+    [
+     "Q208042",
+     "applied in",
+     "MLPs are used to perform regression tasks.",
+     "https://www.emergentmind.com/topics/multilayer-perceptron-mlp"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q30688561": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "MoE embeds expert sub-networks inside larger networks.",
+     "https://www.ibm.com/topics/mixture-of-experts"
+    ],
+    [
+     "Q245652",
+     "MoE combines outputs from multiple models like ensemble learning.",
+     "https://klu.ai/glossary/mixture-of-experts"
+    ]
+   ],
+   "related": [
+    [
+     "Q115305900",
+     "applied in",
+     "Scales model parameter size while keeping FLOPS constant.",
+     "https://www.ibm.com/topics/mixture-of-experts"
+    ],
+    [
+     "Q798503",
+     "used with",
+     "Adjusts parameters of both experts and gating network.",
+     "https://www.kisworks.com/blog/understanding-mixture-of-experts-in-machine-learning-what-it-is-and-how-it-functions"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Gating network",
+     "related"
+    ],
+    [
+     "Conditional computation",
+     "related"
+    ]
+   ]
+  },
+  "Q310401": {
+   "known": true,
+   "foundations": [
+    [
+     "Q847073",
+     "Measure distance between data points and centroids.",
+     "https://grokipedia.com/page/K-means_clustering"
+    ]
+   ],
+   "related": [],
+   "unresolved": [
+    [
+     "Mean",
+     "foundation"
+    ],
+    [
+     "Vector quantization",
+     "related"
+    ],
+    [
+     "Voronoi diagram",
+     "related"
+    ],
+    [
+     "Lloyd's algorithm",
+     "related"
+    ],
+    [
+     "k-means++",
+     "related"
+    ],
+    [
+     "Elbow method",
+     "related"
+    ],
+    [
+     "Nearest centroid classifier",
+     "related"
+    ],
+    [
+     "Law of total variance",
+     "related"
+    ],
+    [
+     "Weber problem",
+     "related"
+    ]
+   ]
+  },
+  "Q420904": {
+   "known": true,
+   "foundations": [
+    [
+     "Q190524",
+     "Singular vectors and values derive from symmetric matrix eigenvectors.",
+     "https://flooreijkelboom.github.io/math4ai/docs/essentials/matrix_decomp.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q2873",
+     "used with",
+     "Equivalent to SVD and often computed using truncated SVD.",
+     "https://personal.utdallas.edu/~herve/Abdi-SVD2007-pretty.pdf"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Eigendecomposition",
+     "foundation"
+    ],
+    [
+     "Change of basis",
+     "foundation"
+    ],
+    [
+     "Orthogonal matrix",
+     "foundation"
+    ],
+    [
+     "Vector projection",
+     "foundation"
+    ],
+    [
+     "Least squares",
+     "foundation"
+    ],
+    [
+     "Low-rank approximation",
+     "related"
+    ],
+    [
+     "Positive-definite matrix",
+     "related"
+    ],
+    [
+     "Moore\u2013Penrose inverse",
+     "related"
+    ],
+    [
+     "Condition number",
+     "related"
+    ],
+    [
+     "Eigendecomposition of a matrix",
+     "foundation"
+    ],
+    [
+     "Frobenius norm",
+     "related"
+    ],
+    [
+     "Signal processing",
+     "related"
+    ]
+   ]
+  },
+  "Q55080248": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides layers whose inputs batch normalization adjusts",
+     "https://www.articsledge.com/post/batch-normalization"
+    ],
+    [
+     "Q175199",
+     "Required for scaling layer inputs to unit standard deviation",
+     "https://ai.growthgear.com.au/deep-learning/what-is-batch-normalization-in-deep-learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q65121812",
+     "used with",
+     "Higher rates enabled without destabilizing network training",
+     "https://ai.growthgear.com.au/deep-learning/what-is-batch-normalization-in-deep-learning"
+    ],
+    [
+     "Q130601826",
+     "used with",
+     "Training sensitivity to initial weight settings is reduced",
+     "https://www.articsledge.com/post/batch-normalization"
+    ],
+    [
+     "Q2061913",
+     "part of",
+     "Side benefit provided during neural network training",
+     "https://www.articsledge.com/post/batch-normalization"
+    ],
+    [
+     "Q17084460",
+     "applied in",
+     "Deep architecture setting where batch normalization is applied",
+     "https://www.upgrad.com/blog/what-is-batch-normalization"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Mini-batch",
+     "foundation"
+    ],
+    [
+     "Mean",
+     "foundation"
+    ],
+    [
+     "Internal covariate shift",
+     "related"
+    ]
+   ]
+  },
+  "Q5591907": {
+   "known": true,
+   "foundations": [
+    [
+     "Q466303",
+     "Provides additive ensemble framework modified by gradient boosting.",
+     "https://en.wikipedia.org/wiki/Gradient_boosting"
+    ],
+    [
+     "Q1199743",
+     "Explains functional space optimization using negative gradients.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ],
+    [
+     "Q1036748",
+     "Defines objective and provides derivatives for calculating pseudo-residuals.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q23793561",
+     "variant of",
+     "Form of gradient boosting algorithm implementation.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ],
+    [
+     "Q208042",
+     "applied in",
+     "Task solved using mean squared error loss pseudo-residuals.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ],
+    [
+     "Q13582682",
+     "applied in",
+     "Task solved using log loss pseudo-residuals.",
+     "https://fermibot.org/pages/MachineLearning/GradientBoosting/GradientBoosting.html"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Decision tree",
+     "foundation"
+    ],
+    [
+     "LightGBM",
+     "related"
+    ]
+   ]
+  },
+  "Q61726893": {
+   "known": true,
+   "foundations": [
+    [
+     "Q85810444",
+     "Base architecture providing multi-head attention and encoder layers.",
+     "https://d2l.ai/slides/tensorflow/chapter_natural-language-processing-pretraining/bert.pdf"
+    ],
+    [
+     "Q1152135",
+     "Pre-training strategy using vast corpora of unlabeled text.",
+     "https://entelecheia.cc/docs/lectures/nlp_deep/bert.html"
+    ]
+   ],
+   "related": [
+    [
+     "Q116777014",
+     "alternative to",
+     "Unidirectional transformer language model architecture.",
+     "https://d2l.ai/slides/tensorflow/chapter_natural-language-processing-pretraining/bert.pdf"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Field utilizing fine-tuned models for downstream text tasks.",
+     "https://lecture.jeju.ai/lectures/nlp_deep/transformers/bert.html"
+    ]
+   ],
+   "unresolved": [
+    [
+     "RoBERTa",
+     "related"
+    ],
+    [
+     "ELECTRA",
+     "related"
+    ],
+    [
+     "DeBERTa",
+     "related"
+    ]
+   ]
+  },
+  "Q65079156": {
+   "known": true,
+   "foundations": [
+    [
+     "Q830687",
+     "Provides the foundational framework combined with deep learning.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ],
+    [
+     "Q197536",
+     "Offers neural network architectures for representation and function approximation.",
+     "https://madison-proceedings.com/index.php/aetr/article/download/4773/4786"
+    ],
+    [
+     "Q176789",
+     "Serves as a theoretical foundation for DRL agents.",
+     "https://madison-proceedings.com/index.php/aetr/article/download/4773/4786"
+    ],
+    [
+     "Q2664563",
+     "Forms the basis for value approximation algorithms like DQN.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ],
+    [
+     "Q192776",
+     "Enables processing high-dimensional, non-linear inputs in DRL systems.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ]
+   ],
+   "related": [
+    [
+     "Q51289900",
+     "part of",
+     "Combines Q-learning and deep learning for value estimation.",
+     "https://madison-proceedings.com/index.php/aetr/article/download/4773/4786"
+    ],
+    [
+     "Q112150238",
+     "part of",
+     "Serves as a core policy optimization algorithm in DRL.",
+     "https://www.almabetter.com/bytes/articles/deep-reinforcement-learning"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Advantage actor-critic",
+     "related"
+    ],
+    [
+     "Experience replay",
+     "related"
+    ],
+    [
+     "Rainbow DQN",
+     "related"
+    ],
+    [
+     "Double DQN",
+     "related"
+    ],
+    [
+     "Economics",
+     "related"
+    ]
+   ]
+  },
+  "Q6673524": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1457734",
+     "Provides the base architecture that LSTM improves upon.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ],
+    [
+     "Q192776",
+     "Establishes the fundamental structure for deep learning architectures.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ],
+    [
+     "Q18358230",
+     "Explains the specific training limitation LSTM addresses.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ]
+   ],
+   "related": [
+    [
+     "Q17084460",
+     "used with",
+     "Combined with LSTM to capture spatiotemporal patterns in data.",
+     "https://www.exxactcorp.com/blog/Deep-Learning/5-types-of-lstm-recurrent-neural-networks-and-what-to-do-with-them"
+    ],
+    [
+     "Q25112138",
+     "variant of",
+     "Processes sequential data in both forward and backward directions.",
+     "https://www.analyticsvidhya.com/blog/2021/03/introduction-to-long-short-term-memory-lstm"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "A key application field for modeling sequential language data.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ],
+    [
+     "Q189436",
+     "applied in",
+     "A field utilizing LSTMs for sequential audio data tasks.",
+     "https://medium.com/@datamonsters/artificial-neural-networks-for-natural-language-processing-part-1-64ca9ebfa3b2"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Logistic function",
+     "foundation"
+    ],
+    [
+     "Time series",
+     "related"
+    ]
+   ]
+  },
+  "Q74253442": {
+   "known": true,
+   "foundations": [
+    [
+     "Q2539",
+     "Contextualizes model training concepts.",
+     "https://www.articsledge.com/post/knowledge-distillation"
+    ],
+    [
+     "Q192776",
+     "Provides the model architecture framework.",
+     "https://www.articsledge.com/post/knowledge-distillation"
+    ],
+    [
+     "Q7554146",
+     "Used with temperature to create soft labels.",
+     "https://www.lyzr.ai/glossaries/knowledge-distillation"
+    ],
+    [
+     "Q1036748",
+     "Compares student predictions with soft and hard labels.",
+     "https://www.lyzr.ai/glossaries/knowledge-distillation"
+    ]
+   ],
+   "related": [
+    [
+     "Q61726893",
+     "applied in",
+     "Serves as a teacher model in knowledge distillation.",
+     "https://www.articsledge.com/post/knowledge-distillation"
+    ],
+    [
+     "Q116492331",
+     "variant of",
+     "An example of a student model.",
+     "https://www.articsledge.com/post/knowledge-distillation"
+    ],
+    [
+     "Q245652",
+     "used with",
+     "Ensembles act as teacher models transferring knowledge.",
+     "https://the-power-of.ai/ai-glossary/knowledge-distillation"
+    ]
+   ],
+   "unresolved": [
+    [
+     "DistilBERT",
+     "related"
+    ]
+   ]
+  },
+  "Q7617819": {
+   "known": true,
+   "foundations": [
+    [
+     "Q1199743",
+     "Provides the base optimization method SGD stochastically approximates.",
+     "https://alchetron.com/Stochastic-gradient-descent"
+    ],
+    [
+     "Q1036748",
+     "Defines the target function SGD minimizes iteratively.",
+     "https://alchetron.com/Stochastic-gradient-descent"
+    ],
+    [
+     "Q65121812",
+     "Controls step size needed for convergence in SGD.",
+     "https://alchetron.com/Stochastic-gradient-descent"
+    ]
+   ],
+   "related": [
+    [
+     "Q1045555",
+     "applied in",
+     "Generates sum-minimization objective functions.",
+     "https://web.archive.org/web/20160429053241/http://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+    ],
+    [
+     "Q463359",
+     "applied in",
+     "Provides framework for analyzing SGD convergence.",
+     "https://alchetron.com/Stochastic-gradient-descent"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Differentiable function",
+     "foundation"
+    ],
+    [
+     "Empirical risk minimization",
+     "related"
+    ],
+    [
+     "Least squares",
+     "related"
+    ],
+    [
+     "M-estimator",
+     "related"
+    ],
+    [
+     "Robbins\u2013Monro algorithm",
+     "related"
+    ]
+   ]
+  },
+  "Q798503": {
+   "known": true,
+   "foundations": [
+    [
+     "Q192776",
+     "Provides the multi-layer structure of weights, biases, and layers.",
+     "https://www.mygreatlearning.com/blog/backpropagation-algorithm"
+    ],
+    [
+     "Q1036748",
+     "Measures prediction errors to compute gradients against parameters.",
+     "https://www.mygreatlearning.com/blog/backpropagation-algorithm"
+    ],
+    [
+     "Q207455",
+     "Calculates gradients of loss function with respect to weights.",
+     "https://www.mygreatlearning.com/blog/backpropagation-algorithm"
+    ],
+    [
+     "Q4677469",
+     "Applies transformations like sigmoid used during forward/backward passes.",
+     "https://www.mygreatlearning.com/blog/backpropagation-algorithm"
+    ]
+   ],
+   "related": [
+    [
+     "Q1199743",
+     "used with",
+     "Adjusts weights and biases using computed gradients.",
+     "https://www.mygreatlearning.com/blog/backpropagation-algorithm"
+    ],
+    [
+     "Q7617819",
+     "alternative to",
+     "Optimizes parameters using computed gradients.",
+     "https://medium.com/@manishnegi101/backpropagation-in-neural-networks-ce43b62c8357"
+    ],
+    [
+     "Q117246174",
+     "applied in",
+     "Serves as a fundamental training algorithm in modern generative AI.",
+     "https://hackernoon.com/backpropagation-the-most-fundamental-training-systems-algorithm-in-modern-generative-ai"
+    ]
+   ],
+   "unresolved": []
+  },
+  "Q812530": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "Used to compute posterior probabilities for class prediction.",
+     "https://artificial-intelligence-wiki.com/machine-learning/supervised-learning-algorithms/naive-bayes-classifier"
+    ],
+    [
+     "Q327069",
+     "Necessary for calculating feature likelihoods given class labels.",
+     "https://www.slideshare.net/slideshow/naive-bayesian-classifier-naive-bayesian-classifier-naive-bayesian-classifier/269896858"
+    ]
+   ],
+   "related": [
+    [
+     "Q334384",
+     "variant of",
+     "Framework that categorizes naive Bayes training using labeled data.",
+     "https://artificial-intelligence-wiki.com/machine-learning/supervised-learning-algorithms/naive-bayes-classifier"
+    ],
+    [
+     "Q302088",
+     "applied in",
+     "Task where naive Bayes performs competitively despite independence assumptions.",
+     "https://narrativegoldmine.com/notes/pages/Naive-Bayes-Classifier"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Prior probability",
+     "foundation"
+    ],
+    [
+     "Likelihood function",
+     "foundation"
+    ],
+    [
+     "Conditional independence",
+     "related"
+    ],
+    [
+     "Maximum a posteriori estimation",
+     "related"
+    ],
+    [
+     "Email spam filtering",
+     "related"
+    ]
+   ]
+  },
+  "Q812535": {
+   "known": true,
+   "foundations": [
+    [
+     "Q182505",
+     "Formula used to update hypothesis probabilities with evidence.",
+     "https://www.scribd.com/document/660503935/Bayesian-inference"
+    ],
+    [
+     "Q327069",
+     "Provides foundation for calculating event probabilities given observed evidence.",
+     "https://www.institutedata.com/blog/bayesian-inference"
+    ],
+    [
+     "Q200726",
+     "Describes unknown parameters treated as random variables.",
+     "https://en.wikipedia.org/wiki/Bayesian_methods"
+    ]
+   ],
+   "related": [
+    [
+     "Q210832",
+     "applied in",
+     "Framework where Bayesian inference evaluates competing hypotheses.",
+     "https://www.wikiwand.com/en/bayesian_inference"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Prior probability",
+     "foundation"
+    ],
+    [
+     "Likelihood function",
+     "foundation"
+    ],
+    [
+     "Posterior probability",
+     "related"
+    ],
+    [
+     "Mathematical statistics",
+     "related"
+    ],
+    [
+     "Data science",
+     "related"
+    ],
+    [
+     "Statistical inference",
+     "related"
+    ],
+    [
+     "Independent and identically distributed random variables",
+     "related"
+    ]
+   ]
+  },
+  "Q85810444": {
+   "known": true,
+   "foundations": [
+    [
+     "Q103701642",
+     "Replaces recurrent and convolutional layers in the Transformer architecture.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q6673524",
+     "Transformer addresses its sequential dependency and state compression problems.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q1457734",
+     "Replaced by self-attention mechanisms to enable parallel processing.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q17084460",
+     "Replaced by self-attention mechanisms within the Transformer architecture.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ]
+   ],
+   "related": [
+    [
+     "Q113364820",
+     "part of",
+     "Core mechanism underlying the entire Transformer architecture.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q30642",
+     "applied in",
+     "Field of application for the Transformer architecture.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ],
+    [
+     "Q79798",
+     "applied in",
+     "Initial application task for which Transformer was developed.",
+     "https://en.wikipedia.org/wiki/Google%20Brain"
+    ],
+    [
+     "Q115305900",
+     "applied in",
+     "Dominant model architecture built using Transformers.",
+     "https://en.wikipedia.org/wiki/Google%20Brain"
+    ],
+    [
+     "Q844240",
+     "applied in",
+     "Field where the Transformer model is applied.",
+     "https://baike.baidu.com/en/item/Transformer%20Model/1452514"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Sequence-to-sequence model",
+     "foundation"
+    ],
+    [
+     "Encoder-decoder",
+     "related"
+    ]
+   ]
+  },
+  "Q97311562": {
+   "known": true,
+   "foundations": [
+    [
+     "Q786435",
+     "Underlying network structure that compresses and reconstructs input data.",
+     "https://www.dremio.com/wiki/variational-autoencoders"
+    ],
+    [
+     "Q192776",
+     "Serves as the underlying encoder and decoder implementation.",
+     "https://www.emergentmind.com/topics/variational-autoencoder-vae"
+    ]
+   ],
+   "related": [
+    [
+     "Q117246174",
+     "applied in",
+     "Broad class of deep learning models that VAEs belong to.",
+     "https://www.emergentmind.com/topics/variational-autoencoder-vae"
+    ]
+   ],
+   "unresolved": [
+    [
+     "Variational Bayesian methods",
+     "foundation"
+    ],
+    [
+     "Multivariate normal distribution",
+     "foundation"
+    ],
+    [
+     "Evidence lower bound",
+     "related"
+    ],
+    [
+     "Reparameterization trick",
+     "related"
+    ],
+    [
+     "Disentangled representation learning",
+     "related"
+    ]
+   ]
+  }
+ },
+ "cost": {
+  "B": {
+   "searches": 53,
+   "calls": 53,
+   "seconds": 295.18502539998735
+  },
+  "C": {
+   "searches": 56,
+   "calls": 56,
+   "seconds": 252.58391400003165
+  }
+ }
+}
