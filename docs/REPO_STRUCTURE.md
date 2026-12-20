@@ -66,7 +66,7 @@ src/vectorscout/
 │   ├── workspace.py            # path, switch, session, note, pin, recall (P1)
 │   ├── search.py               # search (P2)
 │   ├── scan.py                 # scan, focus, source add/list/remove (P4; scan week P10)
-│   ├── map.py                  # foundation, core, jargon (P6)
+│   ├── maps.py                 # foundation [--all], core, jargon (P6)
 │   ├── concept.py              # isolate, learn, explain, deep, working, compare, ask (P7)
 │   ├── teach.py                # teach and its continue/skip/stop controls (P8)
 │   ├── doc.py                  # doc (P9)
@@ -161,6 +161,8 @@ src/vectorscout/
 │   │                           #   batched AI checks (P5)
 │   ├── concept_research.py     # research graph (LangGraph, our own nodes): Tavily search → cited
 │   │                           #   proposals → one refined search if weak (P5b)
+│   ├── maps.py                 # foundation tree, core, jargon from the stored graph; no AI calls of its
+│   │                           #   own (P6)
 │   ├── concept.py              # shared engine for concept commands (P7)
 │   ├── teach.py                # (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
@@ -223,6 +225,9 @@ tests/
 - The normal test run sends **no** network requests. Live smoke tests are
   marked and run only on demand. Since Phase 4 an autouse fixture in
   `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 6 adds `unit/test_maps.py` (the three commands through the real shell on the bundled graph,
+  drill-down, `--all`, progress lines, the reveal, a narrow terminal), map latency tests in
+  `latency/test_latency.py` and a citation test per command in `citation/test_graph_citations.py`.
 - Phase 5b adds proposal tests to `unit/test_graph.py`, `api/test_graph_api.py` (Claude request
   shape) and `citation/test_graph_citations.py`, and a live stage to `eval/test_prerequisite_eval.py`
   (`VECTORSCOUT_EVAL_PROPOSALS=<file>` saves the answers so re-scoring costs nothing), and a second gold

@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Iterable
+import time
+from collections.abc import Callable, Iterable
 
 from rich.console import Console, Group, RenderableType
 from rich.live import Live
@@ -36,6 +37,8 @@ from vectorscout.rendering.model import (
     Table,
 )
 
+REVEAL_TOTAL_S = 0.4  # a revealed output takes at most this long, however many lines it has
+REVEAL_LINE_S = 0.03
 ADDRESS_STYLE = "bold cyan"
 CITATION_STYLE = "magenta"
 _MARKER_RE = re.compile(r"\[S\d+\]|\[\d+(?:\.\d+)*\]")
@@ -211,9 +214,10 @@ def to_renderables(output: Output) -> list[RenderableType]:
 
 
 class Renderer:
-    def __init__(self, console: Console, plain: bool = False) -> None:
+    def __init__(self, console: Console, plain: bool = False, sleep: Callable[[float], None] = time.sleep) -> None:
         self.console = console
         self.plain = wants_plain(console, plain)
+        self.sleep = sleep
 
     def render(self, output: Output) -> None:
         """Print an output. Raises CitationError if it breaks the citation contract."""
@@ -221,9 +225,28 @@ class Renderer:
         if self.plain:
             self.console.print(to_plain(output), end="", markup=False, highlight=False, soft_wrap=True)
             return
+        if output.animate and self.console.is_terminal:
+            self._reveal(to_renderables(output))
+            return
         for part in to_renderables(output):
             self.console.print(part)
             self.console.print()
+
+    def _reveal(self, parts: list[RenderableType]) -> None:
+        """Print line by line with a short pause (the `foundation` map draws itself); the first line at once."""
+        lines = []
+        for part in parts:
+            lines += self.console.render_lines(part, self.console.options, pad=False)
+            lines.append([])
+        pause = min(REVEAL_LINE_S, REVEAL_TOTAL_S / max(len(lines), 1))
+        for i, line in enumerate(lines):
+            if i:
+                self.sleep(pause)
+            text = Text(no_wrap=True)
+            for segment in line:
+                if not segment.control:
+                    text.append(segment.text, segment.style)
+            self.console.print(text)
 
     def message(self, text: str, tone: str = "info") -> None:
         if self.plain:

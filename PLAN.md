@@ -1040,6 +1040,20 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - `foundation` shows confirmed prerequisites only (Phase 5b step 6), with a
   line such as "3 more suggested: `foundation <topic> --all`"; `--all`
   marks each unconfirmed link *suggested*.
+- *As built (2026-12-20; PROGRESS.md):*
+  - **One-line meanings at no cost:** Wikidata's description of each concept,
+    plus the model's stored reason for each link ("why"). This replaces
+    `jargon`'s planned extra AI call.
+  - **`core`'s fields:** each key concept shows what it is, what it builds
+    on, related ideas and how many of your documents mention it. "Why it
+    exists" and "where it is used" come with Phase 7's `learn`.
+  - **Drill-down:** map items carry their concept ID, so `foundation > [1.2]`
+    follows the concept, not its name.
+  - **Progress:** slow steps print a progress line before they start
+    ("Asking the model…", "Researching … on the web…").
+  - **Known issue:** a concept's first map took 37–59 s live (Gemini mid
+    tier, 3–31 s a call), over the 10 s budget. Later reads take
+    milliseconds. The fix is open (PROGRESS.md).
 
 #### Tests
 

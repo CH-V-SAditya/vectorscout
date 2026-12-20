@@ -31,9 +31,9 @@ tables can be re-scored without new API calls.
 
 | | |
 | --- | --- |
-| Status | Phases 0–5b of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph); Phases 6–11 planned |
+| Status | Phases 0–6 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands); Phases 7–11 planned |
 | Code | Python 3.12, about 12,600 lines of source and 6,800 lines of tests |
-| Tests | 580 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
+| Tests | 599 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
 | Data | Wikidata, Wikipedia, arXiv, Semantic Scholar, Hugging Face, five blogs, Tavily web search |
 | Storage | One local SQLite file: documents, full-text search, vectors (sqlite-vec), the concept graph, caches, the fetch queue |
@@ -229,7 +229,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 
 ---
 
-## 4. What has been built (Phases 0–5b)
+## 4. What has been built (Phases 0–6)
 
 ### 4.1 Phase by phase
 
@@ -242,6 +242,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 | 4 | RSS / Atom / WordPress feeds, feed discovery, robots.txt (RFC 9309), stories and ranking, `scan`, `focus`, `source` | 482 | A live cold scan took 20 s over 9 sources (budget 30 s); a second scan sent no requests |
 | 5 | Prerequisite graph from Wikidata, Wikipedia and RefD; noisy-OR scoring; learning order; concept importance | 521 | A cached graph read takes 2 ms |
 | 5b | AI-proposed links, Tavily web research (LangGraph), confirmed view, usage display | 580 | Default view 95 % precise (§5) |
+| 6 | `foundation` (numbered prerequisite tree, drill-down, `--all`), `core`, `jargon`; every node cites its source; no AI calls of their own | 599 | A built map renders in under 300 ms |
 
 ### 4.2 Problems found along the way
 
@@ -270,6 +271,11 @@ the fix is in the code:
   ranking. Their weight was reduced, with at most two stories per source.
 - **A model retired:** Gemini 2.5 was closed to new keys (404). The
   defaults moved to the Gemini 3.5 family through configuration alone.
+- **An empty map without a key:** the app always builds an AI client, so
+  "AI is off" was never detected and the map showed nothing. It now
+  falls back to the links Wikidata and Wikipedia support.
+- **A reveal that lost its line breaks:** the animated map printed as one
+  line. A narrow-terminal test caught it.
 
 ### 4.3 Decisions made during the build
 
@@ -638,7 +644,7 @@ On reflection, it was too big for the MVP:
   - Terms of service were read before any provider was integrated, and
     Google grounding was rejected on them.
 - **Tests that mean something:**
-  - 580 automated tests, written to fail when the feature is broken;
+  - 599 automated tests, written to fail when the feature is broken;
   - recorded real responses for API tests;
   - a guard that fails any test that touches the network;
   - latency budgets;
@@ -652,7 +658,6 @@ On reflection, it was too big for the MVP:
 
 | Phase | What it delivers |
 | --- | --- |
-| 6 | `foundation`: a numbered, animated prerequisite map with drill-down, confirmed links by default and `--all` for suggested ones. Also `core` (a domain's key ideas), `jargon` (a concept's vocabulary in three groups), with related concepts in one category (§5.8) |
 | 7 | Concept commands on stored context (`isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`), plus AI translation of plain-English input into commands |
 | 8 | `teach`: one lesson per foundation in learning order, each tied back to the main concept |
 | 9 | `doc`: Typst PDFs from session entries, with concept maps and a bibliography |
@@ -681,5 +686,12 @@ On reflection, it was too big for the MVP:
 - **Sources:** Anthropic and The Batch publish no feed at the usual paths,
   so they are not followed in the MVP. Semantic Scholar's shared public
   pool often answers 429 without a free API key.
+- **The first map is slow:** a concept's first map took 37–59 s live,
+  against a 10 s budget. Gemini's mid tier takes 3–31 s a call, and a map
+  needs several calls spread over runs; later reads take milliseconds.
+  The planned fixes are:
+  - shipping precomputed answers for the bundled concepts;
+  - drawing the structural map at once and filling in the AI links
+    afterwards.
 - **Single user, local:** everything runs on one machine against one
   SQLite file. A web interface and multi-user hosting are future scope.

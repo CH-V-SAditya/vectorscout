@@ -66,7 +66,7 @@ class Shell:
         self._usage_bar = None  # the bottom toolbar's usage text (interactive prompt only)
         self.workspace = Workspace(self.db, self.state)
         self.services = Services(registry=self.registry, ui=self.ui, workspace=self.workspace,
-                                 recorder=self.workspace)
+                                 recorder=self.workspace, notify=lambda text: self.renderer.message(text, "dim"))
         self._started = False
         self._embedder = embedder
         self._http_transport = http_transport

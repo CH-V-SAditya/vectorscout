@@ -5,6 +5,7 @@ Runs on the real bundled graph (data/graph.json.gz), installed into a fresh data
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
 import pytest
@@ -88,3 +89,31 @@ def test_ai_proposed_and_researched_links_say_where_they_came_from(tmp_path):
         assert all(url == page for _, kind, url in rows if kind == "ai_research"), "research cites its page"
     finally:
         db.close()
+
+
+def _walk(items):
+    for item in items:
+        yield item
+        yield from _walk(item.children)
+
+
+@pytest.mark.parametrize("line", ["foundation transformer", "jargon transformer", 'core "machine learning"'])
+def test_every_concept_on_a_map_cites_where_it_came_from(search_shell, line):
+    """Phase 6: each node and term shows its source: a [S#] marker listed in Sources, with a URL."""
+    from vectorscout.ai.client import AIUnavailable
+    from vectorscout.rendering.citations import cited_ids
+    from vectorscout.rendering.model import ItemList
+
+    def no_key(**kwargs):
+        raise AIUnavailable("no credentials")
+
+    shell, _ = search_shell(key=False, ai=no_key)
+    out = shell.handle(line).steps[0].output
+    items = [i for b in out.blocks if isinstance(b, ItemList) for i in _walk(b.items)]
+    assert items
+    listed = {s.id: s for s in out.sources}
+    for item in items:
+        markers = re.findall(r"\[S\d+\]", item.body + " ".join(v for _, v in item.fields))
+        assert markers, f"{item.label} shows no source"
+    assert cited_ids(out) == set(listed), "every listed source is cited and every citation listed"
+    assert all(s.url.startswith("https://") for s in listed.values())

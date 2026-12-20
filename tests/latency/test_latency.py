@@ -272,3 +272,19 @@ def test_cached_prerequisites_read_well_under_the_first_frame_budget(graph_db, b
     assert graph.edges
     assert mean_seconds(benchmark, lambda: graph_db.graph.prerequisites("Q85810444", depth=2, with_evidence=True),
                         runs=20) < 0.05
+
+
+# -- Phase 6: map commands on a built graph (budget: 300 ms to the first frame) ---------------------
+
+
+def _no_key(**kwargs):
+    from vectorscout.ai.client import AIUnavailable
+
+    raise AIUnavailable("no credentials")
+
+
+@pytest.mark.parametrize("line", ["foundation transformer", "jargon transformer", 'core "machine learning"'])
+def test_cached_map_commands_render_under_300ms(search_shell, benchmark, line):
+    shell, _ = search_shell(key=False, ai=_no_key)
+    shell.handle(line)  # installs the bundled graph once (measured separately above)
+    assert mean_seconds(benchmark, lambda: shell.handle(line), runs=10) < 0.3

@@ -229,20 +229,25 @@ class ConceptGraph:
 
     def relations(self, concept_id: str) -> dict[str, list[str]]:
         """Neighbours by kind, for `jargon`: prerequisites, parts (narrower or component), related."""
+        return {kind: list(found) for kind, found in self.relation_edges(concept_id).items()}
+
+    def relation_edges(self, concept_id: str) -> dict[str, dict[str, int]]:
+        """Like `relations`, with the ID of the strongest link to each neighbour (to read its evidence)."""
         self.ensure()
         rows = repo.edges_touching(self.conn, concept_id, ("prerequisite_of", "subclass_of", "part_of",
                                                            "related_to"))
-        out: dict[str, list[str]] = {"prerequisites": [], "parts": [], "related": []}
+        out: dict[str, dict[str, int]] = {"prerequisites": {}, "parts": {}, "related": {}}
         for e in sorted(rows, key=lambda e: -e.confidence):
             other = e.from_concept if e.to_concept == concept_id else e.to_concept
             if e.type == "prerequisite_of" and e.to_concept == concept_id:
-                out["prerequisites"].append(other)
+                kind = "prerequisites"
             elif e.type in ("subclass_of", "part_of") and e.to_concept == concept_id:
-                out["parts"].append(other)
+                kind = "parts"
             elif e.type == "related_to" or (e.type == "prerequisite_of" and e.from_concept == concept_id):
-                out["related"].append(other)
-        for kind in out:
-            out[kind] = list(dict.fromkeys(out[kind]))
+                kind = "related"
+            else:
+                continue
+            out[kind].setdefault(other, e.id)
         return out
 
     # -- checking uncertain links --------------------------------------------------------------

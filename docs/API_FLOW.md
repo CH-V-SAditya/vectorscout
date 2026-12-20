@@ -540,16 +540,20 @@ foundation (the graph part is built in P5: workflows/graph.py, GraphWorkflow.pre
      W concept_edges (accepted, reversed or rejected; evidence 'ai_check'), ai_decisions (never asked twice)
 6. graph.prerequisites(concept, depth=2) → recursive SQL read (DATABASE.md §9.1) → cycles dropped →
      learning order (knowledge/graph/order.py)                                  R only
-7. (P6) tree with numbered branches [1], [1.1]...; animation; each node can show its source
-8. (P6) Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
+7. (P6, workflows/maps.py) tree with numbered branches [1], [1.1]... in learning order; a learning-order
+     line; each node: Wikidata description [S#], the model's "why", and where the link came from
+     (AI · web source [S#] · Wikipedia intro [S#] · Wikidata [S#]); `--all` marks suggested links;
+     revealed line by line in a terminal (≤ 0.4 s); each slow step above prints a progress line first
+8. (P6) Suggestions: teach "<topic>", learn > [1], foundation > [1], jargon "<topic>" (built ones only)
 
 core <domain>: resolve domain → graph.core_concepts (members from the hierarchy and the domain's
   links; scored by how many members build on each, document mentions, the domain's lead; no AI)
-  → top 4–6 → (P6) output_cache or one AI call for the five short fields per concept → numbered list.
+  → top 6 → numbered list: Wikidata description [S#], builds on, related, documents mentioning it.
 
-jargon <concept>: graph.relations (prerequisites = "must know first", part_of/subclass = "parts of
-  it", related_to + co-occurring mentions = "related") → (P6) one cached small-model call writes
-  one-line meanings → grouped table with addresses.
+jargon <concept>: GraphWorkflow.prerequisites(depth 1) = "must know first" (same confirmed view as
+  foundation) → graph.relation_edges: part_of/subclass = "parts of it", related_to and concepts that
+  build on it = "related" → one-liners from Wikidata descriptions and the model's stored notes
+  ("alternative to transformer: …"); no AI call → three numbered groups, numbering continuous.
 ```
 
 ### 6.5 Concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` (P7)

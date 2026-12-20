@@ -513,6 +513,11 @@ that cannot yet be tested or explained.
                                                       verifier tested, not
                                                       adopted (P 0.72)
 
+  First map of a concept  37–59 s live against a      Open: ship answers for
+  is slow                 10 s budget; Gemini's mid   bundled concepts, or
+                          tier takes 3–31 s a call    draw structure first
+                          and a map needs several.    and fill in AI links
+
   Kinds of related        "Related" mixes peers,      Deferred: one related
   concepts                fields, background theory,  category in the MVP;
                           products, tasks and         nine kinds moved to

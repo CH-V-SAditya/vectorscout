@@ -45,7 +45,7 @@ def test_every_example_parses_and_binds(line):
     assert is_valid_line(line, REGISTRY, require_available=False), line
 
 
-BUILT_THROUGH_PHASE = 4
+BUILT_THROUGH_PHASE = 6
 
 
 def test_exactly_the_finished_phases_are_built():

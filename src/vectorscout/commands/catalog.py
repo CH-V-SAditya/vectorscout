@@ -225,7 +225,7 @@ def _specs() -> list[CommandSpec]:
             name="foundation",
             group=MAP,
             summary="A concept's prerequisite map: what to learn first",
-            syntax="foundation <topic>",
+            syntax="foundation <topic> [--all]",
             accepts="a concept or reference",
             cost=Cost.FREE,
             phase=6,
@@ -234,6 +234,7 @@ def _specs() -> list[CommandSpec]:
                 ('foundation "RAG"', "RAG in the centre with its numbered prerequisites"),
                 ('foundation "RAG" > learn > [2]', "The map, then a beginner explanation of prerequisite 2"),
                 ("foundation > [1.2]", "Drill into prerequisite 1.2 of the last map"),
+                ('foundation "RAG" --all', "Also the suggested links one source names, marked"),
             ],
         ),
         CommandSpec(
@@ -449,7 +450,7 @@ UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pi
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, scan, search, workspace
+    from vectorscout.commands import builtin, maps, scan, search, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -457,7 +458,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan):
+    for module in (workspace, search, scan, maps):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

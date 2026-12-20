@@ -21,7 +21,7 @@ Reference documents (read before working on a phase):
 | 4 | Feeds, `source`, `scan`, `focus` | **Done** (2026-12-20) |
 | 5 | Foundation graph | **Done** (2026-12-20) |
 | 5b | AI-proposed concept links (hybrid; added 2026-12-20) | **Done** (2026-12-20): proposals, relatedness, Tavily research graph (LangGraph), usage display; Wikipedia kept by evaluation |
-| 6 | `foundation`, `core`, `jargon` | Not started |
+| 6 | `foundation`, `core`, `jargon` | **Done** (2026-12-20) |
 | 7 | Concept commands, AI translation of plain English | Not started |
 | 8 | `teach` | Not started |
 | 9 | `doc` | Not started |
@@ -216,7 +216,19 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
       links template v3 (related "typically 4 to 8")
 - [x] The user reviewed the gold set (`tests/eval/gold/prerequisites.json`, 2026-12-20): no changes
 
-## Next: Phase 6 (`foundation`, `core`, `jargon`)
+## Phase 6 checklist
+
+- [x] `workflows/maps.py`: `foundation` tree (direct prerequisites [1], theirs [1.1], in learning order), a
+      learning-order line, `--all` with suggested links marked; `core` (top 6); `jargon` (three groups, one numbering)
+- [x] One-line meanings from Wikidata descriptions and the model's stored reasons: no AI call of its own
+- [x] Every node and term cites its source ([S#] to Wikidata, Wikipedia or the web page)
+- [x] Drill-down by concept ID (`Item.concept_id`, saved with session outputs); ambiguous names → a picker
+- [x] Progress lines before each slow step (Wikimedia build, proposal, research, check)
+- [x] Line-by-line reveal in a terminal (≤ 0.4 s); plain output unchanged
+- [x] Fix: without AI credentials the map showed nothing; now the structure, with a note
+- [x] Tests: unit, latency, citation; ruff clean
+
+## Next: Phase 7 (concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -668,6 +680,47 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - **Answer key:** `related.json` keeps all 222 entries; status set to
   reviewed. No code or prompt changes.
 
+### 2026-12-20 (Phase 6)
+
+- Built `foundation`, `core` and `jargon` (`commands/maps.py`, `workflows/maps.py`). No new dependencies.
+- **Test results:** 599 collected; the full suite passed (live tests skipped); `ruff check` clean.
+  - Unit (11, `test_maps.py`, through the real shell on the bundled graph, model faked):
+    - without AI: the structural map, numbered, in learning order, with every node's concept ID;
+    - default view confirmed links only, and `--all` adds the model-only link marked, with its reason;
+    - drill-down follows the concept;
+    - a built map makes no new model calls;
+    - progress line before the model is asked;
+    - unknown options and concepts explained;
+    - `core` lists key concepts with sources;
+    - `jargon` groups without repeats, numbered continuously, with the model's relation note;
+    - the reveal is terminal-only, under 0.4 s and keeps one line per node;
+    - concept IDs survive saving;
+    - a 40-column terminal wraps inside its width.
+  - Latency (3): cached `foundation`, `jargon` and `core` each under 300 ms.
+  - Citation (3): every node or term cites a listed source with a URL; every listed source is cited.
+- **Bugs found and fixed:**
+  - **No AI credentials showed an empty map:** the app always builds an AI client, so "AI off" was never
+    detected. The graph workflow now notices an unavailable model and shows the structure. It also
+    skips web research then, so no Tavily credit is spent.
+  - **The reveal dropped line breaks:** the whole map printed as one line. Found by the narrow-terminal
+    test.
+  - **Wikidata sources showed raw IDs:** sources were titled "Q85810444"; they now show the concept's
+    name.
+- **Live check** (`foundation transformer` on a fresh database):
+  - The run used the development keys from `.env`; I had meant it to run without AI. Cost: 7 Gemini
+    calls (about 12,000 tokens) and 3 Tavily searches.
+  - First run (model only): 2 calls, the proposal 26 s and a check 31 s; 59 s in all. It showed 2
+    confirmed links and "22 more suggested".
+  - Second run (with the Tavily key): researched 3 more concepts (3 searches, 5 calls, 3–9 s each);
+    37 s.
+  - A finished map reads from the database in milliseconds.
+- **Known issue:** the first map of a concept is over the 10 s budget, because Gemini's mid tier takes
+  3–31 s per call and a map needs several calls spread over runs. Options for later:
+  - ship proposals and research for the 555 bundled concepts, made once with the maintainer's key
+    (PLAN.md §11; about 95 proposal calls, plus research);
+  - draw the structural map at once and fill in AI links afterwards;
+  - a lower thinking setting for the `links` template, to be measured on the gold set first.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -757,3 +810,6 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Structural `related_to` cut to each concept's 2 closest mutual links by WLM; proposals hide structure's unnamed related links | Every mutual link was right 1 time in 20; measured best F1 without AI |
 | 2026-12-20 | Migration 0006 is `0006_ai_proposals.sql`; planned cache/teach/docs migrations renumbered 0007–0009 | Migrations are numbered without gaps |
 | 2026-12-20 | Related concepts stay one category; nothing removed from the answer key; typed relations (nine kinds) moved to FUTURE_SCOPE | Removing entries lost information (P 0.52 → 0.47); nine kinds overlap, cannot be measured on 39 concepts, and would delay `foundation` |
+| 2026-12-20 | Map one-liners come from Wikidata descriptions and the model's stored reasons; `jargon` makes no AI call of its own | Free and citable; the plan's one cached call per concept was not needed |
+| 2026-12-20 | `core` shows what each key concept is, what it builds on, related ideas and document count; "why it exists / where used" left to Phase 7's `learn` | `core` stays free; no output cache exists until Phase 7 |
+| 2026-12-20 | Map items carry the concept ID; drill-down uses it, not the name | Names can be shared by several concepts |

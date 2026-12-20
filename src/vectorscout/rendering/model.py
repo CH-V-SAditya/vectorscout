@@ -56,6 +56,7 @@ class Item:
     fields: list[tuple[str, str]] = field(default_factory=list)
     children: list[Item] = field(default_factory=list)
     concept: str | None = None  # canonical subject when it differs from the label
+    concept_id: str | None = None  # the concept's ID (QID) when the item is a known concept: drill-down uses it
     address: str = ""  # filled in by Output.finalize()
 
     @property
@@ -97,6 +98,7 @@ class Output:
     # False for confirmations and previews: they are shown but do not become the
     # target of references ([1.2]) or the input of the next `>` step.
     sets_context: bool = True
+    animate: bool = False  # reveal the output line by line in an interactive terminal (`foundation`)
     _index: dict[tuple[int, ...], Item] = field(default_factory=dict, repr=False)
 
     # -- numbering ----------------------------------------------------------
@@ -191,6 +193,8 @@ def _item_to_dict(item: Item) -> dict[str, Any]:
         data["children"] = [_item_to_dict(child) for child in item.children]
     if item.concept:
         data["concept"] = item.concept
+    if item.concept_id:
+        data["concept_id"] = item.concept_id
     return data
 
 
@@ -201,6 +205,7 @@ def _item_from_dict(data: dict[str, Any]) -> Item:
         fields=[(k, v) for k, v in data.get("fields", [])],
         children=[_item_from_dict(child) for child in data.get("children", [])],
         concept=data.get("concept"),
+        concept_id=data.get("concept_id"),
     )
 
 

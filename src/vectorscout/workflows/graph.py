@@ -20,6 +20,7 @@ says how many uncertain ones were left out.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from vectorscout.ai.answers import MAX_LINKS, ConceptLinks, ConceptLinksBatch, PrereqVerdicts, SourcedLinks
@@ -71,6 +72,17 @@ class GraphWorkflow:
         self.knowledge = knowledge
         self.fetch = fetch
         self.ai = ai
+        self.progress: Callable[[str], None] | None = None  # one line before each slow step (P6 commands)
+        self._unavailable = False  # a call found no AI credentials: show the structure, research nothing
+
+    @property
+    def ai_off(self) -> bool:
+        """No AI client, or it has no credentials (found on the first call)."""
+        return self.ai is None or self._unavailable
+
+    def _say(self, text: str) -> None:
+        if self.progress is not None:
+            self.progress(text)
 
     @property
     def graph(self):
@@ -92,7 +104,7 @@ class GraphWorkflow:
         self._check(concept_id, depth, report)
         second = SECOND_RESEARCH if self.can_search else SECOND_STRUCTURE
         # without AI nothing can be confirmed: the structure's links are shown, none of them marked confirmed
-        strict = not all_links and self.ai is not None
+        strict = not all_links and not self.ai_off
         report.graph = self.graph.prerequisites(concept_id, depth, with_evidence=True, confirmed_only=strict,
                                                 second=second)
         return report
@@ -101,6 +113,7 @@ class GraphWorkflow:
         if self.fetch is None:
             return
         row = self.knowledge.concepts.get(concept_id)
+        self._say(f"Reading Wikidata and Wikipedia about {row.label if row else concept_id} (first time only)…")
         title = row.wikipedia_url.rsplit("/", 1)[1].replace("_", " ") if row and row.wikipedia_url else None
         try:
             entity, links, intro = self.fetch.concept_graph_data(concept_id, title)
@@ -125,9 +138,11 @@ class GraphWorkflow:
         todo = [c for c in candidates if self.graph.cached_proposal(c, "links", version) is None][:PROPOSE_BATCH]
         if not todo:
             return
+        self._say(f"Asking the model for the foundations of {len(todo)} concept{'s' if len(todo) != 1 else ''}…")
         try:
             proposals, model = self.propose(todo)
         except AIUnavailable:
+            self._unavailable = True
             return
         except AIError as exc:
             report.problems.append(f"The AI could not propose links this time ({exc})")
@@ -142,7 +157,7 @@ class GraphWorkflow:
         """Research the concept and then its direct prerequisites, at most RESEARCH_PER_RUN a run (each once).
         With a Tavily key every concept is researched: that is what confirms the model's links. Without one,
         only concepts the model does not know are (from the Wikipedia lead and stored sources)."""
-        if self.ai is None or self.knowledge.concepts.get(concept_id) is None:
+        if self.ai_off or self.knowledge.concepts.get(concept_id) is None:
             return
         links_v, sourced_v = template_for("links").version, template_for("links_sourced").version
         direct = self.graph.prerequisites(concept_id, 1)
@@ -206,6 +221,7 @@ class GraphWorkflow:
         if self.graph.cached_proposal(concept_id, "links_sourced", version) is not None:
             return
         row = self.knowledge.concepts.get(concept_id)
+        self._say(f"Researching {row.label}{' on the web' if self.can_search and not report.search_failed else ''}…")
         evidence = self._research_evidence(row, report)
         research = ResearchGraph(self.ai, self.fetch, self._resolve, exclude_wikipedia=RESEARCH_WIKIPEDIA_LEAD,
                                  search=not report.search_failed)
@@ -266,14 +282,16 @@ class GraphWorkflow:
                     report.from_cache += 1
                 elif not has_proposal(pair.post.id):
                     fresh.append(pair)
-            if not fresh or self.ai is None or calls >= MAX_CHECK_CALLS:
+            if not fresh or self.ai_off or calls >= MAX_CHECK_CALLS:
                 return
             batch = fresh[:CHECK_BATCH]
+            self._say(f"Checking {len(batch)} uncertain link{'s' if len(batch) != 1 else ''}…")
             asked.update(p.edge_id for p in batch)
             calls += 1
             try:
                 answers, model = self.decide(batch)
             except AIUnavailable:
+                self._unavailable = True
                 return
             except AIError as exc:
                 report.problems.append(f"Some uncertain prerequisite links were left out ({exc})")

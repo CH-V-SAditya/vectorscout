@@ -80,6 +80,7 @@ class Services:
     workspace: Workspace | None = None
     recorder: Recorder | None = None
     stack_factory: Callable[[], Stack] | None = None  # P2+, built on first use (keeps start-up fast)
+    notify: Callable[[str], None] | None = None  # a progress line while a slow command works (P6)
     _stack: Stack | None = field(default=None, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
