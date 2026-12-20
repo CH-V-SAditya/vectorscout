@@ -1,6 +1,6 @@
 {
- "about": "Hand-labelled related concepts for the Phase 5b relatedness evaluation: for each concept, bundled concepts a learner exploring it should also see (variants, alternatives, companions, applications, concepts building on it), excluding its own prerequisites (prerequisites.json). Drafted by Claude.",
- "status": "draft",
+ "about": "Hand-labelled related concepts for the Phase 5b relatedness evaluation: for each concept, bundled concepts a learner exploring it should also see (variants, alternatives, companions, applications, concepts building on it), excluding its own prerequisites (prerequisites.json). Drafted by Claude, reviewed by the user.",
+ "status": "reviewed 2026-12-20: all entries kept as related (kinds are future scope)",
  "concepts": [
   {
    "id": "Q85810444",

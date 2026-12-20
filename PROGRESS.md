@@ -211,12 +211,12 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] No check for concepts with a proposal (it lowered precision); concepts without one checked as before
 - [x] Unknown concepts researched from the Wikipedia lead and stored sources, cited; uncited items dropped
 - [x] Tests: unit, API (Claude request shape), citation, live evaluation, live end-to-end; ruff clean
-- [x] Step 2: related-concepts gold set (39 concepts, drafted by Claude, **awaiting the user's review**); structural
+- [x] Step 2: related-concepts gold set (39 concepts, drafted by Claude, reviewed by the user 2026-12-20: all kept as related); structural
       related links cut to each concept's 2 closest by the Wikipedia Link-based Measure; proposals hide unnamed ones;
       links template v3 (related "typically 4 to 8")
 - [x] The user reviewed the gold set (`tests/eval/gold/prerequisites.json`, 2026-12-20): no changes
 
-## Next: the user's review of related.json (draft), commit Phase 5b; then Phase 6
+## Next: Phase 6 (`foundation`, `core`, `jargon`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -635,6 +635,38 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
     2026-12-20 12:00 UTC. Once the real clock passed that time, nothing was due.
   - Fix: the `make_pipeline` fixture pins never-polled sources to a fixed past time. Production is unchanged.
   - Full suite green; ruff clean.
+- Committed and pushed as 70fd12a. The case study now covers the whole project.
+
+### 2026-12-20 (the user's review of the related-concepts answer key)
+
+- **The review:** the related lists mixed true peers with other things:
+  - umbrella fields (computer vision under CNN);
+  - background theory (maximum likelihood estimation under KL divergence);
+  - dated product releases (GPT-4, ChatGPT, DBRX, Stable Diffusion);
+  - tasks, problems, datasets and broad fields.
+
+  The user's boundary for true related concepts: siblings or alternatives,
+  companions, and variants.
+- **Measured** (saved answers, no API calls):
+
+  | Related concepts, structure + proposals | Shown | P | R | F1 |
+  | --- | --- | --- | --- | --- |
+  | Draft answer key (222 links) | 185 | 0.52 | 0.43 | 0.47 |
+  | Stricter key, 27 umbrella / background / product entries removed (195) | 185 | 0.47 | 0.45 | 0.46 |
+
+  The model offers exactly these kinds of entries, so "right" or "wrong"
+  loses information either way.
+- **Typing considered, then deferred:**
+  - First idea: label every related link with one of nine kinds in three
+    groups, with a `related` command.
+  - The user's decision: too big for now. Related concepts stay in one
+    *related* category, and nothing is removed.
+  - Typed relations are in `FUTURE_SCOPE.md`, with the reasons in
+    challenges §2.4 and case study §5.8. The reasons: the kinds overlap,
+    39 concepts are too few to measure nine kinds, Claude drafting them
+    would add bias, and it would delay `foundation`.
+- **Answer key:** `related.json` keeps all 222 entries; status set to
+  reviewed. No code or prompt changes.
 
 ## Decisions made during development
 
@@ -724,3 +756,4 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | A proposal decides direction (reverses structure's guess); "related" rejects a pending guess; a foundation answer outweighs a "related" one | Otherwise links stayed stranded once the check was skipped |
 | 2026-12-20 | Structural `related_to` cut to each concept's 2 closest mutual links by WLM; proposals hide structure's unnamed related links | Every mutual link was right 1 time in 20; measured best F1 without AI |
 | 2026-12-20 | Migration 0006 is `0006_ai_proposals.sql`; planned cache/teach/docs migrations renumbered 0007–0009 | Migrations are numbered without gaps |
+| 2026-12-20 | Related concepts stay one category; nothing removed from the answer key; typed relations (nine kinds) moved to FUTURE_SCOPE | Removing entries lost information (P 0.52 → 0.47); nine kinds overlap, cannot be measured on 39 concepts, and would delay `foundation` |

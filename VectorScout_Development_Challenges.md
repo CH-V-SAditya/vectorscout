@@ -193,6 +193,70 @@ so it partly measures agreement with Claude. An independently labelled set,
 including recent concepts the model does not know, is needed before the
 precision figures above are relied on.
 
+### 2.4 "Related" is too vague: what kind of relation is it?
+
+**Problem statement.** VectorScout shows each concept's related concepts
+(for `jargon`, and later `compare` and `teach`). Today a related link is
+one undifferentiated kind of link. On review, the user found the related
+lists mixed very different things:
+
+- **Umbrella fields:** computer vision under CNN; generative AI under GAN.
+- **Background theory:** maximum likelihood estimation under KL
+  divergence.
+- **Dated product releases:** GPT-4 and ChatGPT under GPT; Stable
+  Diffusion under diffusion models.
+- **Tasks:** object detection under CNN.
+- **Problems:** the vanishing gradient problem under RNN.
+
+These sit next to true peers such as LSTM and GRU. A learner can't tell
+an alternative to study instead from a field the concept belongs to, or a
+product built on it.
+
+**What was measured** (on the related-concepts answer key, from saved
+answers, no API calls):
+
+- With the draft key, related links shown are 52 % right (P 0.52, R 0.43).
+- With the user's stricter key, which drops 27 umbrella, background and
+  product entries, precision falls to 0.47 (R 0.45).
+- So the model offers exactly these kinds of entries, and calling them
+  plainly "related" or "wrong" loses information either way.
+
+**Options considered:**
+
+1. **Remove everything that isn't a sibling, companion or variant.** This
+   gives a cleaner answer key, but it throws away links a researcher
+   finds useful (which products use it, which tasks it solves). It was
+   tried and reverted.
+2. **Label every related link with one of nine kinds,** in three groups:
+   - **same level:** sibling or alternative, companion, variant;
+   - **bigger picture:** parent field, background theory;
+   - **in the world:** task or application, product or release, dataset
+     or benchmark, problem or phenomenon.
+
+   This was planned, then deferred:
+   - The kinds overlap (companion or task, variant or product: is Jamba a
+     variant or a product?).
+   - 39 concepts are too few to measure nine kinds.
+   - Claude drafting the kinds would make the answer key lean further
+     toward one model family.
+   - It would delay Phase 6's main command, `foundation`.
+3. **Keep one *related* category (chosen for the MVP).**
+
+**Decision (the user's):**
+
+- All related links stay in one *related* category, and nothing is
+  removed.
+- The answer key keeps every entry.
+- Typed related concepts move to `FUTURE_SCOPE.md`, with the conditions
+  for picking them up:
+  - score three groups before nine kinds;
+  - the user labels a sample independently;
+  - take products from Wikidata.
+
+**Open items:** related precision stays at 0.52. Some "wrong" links are
+really a different kind of relation, which the single category cannot
+express.
+
 ## 3. Architectural and knowledge-representation challenges
 
 ### 3.1 Moving beyond ordinary vector search
@@ -448,6 +512,12 @@ that cannot yet be tested or explained.
                           overall, 50 % unsupported.  others on request;
                                                       verifier tested, not
                                                       adopted (P 0.72)
+
+  Kinds of related        "Related" mixes peers,      Deferred: one related
+  concepts                fields, background theory,  category in the MVP;
+                          products, tasks and         nine kinds moved to
+                          problems; a learner cannot  future scope
+                          tell them apart.            
 
   RAG ingestion           Prefer fetching and         Explicit design
                           processing relevant         preference

@@ -199,3 +199,24 @@ query the user's knowledge graph and learning paths.
 - **Spaced review:** suggest revisiting concepts the user learned a while
   ago, based on the tracker history.
 - **Export:** export a learning path or concept map as Markdown or an image.
+- **Typed related concepts:** label each related link with what it is,
+  instead of one *related* category.
+  - Kinds considered, in three groups:
+    - **same level:** sibling or alternative, companion, variant;
+    - **bigger picture:** parent field, background theory;
+    - **in the world:** task or application, product or release, dataset
+      or benchmark, problem or phenomenon.
+  - A `related <concept> [kind]` command and `jargon`'s related group
+    would show them grouped.
+  - Why it is deferred: see `VectorScout_Development_Challenges.md` §2.4.
+    Nine kinds overlap (companion or task, variant or product), and 39
+    concepts are too few to measure each kind. Claude drafting the kinds
+    would also make the answer key lean further toward one model family.
+    The MVP keeps one *related* category.
+  - If picked up:
+    - score the three groups before the nine kinds;
+    - the user labels a sample without seeing Claude's draft;
+    - the model gives the kind in the call it already makes, and
+      Wikidata's "instance of" statements give free hints;
+    - take products and releases from Wikidata (dated), not the model's
+      memory.

@@ -319,7 +319,7 @@ the feature has to be **measurably** right, not just plausible.
 - **Gold set:** 50 AI concepts with 196 hand-labelled direct prerequisites
   (`tests/eval/gold/prerequisites.json`). Claude drafted it and the owner
   reviewed it. A second set lists related concepts (39 concepts, 222
-  links; awaiting the owner's review).
+  links). The owner's review of it kept every entry as related (§5.8).
 - **Metrics:**
   - precision: how many of the links shown are right;
   - recall: how many real prerequisites are shown;
@@ -542,6 +542,70 @@ model family is largely a second sample of the same judgement.
   general. Measured on this task, though, it does not beat agreement
   between genuinely independent sources.
 
+### 5.8 From "related" to typed relations
+
+The same graph powers related concepts: what else a learner exploring a
+concept should see. They are scored against a second answer key (39
+concepts, 222 links). With structure and the model's proposals, related
+links shown are 52 % right (P 0.52, R 0.43); structure alone gives P 0.25.
+
+**The owner's review** found that "related" mixed true peers with other
+kinds of link:
+
+- **Peers:** LSTM and GRU.
+- **Umbrella fields:** computer vision under CNN.
+- **Background theory:** maximum likelihood estimation under KL
+  divergence.
+- **Dated products:** GPT-4 and ChatGPT under GPT.
+- **Tasks:** object detection under CNN.
+- **Problems:** the vanishing gradient problem under RNN.
+
+The owner set a boundary for true related concepts: siblings or
+alternatives, companions, and direct variants.
+
+**First attempt: remove the rest.**
+
+- Dropping 27 umbrella, background and product entries from the answer
+  key made precision fall to 0.47: the model offers exactly these entries.
+- More importantly, removing them throws away information a researcher
+  wants: which products use a method, which tasks it solves, which field
+  it belongs to.
+
+**Second attempt: label every link with its kind.** This was planned as
+nine kinds in three groups:
+
+| Group | Kinds |
+| --- | --- |
+| Same level | sibling or alternative; companion; variant |
+| Bigger picture | parent field; background theory |
+| In the world | task or application; product or release; dataset or benchmark; problem or phenomenon |
+
+On reflection, it was too big for the MVP:
+
+- **Overlapping kinds:** companion or task? Variant or product (is Jamba
+  a variant or a product)?
+- **Too little data:** 39 concepts are too few to measure nine kinds.
+- **More model bias:** with Claude drafting the kinds, the answer key would
+  lean further toward one model family.
+- **Delay:** it would hold up Phase 6's main command, `foundation`.
+
+**Decision (the owner's):**
+
+- Keep one *related* category and remove nothing.
+- Typed relations move to future scope, with conditions for picking them
+  up:
+  - score three groups before nine kinds;
+  - the owner labels a sample independently;
+  - take product releases from Wikidata, which records dates.
+
+**Lesson:**
+
+- A reviewer's "this entry is wrong" sometimes means "this entry is a
+  different kind of thing", so deleting it is the wrong fix.
+- The right fix, typing the relations, has to be sized to the evidence
+  available to measure it. A smaller scope that ships beats a richer
+  design that can't yet be measured.
+
 ---
 
 ## 6. Engineering practices that held up
@@ -588,7 +652,7 @@ model family is largely a second sample of the same judgement.
 
 | Phase | What it delivers |
 | --- | --- |
-| 6 | `foundation`: a numbered, animated prerequisite map with drill-down, confirmed links by default and `--all` for suggested ones. Also `core` (a domain's key ideas) and `jargon` (a concept's vocabulary in three groups) |
+| 6 | `foundation`: a numbered, animated prerequisite map with drill-down, confirmed links by default and `--all` for suggested ones. Also `core` (a domain's key ideas), `jargon` (a concept's vocabulary in three groups), with related concepts in one category (§5.8) |
 | 7 | Concept commands on stored context (`isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`), plus AI translation of plain-English input into commands |
 | 8 | `teach`: one lesson per foundation in learning order, each tied back to the main concept |
 | 9 | `doc`: Typst PDFs from session entries, with concept maps and a bibliography |
@@ -597,6 +661,8 @@ model family is largely a second sample of the same judgement.
 
 ## 8. Limitations and open questions
 
+- **One related category:** related links mix peers, fields, background
+  theory, products and tasks. Typing them is future scope (§5.8).
 - **Gold set bias:** both gold sets were drafted by Claude. An
   independently labelled set, including recent concepts the model does
   not know, is the most important next step for the evaluation.
