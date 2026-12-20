@@ -126,6 +126,7 @@ class Shell:
         from vectorscout.knowledge.api import KnowledgeAPI
         from vectorscout.storage.repos import fetch_state
         from vectorscout.workflows.concepts import ConceptWorkflow
+        from vectorscout.workflows.graph import GraphWorkflow
         from vectorscout.workflows.scan import ScanWorkflow
         from vectorscout.workflows.search import SearchWorkflow
         from vectorscout.workflows.sources import SourceWorkflow
@@ -141,7 +142,8 @@ class Shell:
         concepts = ConceptWorkflow(knowledge, self.fetch, ai)
         return Stack(search=SearchWorkflow(knowledge, self.fetch, ai, concepts),
                      scan=ScanWorkflow(knowledge, self.fetch, ai, concepts),
-                     sources=SourceWorkflow(knowledge, self.fetch))
+                     sources=SourceWorkflow(knowledge, self.fetch),
+                     graph=GraphWorkflow(knowledge, self.fetch, ai))
 
     def _warm_up(self) -> None:
         """While the user types: build the search stack and import the AI SDK (seconds, once)."""

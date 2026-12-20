@@ -153,11 +153,16 @@ class KnowledgeAPI:
     # concepts (P3)
     def link_text(self, chunk_ids: list[int]) -> list[Mention]
     def resolve_concept(self, text: str, context: str | None = None) -> ConceptRef | Ambiguous | None
-    # graph (P5)
-    def prerequisites(self, concept_id: str, depth: int = 2) -> PrereqGraph     # builds on first call
-    def learning_order(self, graph: PrereqGraph) -> list[ConceptRef]
-    def core_concepts(self, domain: str, n: int = 6) -> list[ConceptRef]
-    def jargon(self, concept_id: str) -> JargonGroups
+    # graph (P5): KnowledgeAPI.graph is a ConceptGraph (knowledge/graph/store.py)
+    graph.ensure() -> int                                    # installs the bundled graph once (no network, no AI)
+    graph.prerequisites(concept_id, depth=2, with_evidence=False) -> PrereqGraph   # accepted links, in order
+    graph.learning_order(graph: PrereqGraph) -> list[ConceptRow]
+    graph.relations(concept_id) -> dict[str, list[str]]      # prerequisites / parts / related (for jargon, P6)
+    graph.core_concepts(domain_id, n=6) -> list[Importance]  # computed without AI, stored
+    graph.needs_build(concept_id) -> bool                    # outside the bundle and never built
+    graph.add_live_evidence(concept_id, entity, link_titles, intro) -> int
+    graph.pending_pairs(concept_id, depth=2) -> list[PendingPair]
+    graph.apply_check(pair, first: str | None, model) -> None
     # progress and sessions (P1, P5)
     def mark_progress(self, path_id: int, concept_id: str, status: str) -> None
     def recall(self, concept_id: str, path_id: int | None) -> list[EntryRef]
@@ -178,6 +183,9 @@ class FetchPipeline:
     # P3
     def lookup_concept(self, name: str) -> list[WikidataItem]
     def wikipedia_redirects(self, title: str, max_wait_ms: int = 1500) -> list[str]
+    # P5
+    def concept_graph_data(self, qid: str, title: str | None) -> tuple[dict | None, list[str], str]
+        # (Wikidata statements, titles the Wikipedia article links to, its lead): two requests
     # P4
     def discover(self, text: str) -> Discovery              # source add: URL, feed URL or preset name
     def follow(self, found: Discovery) -> int
@@ -336,7 +344,7 @@ user (changes per call):
 | --- | --- | --- |
 | Plain-English translation (no pattern) | small | 1.5k (cached registry) / 60 |
 | Disambiguation close call (batched) | small | 600 / 40 per item |
-| Prerequisite yes/no check (batched ~20 pairs) | small | 2k / 300 |
+| Prerequisite check "A first, B first or neither" (batched ≤ 20 pairs; mid tier since P5: the small tier was not stable) | mid | 1.1k / 320 |
 | `scan`/`focus` shortlist (batched items) | small | 4–6k / 1.5k |
 | `isolate`, `explain` | small | 2–3k / 400 |
 | `learn`, `deep`, `working`, `compare`, `ask` | mid | 3–5k / 600–1,200 |
@@ -372,8 +380,8 @@ limits in PLAN.md §4.3. Recorded responses for each live in
 | **RSS / Atom feeds** | e.g. `https://www.marktechpost.com/feed/` (parsed with feedparser, malformed feeds included) | `scan`, `focus`, `search` (stored posts) | robots.txt (a day's cache), `max-age`, 1 h floor, per-source interval; 1 request / s per host unless `Crawl-delay` says more | ETag / Last-Modified → 304; GUIDs |
 | **Site pages** | the URL given to `source add`, once | `source add` discovery (`<link rel="alternate">`, then `/feed`, `/rss`, `/feed.xml`, `/atom.xml`, `/rss.xml`, `/index.xml`) | Same host limits; robots.txt | — |
 | **WordPress REST** | `GET /wp-json/wp/v2/posts?per_page=…&_fields=id,date_gmt,link,title,excerpt,content` | `source add` when a site has no feed; polling such a source | Same host limits; robots.txt | Stored documents |
-| **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities`; SPARQL `https://query.wikidata.org/sparql` for subclass/based-on/uses | concept dictionary (build script), online lookup of unknown search topics (P3), prerequisite candidates (P5) | One connection; 1 request / 6 s without contact details in the user agent (Wikimedia: 10/min), 1 / s with `VECTORSCOUT_CONTACT` (200/min allowed); 429 honours `Retry-After` | Permanent in `concepts`, `aliases`, `edge_evidence`; lookups in `concept_lookups` (misses retried after 30 days) |
-| **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects, P3), lead-paragraph links, RefD link counts (P5) | Same Wikimedia limits as Wikidata; the redirect request is skipped if its slot is not free within 1.5 s | Permanent |
+| **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities` (labels, aliases; `props=claims` for statements); SPARQL `https://query.wikidata.org/sparql` (build script only) | concept dictionary and bundled graph (build scripts), online lookup of unknown search topics (P3), statements of a concept outside the bundled graph (P5) | One connection; 1 request / 6 s without contact details in the user agent (Wikimedia: 10/min), 1 / s with `VECTORSCOUT_CONTACT` (200/min allowed); 429 honours `Retry-After` | Permanent in `concepts`, `aliases`, `edge_evidence`; lookups in `concept_lookups` (misses retried after 30 days) |
+| **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects, P3); article links and lead text for RefD and lead links (P5: build script for the bundle, one request per concept outside it) | Same Wikimedia limits as Wikidata; the redirect request is skipped if its slot is not free within 1.5 s | Link targets only, as graph evidence; no article text is stored |
 | **Images** | URLs from feeds, WordPress `featured_media`, arXiv HTML figures | `doc` | Same host limits | Files in the documents folder |
 | **Gemini API** (default provider) | `models.generate_content` (Gemini Developer API, API key) | every AI step | 5xx retried once; 429 reported at once (free-tier quotas) | §4.3 |
 | **Anthropic Messages API** (option) | `POST /v1/messages`; Batch API for offline jobs | every AI step when `VECTORSCOUT_AI_PROVIDER=claude` | SDK retries with backoff on 429/529 | §4.3 |
@@ -499,24 +507,30 @@ scan week (P10): stories of the last 7 days → cluster by embedding (no AI) →
 ### 6.4 `foundation <topic>`, `core <domain>`, `jargon <concept>` (P5–P6)
 
 ```text
-foundation:
+foundation (the graph part is built in P5: workflows/graph.py, GraphWorkflow.prerequisites):
 1. KnowledgeAPI.resolve_concept(topic)                            R aliases (fuzzy, disambiguation)
      ambiguous → numbered choices ("neural network: [1] AI  [2] biology"), user picks
-2. KnowledgeAPI.prerequisites(concept, depth=2)
-     graph_builds says built → recursive SQL read (DATABASE.md §9.1)          R only
-     not built → candidates (Net Wikidata, Wikipedia; S2 references) → score →
-                 uncertain ones → AIClient.classify batched (AI 1 × small per ~20 pairs, cached) →
-                 W concept_edges, edge_evidence, graph_builds
-3. learning_order (NetworkX) → tree with numbered branches [1], [1.1]...
-4. Render with the animation (rendering/animation.py); each node can show its source
-5. Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
+2. graph.ensure(): first use only → score the bundled evidence (data/graph.json.gz) → W concept_edges,
+     edge_evidence (no network, no AI; about a second, once per database and per new bundle)
+3. Concept outside the bundle and never built → FetchPipeline.concept_graph_data
+     (Net Wikidata statements + Wikipedia links and lead: 2 requests, ~6–12 s without a contact)
+     → score against the bundle → W concept_edges, edge_evidence, graph_builds
+4. Pending (uncertain) links into the concept, then into the prerequisites just accepted (level by
+     level, within the depth), not yet answered → batched mid-tier calls (≤ 20 pairs each, at most 3
+     a run; leftovers continue on the next use) "A first, B first or neither" → W concept_edges (accepted,
+     reversed or rejected; evidence 'ai_check'), ai_decisions (never asked twice)
+5. graph.prerequisites(concept, depth=2) → recursive SQL read (DATABASE.md §9.1) → cycles dropped →
+     learning order (knowledge/graph/order.py)                                  R only
+6. (P6) tree with numbered branches [1], [1.1]...; animation; each node can show its source
+7. (P6) Suggestions: teach "<topic>", learn > [1], jargon "<topic>"
 
-core <domain>: resolve domain → concept_importance (compute if missing, no AI) → top 4–6 →
-  output_cache or one AI call for the five short fields per concept → numbered list.
+core <domain>: resolve domain → graph.core_concepts (members from the hierarchy and the domain's
+  links; scored by how many members build on each, document mentions, the domain's lead; no AI)
+  → top 4–6 → (P6) output_cache or one AI call for the five short fields per concept → numbered list.
 
-jargon <concept>: graph neighbours (prerequisites = "must know first", part_of/subclass =
-  "parts of it", related_to + co-occurring mentions = "related") → one cached small-model call
-  writes one-line meanings → grouped table with addresses.
+jargon <concept>: graph.relations (prerequisites = "must know first", part_of/subclass = "parts of
+  it", related_to + co-occurring mentions = "related") → (P6) one cached small-model call writes
+  one-line meanings → grouped table with addresses.
 ```
 
 ### 6.5 Concept commands: `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` (P7)

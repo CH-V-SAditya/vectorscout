@@ -101,3 +101,59 @@ def test_live_scan(tmp_path):
     items = [b for b in out.blocks if isinstance(b, ItemList)]
     assert items and 1 <= len(items[0].items) <= 5
     assert all(s.url.startswith("http") and s.date for s in out.sources)
+
+
+def test_live_graph(tmp_path):
+    """The bundled graph, one live build (KAN, taken out of the bundle: two Wikimedia requests), and a few
+    mid-tier AI calls that check the uncertain links near KAN and near "transformer" (about 1,100 input
+    and 320 output tokens per 20 links)."""
+    from dataclasses import replace
+
+    from vectorscout.ai.client import AIClient
+    from vectorscout.fetch.http import HttpClient
+    from vectorscout.fetch.limiter import HostLimiter
+    from vectorscout.fetch.pipeline import FetchPipeline, limit_intervals
+    from vectorscout.knowledge.api import KnowledgeAPI
+    from vectorscout.knowledge.graph import candidates
+    from vectorscout.storage.db import Database
+    from vectorscout.workflows.graph import GraphWorkflow
+
+    from conftest import HashingEmbedder
+
+    settings = replace(load_settings(), home=tmp_path)
+    kan = "Q136697096"
+    version, evidence = candidates.load_bundle()
+    evidence.pop(kan)
+    original = candidates.load_bundle
+    candidates.load_bundle = lambda: (version, evidence)
+    db = Database(tmp_path / "v.db")
+    try:
+        limiter = HostLimiter(db.path, intervals=limit_intervals(None, settings.contact))
+        pipe = FetchPipeline(HttpClient(limiter, contact=settings.contact), db)
+        flow = GraphWorkflow(KnowledgeAPI(db, HashingEmbedder()), pipe, AIClient(settings))
+        start = time.perf_counter()
+        built = flow.prerequisites(kan)
+        live = time.perf_counter() - start
+        start = time.perf_counter()
+        checked = flow.prerequisites("Q85810444")  # transformer
+        check = time.perf_counter() - start
+        runs = [checked]
+        while runs[-1].checked and len(runs) < 4:  # leftovers continue on the next use
+            runs.append(flow.prerequisites("Q85810444"))
+        start = time.perf_counter()
+        again = flow.prerequisites("Q85810444")
+        cached = time.perf_counter() - start
+        asked = db.conn.execute("SELECT count(*) FROM ai_decisions WHERE kind = 'prerequisite_check'").fetchone()[0]
+        pipe.close()
+    finally:
+        candidates.load_bundle = original
+        db.close()
+    names = lambda g: [g.concepts[c].label for c in g.order]  # noqa: E731
+    print(f"\nKAN built online in {live:.1f}s: {built.links_added} links; order {names(built.graph)}")
+    print(f"transformer: {[r.checked for r in runs]} links checked per run (first {check:.1f}s); "
+          f"{asked} questions stored; order {names(again.graph)}")
+    print(f"cached read {cached * 1000:.0f} ms; problems {built.problems + checked.problems}")
+    assert built.built_online and built.graph.edges
+    assert checked.checked > 0 and again.checked == 0, "settled; nothing asked twice"
+    assert asked == sum(r.checked for r in runs) + built.checked
+    assert checked.graph.order[-1] == "Q85810444"

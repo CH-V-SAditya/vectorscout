@@ -1,0 +1,1174 @@
+{
+ "about": "Hand-labelled prerequisites for the Phase 5 evaluation: for each concept, the bundled concepts a learner should know first (drafted by Claude, reviewed by the user).",
+ "status": "draft",
+ "concepts": [
+  {
+   "id": "Q85810444",
+   "label": "transformer",
+   "prerequisites": [
+    {
+     "id": "Q103701642",
+     "label": "attention"
+    },
+    {
+     "id": "Q113364820",
+     "label": "self-attention"
+    },
+    {
+     "id": "Q141896396",
+     "label": "positional encoding"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q121322460",
+     "label": "layer normalization"
+    },
+    {
+     "id": "Q18395344",
+     "label": "word embedding"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q43744058",
+     "label": "residual neural network"
+    }
+   ]
+  },
+  {
+   "id": "Q113364820",
+   "label": "self-attention",
+   "prerequisites": [
+    {
+     "id": "Q103701642",
+     "label": "attention"
+    },
+    {
+     "id": "Q181365",
+     "label": "scalar product"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q1049914",
+     "label": "matrix multiplication"
+    },
+    {
+     "id": "Q18395344",
+     "label": "word embedding"
+    }
+   ]
+  },
+  {
+   "id": "Q103701642",
+   "label": "attention",
+   "prerequisites": [
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q181365",
+     "label": "scalar product"
+    },
+    {
+     "id": "Q1457734",
+     "label": "recurrent neural network"
+    },
+    {
+     "id": "Q41589189",
+     "label": "sequence-to-sequence learning"
+    }
+   ]
+  },
+  {
+   "id": "Q115305900",
+   "label": "large language model",
+   "prerequisites": [
+    {
+     "id": "Q3621696",
+     "label": "language model"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q197536",
+     "label": "deep learning"
+    },
+    {
+     "id": "Q860962",
+     "label": "byte-pair encoding"
+    },
+    {
+     "id": "Q77562367",
+     "label": "self-supervised learning"
+    }
+   ]
+  },
+  {
+   "id": "Q121362277",
+   "label": "retrieval-augmented generation",
+   "prerequisites": [
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q816826",
+     "label": "information retrieval"
+    },
+    {
+     "id": "Q133284072",
+     "label": "embedding"
+    },
+    {
+     "id": "Q118396004",
+     "label": "vector database"
+    },
+    {
+     "id": "Q1784941",
+     "label": "cosine similarity"
+    },
+    {
+     "id": "Q108941486",
+     "label": "prompt engineering"
+    }
+   ]
+  },
+  {
+   "id": "Q117286419",
+   "label": "fine-tuning",
+   "prerequisites": [
+    {
+     "id": "Q6027324",
+     "label": "transfer learning"
+    },
+    {
+     "id": "Q197536",
+     "label": "deep learning"
+    },
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    },
+    {
+     "id": "Q112702082",
+     "label": "foundation model"
+    }
+   ]
+  },
+  {
+   "id": "Q130145067",
+   "label": "Low-Rank Adaptation",
+   "prerequisites": [
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    },
+    {
+     "id": "Q44337",
+     "label": "matrix"
+    },
+    {
+     "id": "Q420904",
+     "label": "singular value decomposition"
+    },
+    {
+     "id": "Q135306075",
+     "label": "parameter-efficient fine-tuning"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    }
+   ]
+  },
+  {
+   "id": "Q135306075",
+   "label": "parameter-efficient fine-tuning",
+   "prerequisites": [
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    },
+    {
+     "id": "Q6027324",
+     "label": "transfer learning"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    }
+   ]
+  },
+  {
+   "id": "Q115570683",
+   "label": "reinforcement learning from human feedback",
+   "prerequisites": [
+    {
+     "id": "Q830687",
+     "label": "reinforcement learning"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q112150238",
+     "label": "Proximal Policy Optimization"
+    },
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    },
+    {
+     "id": "Q113840014",
+     "label": "policy-gradient method"
+    }
+   ]
+  },
+  {
+   "id": "Q139833558",
+   "label": "Direct Preference Optimization",
+   "prerequisites": [
+    {
+     "id": "Q115570683",
+     "label": "reinforcement learning from human feedback"
+    },
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q1685498",
+     "label": "cross entropy"
+    }
+   ]
+  },
+  {
+   "id": "Q17084460",
+   "label": "convolutional neural network",
+   "prerequisites": [
+    {
+     "id": "Q210857",
+     "label": "convolution"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q130357269",
+     "label": "pooling layer"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q4677469",
+     "label": "activation function"
+    }
+   ]
+  },
+  {
+   "id": "Q1457734",
+   "label": "recurrent neural network",
+   "prerequisites": [
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q4677469",
+     "label": "activation function"
+    }
+   ]
+  },
+  {
+   "id": "Q6673524",
+   "label": "long short-term memory",
+   "prerequisites": [
+    {
+     "id": "Q1457734",
+     "label": "recurrent neural network"
+    },
+    {
+     "id": "Q18358230",
+     "label": "vanishing gradient problem"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q526668",
+     "label": "sigmoid function"
+    }
+   ]
+  },
+  {
+   "id": "Q798503",
+   "label": "backpropagation",
+   "prerequisites": [
+    {
+     "id": "Q207455",
+     "label": "chain rule"
+    },
+    {
+     "id": "Q173582",
+     "label": "gradient"
+    },
+    {
+     "id": "Q186475",
+     "label": "partial derivative"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    },
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    }
+   ]
+  },
+  {
+   "id": "Q1199743",
+   "label": "gradient descent",
+   "prerequisites": [
+    {
+     "id": "Q173582",
+     "label": "gradient"
+    },
+    {
+     "id": "Q29175",
+     "label": "derivative"
+    },
+    {
+     "id": "Q141495",
+     "label": "mathematical optimization"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    },
+    {
+     "id": "Q65121812",
+     "label": "learning rate"
+    }
+   ]
+  },
+  {
+   "id": "Q7617819",
+   "label": "stochastic gradient descent",
+   "prerequisites": [
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    },
+    {
+     "id": "Q65121812",
+     "label": "learning rate"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    }
+   ]
+  },
+  {
+   "id": "Q29410287",
+   "label": "Adam optimizer",
+   "prerequisites": [
+    {
+     "id": "Q7617819",
+     "label": "stochastic gradient descent"
+    },
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    },
+    {
+     "id": "Q65121812",
+     "label": "learning rate"
+    }
+   ]
+  },
+  {
+   "id": "Q2991667",
+   "label": "multilayer perceptron",
+   "prerequisites": [
+    {
+     "id": "Q690207",
+     "label": "perceptron"
+    },
+    {
+     "id": "Q4677469",
+     "label": "activation function"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    }
+   ]
+  },
+  {
+   "id": "Q192776",
+   "label": "artificial neural network",
+   "prerequisites": [
+    {
+     "id": "Q690207",
+     "label": "perceptron"
+    },
+    {
+     "id": "Q4677469",
+     "label": "activation function"
+    },
+    {
+     "id": "Q1049914",
+     "label": "matrix multiplication"
+    },
+    {
+     "id": "Q2539",
+     "label": "machine learning"
+    },
+    {
+     "id": "Q82571",
+     "label": "linear algebra"
+    }
+   ]
+  },
+  {
+   "id": "Q197536",
+   "label": "deep learning",
+   "prerequisites": [
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q2539",
+     "label": "machine learning"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    }
+   ]
+  },
+  {
+   "id": "Q1132755",
+   "label": "logistic regression model",
+   "prerequisites": [
+    {
+     "id": "Q10861030",
+     "label": "linear regression"
+    },
+    {
+     "id": "Q526668",
+     "label": "sigmoid function"
+    },
+    {
+     "id": "Q1045555",
+     "label": "maximum likelihood estimation"
+    },
+    {
+     "id": "Q1744628",
+     "label": "statistical classification"
+    },
+    {
+     "id": "Q327069",
+     "label": "conditional probability"
+    }
+   ]
+  },
+  {
+   "id": "Q282453",
+   "label": "support vector machine",
+   "prerequisites": [
+    {
+     "id": "Q1744628",
+     "label": "statistical classification"
+    },
+    {
+     "id": "Q620622",
+     "label": "kernel method"
+    },
+    {
+     "id": "Q463359",
+     "label": "convex optimization"
+    },
+    {
+     "id": "Q598870",
+     "label": "Lagrange multiplier"
+    },
+    {
+     "id": "Q125977",
+     "label": "vector space"
+    }
+   ]
+  },
+  {
+   "id": "Q2873",
+   "label": "principal component analysis",
+   "prerequisites": [
+    {
+     "id": "Q190524",
+     "label": "eigenvectors and eigenvalues"
+    },
+    {
+     "id": "Q175199",
+     "label": "variance"
+    },
+    {
+     "id": "Q82571",
+     "label": "linear algebra"
+    },
+    {
+     "id": "Q44337",
+     "label": "matrix"
+    },
+    {
+     "id": "Q16000077",
+     "label": "dimensionality reduction"
+    }
+   ]
+  },
+  {
+   "id": "Q420904",
+   "label": "singular value decomposition",
+   "prerequisites": [
+    {
+     "id": "Q44337",
+     "label": "matrix"
+    },
+    {
+     "id": "Q190524",
+     "label": "eigenvectors and eigenvalues"
+    },
+    {
+     "id": "Q82571",
+     "label": "linear algebra"
+    }
+   ]
+  },
+  {
+   "id": "Q310401",
+   "label": "k-means clustering",
+   "prerequisites": [
+    {
+     "id": "Q622825",
+     "label": "cluster analysis"
+    },
+    {
+     "id": "Q847073",
+     "label": "Euclidean distance"
+    },
+    {
+     "id": "Q1152135",
+     "label": "unsupervised learning"
+    }
+   ]
+  },
+  {
+   "id": "Q245748",
+   "label": "random forest",
+   "prerequisites": [
+    {
+     "id": "Q16766476",
+     "label": "decision tree learning"
+    },
+    {
+     "id": "Q799897",
+     "label": "bootstrap aggregating"
+    },
+    {
+     "id": "Q245652",
+     "label": "ensemble learning"
+    }
+   ]
+  },
+  {
+   "id": "Q5591907",
+   "label": "gradient boosting",
+   "prerequisites": [
+    {
+     "id": "Q16766476",
+     "label": "decision tree learning"
+    },
+    {
+     "id": "Q466303",
+     "label": "boosting"
+    },
+    {
+     "id": "Q245652",
+     "label": "ensemble learning"
+    },
+    {
+     "id": "Q1199743",
+     "label": "gradient descent"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    }
+   ]
+  },
+  {
+   "id": "Q97311562",
+   "label": "variational auto-encoder",
+   "prerequisites": [
+    {
+     "id": "Q786435",
+     "label": "autoencoder"
+    },
+    {
+     "id": "Q255166",
+     "label": "Kullback–Leibler divergence"
+    },
+    {
+     "id": "Q107154297",
+     "label": "latent space"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    },
+    {
+     "id": "Q812535",
+     "label": "Bayesian inference"
+    }
+   ]
+  },
+  {
+   "id": "Q25104379",
+   "label": "generative adversarial network",
+   "prerequisites": [
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q798503",
+     "label": "backpropagation"
+    },
+    {
+     "id": "Q1036748",
+     "label": "loss function"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    }
+   ]
+  },
+  {
+   "id": "Q114617315",
+   "label": "diffusion model",
+   "prerequisites": [
+    {
+     "id": "Q133871",
+     "label": "normal distribution"
+    },
+    {
+     "id": "Q176645",
+     "label": "Markov chain"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    }
+   ]
+  },
+  {
+   "id": "Q2664563",
+   "label": "Q-learning",
+   "prerequisites": [
+    {
+     "id": "Q830687",
+     "label": "reinforcement learning"
+    },
+    {
+     "id": "Q176789",
+     "label": "Markov decision process"
+    },
+    {
+     "id": "Q7698910",
+     "label": "Temporal difference learning"
+    },
+    {
+     "id": "Q380679",
+     "label": "dynamic programming"
+    }
+   ]
+  },
+  {
+   "id": "Q65079156",
+   "label": "deep reinforcement learning",
+   "prerequisites": [
+    {
+     "id": "Q830687",
+     "label": "reinforcement learning"
+    },
+    {
+     "id": "Q197536",
+     "label": "deep learning"
+    },
+    {
+     "id": "Q2664563",
+     "label": "Q-learning"
+    }
+   ]
+  },
+  {
+   "id": "Q112150238",
+   "label": "Proximal Policy Optimization",
+   "prerequisites": [
+    {
+     "id": "Q113840014",
+     "label": "policy-gradient method"
+    },
+    {
+     "id": "Q830687",
+     "label": "reinforcement learning"
+    },
+    {
+     "id": "Q113833343",
+     "label": "Actor-critic algorithm"
+    }
+   ]
+  },
+  {
+   "id": "Q176789",
+   "label": "Markov decision process",
+   "prerequisites": [
+    {
+     "id": "Q176645",
+     "label": "Markov chain"
+    },
+    {
+     "id": "Q5862903",
+     "label": "probability theory"
+    },
+    {
+     "id": "Q176623",
+     "label": "random variable"
+    }
+   ]
+  },
+  {
+   "id": "Q176769",
+   "label": "hidden Markov model",
+   "prerequisites": [
+    {
+     "id": "Q176645",
+     "label": "Markov chain"
+    },
+    {
+     "id": "Q327069",
+     "label": "conditional probability"
+    },
+    {
+     "id": "Q182505",
+     "label": "Bayes' theorem"
+    },
+    {
+     "id": "Q380679",
+     "label": "dynamic programming"
+    }
+   ]
+  },
+  {
+   "id": "Q812530",
+   "label": "naive Bayes classifier",
+   "prerequisites": [
+    {
+     "id": "Q182505",
+     "label": "Bayes' theorem"
+    },
+    {
+     "id": "Q327069",
+     "label": "conditional probability"
+    },
+    {
+     "id": "Q1744628",
+     "label": "statistical classification"
+    }
+   ]
+  },
+  {
+   "id": "Q812535",
+   "label": "Bayesian inference",
+   "prerequisites": [
+    {
+     "id": "Q182505",
+     "label": "Bayes' theorem"
+    },
+    {
+     "id": "Q327069",
+     "label": "conditional probability"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    }
+   ]
+  },
+  {
+   "id": "Q1685498",
+   "label": "cross entropy",
+   "prerequisites": [
+    {
+     "id": "Q204570",
+     "label": "information entropy"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    },
+    {
+     "id": "Q255166",
+     "label": "Kullback–Leibler divergence"
+    }
+   ]
+  },
+  {
+   "id": "Q255166",
+   "label": "Kullback–Leibler divergence",
+   "prerequisites": [
+    {
+     "id": "Q204570",
+     "label": "information entropy"
+    },
+    {
+     "id": "Q200726",
+     "label": "probability distribution"
+    }
+   ]
+  },
+  {
+   "id": "Q18395344",
+   "label": "word embedding",
+   "prerequisites": [
+    {
+     "id": "Q125977",
+     "label": "vector space"
+    },
+    {
+     "id": "Q30642",
+     "label": "natural language processing"
+    },
+    {
+     "id": "Q1784941",
+     "label": "cosine similarity"
+    }
+   ]
+  },
+  {
+   "id": "Q22673982",
+   "label": "Word2vec",
+   "prerequisites": [
+    {
+     "id": "Q18395344",
+     "label": "word embedding"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    }
+   ]
+  },
+  {
+   "id": "Q61726893",
+   "label": "bidirectional encoder representations from transformers",
+   "prerequisites": [
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q77562367",
+     "label": "self-supervised learning"
+    },
+    {
+     "id": "Q18395344",
+     "label": "word embedding"
+    },
+    {
+     "id": "Q117286419",
+     "label": "fine-tuning"
+    }
+   ]
+  },
+  {
+   "id": "Q116777014",
+   "label": "generative pre-trained transformer",
+   "prerequisites": [
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q3621696",
+     "label": "language model"
+    },
+    {
+     "id": "Q77562367",
+     "label": "self-supervised learning"
+    }
+   ]
+  },
+  {
+   "id": "Q55080248",
+   "label": "batch normalization",
+   "prerequisites": [
+    {
+     "id": "Q197536",
+     "label": "deep learning"
+    },
+    {
+     "id": "Q175199",
+     "label": "variance"
+    },
+    {
+     "id": "Q7617819",
+     "label": "stochastic gradient descent"
+    }
+   ]
+  },
+  {
+   "id": "Q25339462",
+   "label": "dropout",
+   "prerequisites": [
+    {
+     "id": "Q331309",
+     "label": "overfitting"
+    },
+    {
+     "id": "Q2061913",
+     "label": "regularization"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    }
+   ]
+  },
+  {
+   "id": "Q74253442",
+   "label": "knowledge distillation",
+   "prerequisites": [
+    {
+     "id": "Q197536",
+     "label": "deep learning"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    },
+    {
+     "id": "Q131164003",
+     "label": "model compression"
+    },
+    {
+     "id": "Q1685498",
+     "label": "cross entropy"
+    }
+   ]
+  },
+  {
+   "id": "Q107675654",
+   "label": "vision transformer",
+   "prerequisites": [
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q17084460",
+     "label": "convolutional neural network"
+    },
+    {
+     "id": "Q844240",
+     "label": "computer vision"
+    },
+    {
+     "id": "Q113364820",
+     "label": "self-attention"
+    }
+   ]
+  },
+  {
+   "id": "Q124169113",
+   "label": "Contrastive Language-Image Pre-Training",
+   "prerequisites": [
+    {
+     "id": "Q118151690",
+     "label": "contrastive learning"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    },
+    {
+     "id": "Q133284072",
+     "label": "embedding"
+    },
+    {
+     "id": "Q96416030",
+     "label": "zero-shot learning"
+    }
+   ]
+  },
+  {
+   "id": "Q107750691",
+   "label": "graph neural network",
+   "prerequisites": [
+    {
+     "id": "Q131476",
+     "label": "graph theory"
+    },
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q133284072",
+     "label": "embedding"
+    }
+   ]
+  },
+  {
+   "id": "Q139963345",
+   "label": "Speculative decoding",
+   "prerequisites": [
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q3621696",
+     "label": "language model"
+    },
+    {
+     "id": "Q85810444",
+     "label": "transformer"
+    }
+   ]
+  },
+  {
+   "id": "Q135305651",
+   "label": "chain-of-thought prompting",
+   "prerequisites": [
+    {
+     "id": "Q108941486",
+     "label": "prompt engineering"
+    },
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q117322965",
+     "label": "in-context learning"
+    }
+   ]
+  },
+  {
+   "id": "Q117322965",
+   "label": "in-context learning",
+   "prerequisites": [
+    {
+     "id": "Q115305900",
+     "label": "large language model"
+    },
+    {
+     "id": "Q110797734",
+     "label": "few-shot learning"
+    },
+    {
+     "id": "Q108941486",
+     "label": "prompt engineering"
+    }
+   ]
+  },
+  {
+   "id": "Q30688561",
+   "label": "mixture of experts",
+   "prerequisites": [
+    {
+     "id": "Q192776",
+     "label": "artificial neural network"
+    },
+    {
+     "id": "Q245652",
+     "label": "ensemble learning"
+    },
+    {
+     "id": "Q7554146",
+     "label": "softmax function"
+    }
+   ]
+  },
+  {
+   "id": "Q198099",
+   "label": "quantization",
+   "prerequisites": [
+    {
+     "id": "Q117879",
+     "label": "floating point"
+    },
+    {
+     "id": "Q1994657",
+     "label": "half-precision floating-point format"
+    },
+    {
+     "id": "Q131164003",
+     "label": "model compression"
+    }
+   ]
+  }
+ ]
+}

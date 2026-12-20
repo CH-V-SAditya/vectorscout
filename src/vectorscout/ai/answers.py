@@ -33,9 +33,22 @@ class SenseChoice(AnswerSchema):
 
 
 class SenseChoices(AnswerSchema):
-    """Concept linking close calls: which meaning a name has in its passage (batched, small tier)."""
+    """Concept linking close calls: which meaning a name has in its passage (batched, mid tier)."""
 
     choices: list[SenseChoice] = Field(description="One choice per item, in item order.")
+
+
+class PrereqVerdict(AnswerSchema):
+    item: int = Field(description="The item number from the task.")
+    first: Literal["A", "B", "neither"] = Field(description=(
+        "\"A\" if A must be understood before B, \"B\" if B must be understood before A, \"neither\" if a learner "
+        "can understand either without the other."))
+
+
+class PrereqVerdicts(AnswerSchema):
+    """Uncertain prerequisite links: which concept a learner needs first (batched, mid tier)."""
+
+    verdicts: list[PrereqVerdict] = Field(description="One verdict per item, in item order.")
 
 
 CATEGORIES = ("Models", "Research", "Tools", "Industry", "Infrastructure")

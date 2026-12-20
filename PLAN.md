@@ -651,8 +651,10 @@ everything together.
 - Simple walks (all prerequisites of a concept, up to a set depth) run in
   SQL with recursive queries.
 - Graph algorithms (cycle detection, learning order, layouts for
-  `foundation`, `teach` and `doc` diagrams) load the relevant subgraph into
-  NetworkX in memory.
+  `foundation`, `teach` and `doc` diagrams) run in memory on the relevant
+  subgraph (plain Python since Phase 5; NetworkX was not needed).
+- Links come from structure (Wikidata, Wikipedia: Phase 5) and from one
+  web-search AI call per concept (Phase 5b), combined.
 - If the graph outgrows SQLite, or multi-user hosting arrives, the same
   node/edge model moves to a graph database behind the Knowledge API without
   changing the commands.
@@ -668,6 +670,8 @@ Every fact the tool shows must be traceable to a source.
 - Every concept has a Wikidata QID or Wikipedia URL, or is marked
   `provisional` with the documents it was found in.
 - Every prerequisite link stores where it came from and a confidence value.
+  An AI-researched link stores the web pages from the provider's search
+  results (grounding metadata), never a URL the model wrote itself.
 - Every AI-generated sentence that states a fact carries a citation marker
   `[S1]`, `[S2]`… pointing to a stored source. An answer with uncited claims,
   or a citation pointing to a source that was not retrieved, **fails the
@@ -802,6 +806,11 @@ Phases 9–11 complete the MVP.
 - Prerequisite candidates (Wikidata hierarchy, Wikipedia lead links, RefD,
   citation and date order); scoring; batched AI yes/no checks for uncertain
   links; concept importance per domain.
+- *As built:* the evidence for the bundled concepts ships with the app
+  (`scripts/build_graph.py`); concepts outside it are built online with two
+  requests. Citation order was dropped (no reliable "introducing paper");
+  Wikidata dates count against links from newer to older concepts. The
+  check asks "A first, B first or neither" on the mid tier. See PROGRESS.md.
 
 #### Tests
 
@@ -810,6 +819,81 @@ Phases 9–11 complete the MVP.
   (and LectureBank if suitable), each source alone versus combined.
 - Latency: cold build and cached lookup.
 - Citation: every link has a source and confidence.
+
+### Phase 5b: AI-researched concept links
+
+Added 2026-12-20 at the user's request, after Phase 5's evaluation: links
+from structure alone found 13 % of the hand-labelled prerequisites (45 %
+with the AI check), and nothing found links that no Wikipedia lead names
+(positional encoding and softmax before the transformer). Related concepts
+were not measured at all.
+
+**Idea.** For each concept, one AI call with web search (Gemini: Grounding
+with Google Search; Claude: the web search tool) researches what the
+concept is and returns its foundational concepts and its related concepts,
+each with the reason and the web pages it came from. This is one call per
+concept, not an agent: the provider runs the searches inside the call.
+
+**Steps (a workflow, per concept, once):**
+
+1. *Research call* (mid tier, web search on). Input: the concept's name,
+   description and Wikipedia URL, and the candidates the structural graph
+   already has (so the model confirms or rejects them as well as adding).
+   Output schema: a one-line definition; up to 8 foundational concepts
+   (name, why it is needed, kind: theory / technique / component); up to 10
+   related concepts (name, relation: part of, variant of, used with,
+   alternative to, applied in, why); all with their source pages.
+2. *Sources* come only from the provider's grounding metadata (the pages it
+   actually searched), never from URLs the model writes. Gemini 3 has a
+   reported issue where grounding metadata is empty when structured output
+   is on; if that happens, the call is split in two: a grounded call
+   answering in text, then a cheap ungrounded call that turns the text
+   into the schema. Measured before choosing.
+3. *Names to concepts* through the existing dictionary (exact, plural,
+   fuzzy); unknown names are looked up on Wikidata (Phase 3); still unknown
+   but named on a source page → a provisional concept backed by that page.
+4. *Combine with structure:* AI and structure agree → accepted, high
+   confidence; AI alone, with a source page → accepted, marked
+   `ai_research`; structure alone → stays pending (the Phase 5 check, or
+   dropped if the research call rejected it). Directions are checked for
+   cycles; a contradiction ("A before B" and "B before A") becomes pending.
+5. *Cache forever* (shared by all paths); `foundation --refresh` redoes one
+   concept.
+
+**When it runs:** lazily, the first time `foundation`, `jargon`, `core`,
+`teach` or `compare` needs a concept. Optionally, a maintainer script
+researches the bundled concepts once and ships the result (about 550 calls;
+see cost), so the common concepts are instant and free for every user.
+Without an AI key, the structural graph from Phase 5 is shown, as now.
+
+**Cost and limits (to confirm on the user's key before building):** Gemini
+3.x grounding: 5,000 grounded requests a month free, then $14 per 1,000;
+plus tokens (about 2–4k in, 600 out per concept on the mid tier). So about
+$0.015–0.02 per concept after the free allowance, once per concept. Claude
+web search: $10 per 1,000 searches plus tokens. A free-tier Gemini key may
+have a lower daily grounding limit; on 429 the structural graph is shown
+and the research is retried on next use.
+
+**Latency:** a grounded call takes several seconds; `foundation` on a new
+concept shows the structural graph at once and fills in when the research
+returns (budget stays < 10 s with progress).
+
+#### Tests
+
+- Unit: schema rules (limits, kinds, relations), name resolution, combining
+  with structure, contradictions and cycles, sources only from grounding
+  metadata (a model-written URL is rejected), cache and refresh, fallback
+  without AI or on 429.
+- API: recorded grounded responses from Gemini and Claude (with and without
+  grounding metadata).
+- Evaluation: the reviewed gold set for foundations (54 concepts) and a new
+  gold set for related concepts (about 30 concepts); precision and recall
+  for structure alone, research alone and combined. Target: precision ≥ 0.8
+  and recall ≥ 0.7 for foundations, checked by hand where the gold set is
+  silent.
+- Latency: research call, and the cached read.
+- Citation: every AI-researched link has at least one source page from the
+  grounding metadata; a link without one is not stored.
 
 ### Phase 6: `foundation`, `core` and `jargon`
 
@@ -918,7 +1002,7 @@ Phases 9–11 complete the MVP.
 | Shell start to prompt | < 1 s |
 | `help`, `switch`, `path list`, `session` commands, `recall` | < 100 ms |
 | `foundation`, `core`, `jargon` (cached) | < 300 ms to first frame |
-| `foundation` (new concept) | < 10 s, with progress |
+| `foundation` (new concept) | < 10 s, with progress (the structural graph at once; AI research fills in) |
 | Concept commands (cached) | < 200 ms |
 | Concept commands (uncached) | < 2 s to first token |
 | `teach` | < 3 s to the first lesson; < 2 s between lessons |
@@ -937,4 +1021,8 @@ Phases 9–11 complete the MVP.
 - Anthropic and The Batch have no feed at the usual paths: leave them out,
   or use the scraping fallback after the MVP.
 - Exact default depth for `teach` after the first user tests.
+- Phase 5b: whether to research the ~550 bundled concepts once with the
+  maintainer's key and ship the result, or research every concept lazily on
+  each user's key; and whether grounding metadata arrives with structured
+  output on the chosen Gemini model.
 

@@ -31,6 +31,7 @@ vectorscout/
 ├── .gitignore
 ├── scripts/                    # maintainer tools, not shipped in the package
 │   ├── build_concepts.py       # rebuilds the bundled concept seed from Wikidata/Wikipedia (P3)
+│   ├── build_graph.py          # rebuilds the bundled graph evidence (statements, links, leads) (P5)
 │   └── concept_terms.txt       # curated seed terms, with QID pins for verified renames
 ├── src/vectorscout/            # the application package
 └── tests/                      # unit, api, latency, citation and eval tests
@@ -107,7 +108,7 @@ src/vectorscout/
 │       │                       #   document_sources, vectors on first use, pruning (P4)
 │       ├── concepts.py         # concepts, aliases, mentions, decisions, lookups, linking state (P3)
 │       ├── stories.py          # stories, story_documents, ranking signals, recent feed documents (P4)
-│       ├── graph.py
+│       ├── graph.py            # concept_edges, edge_evidence, graph_builds, importance (P5)
 │       ├── cache.py
 │       └── usage.py
 │
@@ -139,11 +140,13 @@ src/vectorscout/
 │   ├── concepts.py             # ConceptIndex: seed install, resolve (exact/fuzzy), add, merge (P3)
 │   ├── data/concepts.json.gz   # bundled seed: ~555 concepts, ~4k aliases (Wikidata CC0) (P3)
 │   ├── stories.py              # grouping into stories, follow-ups, ranking without AI (P4)
+│   ├── data/graph.json.gz      # bundled graph evidence: Wikidata statements, Wikipedia links (P5)
 │   └── graph/                  # prerequisite graph (P5)
-│       ├── candidates.py       # Wikidata, lead links, RefD, citation order
-│       ├── scoring.py          # combine evidence, choose what the AI checks
-│       ├── order.py            # NetworkX: learning order, cycles, layouts
-│       └── importance.py       # concept importance per domain (for `core`)
+│       ├── candidates.py       # evidence per concept (bundle or live), link mapping, candidate pairs
+│       ├── scoring.py          # RefD, signals, confidence; accepted / pending; all links for a set
+│       ├── order.py            # cycles, redundant links, depths, learning order (plain Python)
+│       ├── importance.py       # concept importance per domain (for `core`)
+│       └── store.py            # ConceptGraph (KnowledgeAPI.graph): install, live build, reads, checks
 │
 ├── workflows/                  # multi-step command logic (no SQL, no HTTP here)
 │   ├── workspace.py            # paths, sessions, notes, pins, recall; the Recorder (P1)
@@ -151,6 +154,7 @@ src/vectorscout/
 │   ├── concepts.py             # ConceptWorkflow: link, AI close calls, topic lookup (P3)
 │   ├── scan.py                 # scan, focus: poll → stories → rank → one card call → 3–5 cards (P4; week P10)
 │   ├── sources.py              # source add (discover, confirm, follow), list, remove (P4)
+│   ├── graph.py                # prerequisites: install, online build, batched AI checks (P5)
 │   ├── concept.py              # shared engine for concept commands (P7)
 │   ├── teach.py                # (P8)
 │   ├── research.py             # expand, archive, whatif (P10)
@@ -213,6 +217,10 @@ tests/
 - The normal test run sends **no** network requests. Live smoke tests are
   marked and run only on demand. Since Phase 4 an autouse fixture in
   `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 5 adds `unit/test_graph.py`, `api/test_graph_api.py`,
+  `citation/test_graph_citations.py` and `eval/test_prerequisite_eval.py` with its gold set
+  `eval/gold/prerequisites.json` (54 concepts). `uv run python tests/eval/test_prerequisite_eval.py`
+  prints precision and recall per evidence source.
 - Phase 4 adds `unit/test_feeds.py`, `unit/test_scan.py`,
   `api/test_story_cards.py` and `citation/test_scan_citations.py`. Feed and
   robots.txt recordings (`recordings/feed_*.xml`, `recordings/robots_*.txt`)

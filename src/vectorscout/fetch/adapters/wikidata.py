@@ -80,3 +80,13 @@ def parse_entities(text: str, matched: dict[str, str] | None = None) -> list[Wik
     order = list(matched or {})
     items.sort(key=lambda i: order.index(i.id) if i.id in order else len(order))
     return items
+
+
+def claims_params(ids: list[str]) -> dict[str, str]:
+    """Statements only (for the prerequisite graph, P5)."""
+    return {"action": "wbgetentities", "ids": "|".join(ids), "props": "claims", "format": "json"}
+
+
+def parse_claims(text: str) -> dict[str, dict]:
+    """Item ID → raw entity JSON (its `claims`)."""
+    return {qid: e for qid, e in _json(text).get("entities", {}).items() if "missing" not in e}

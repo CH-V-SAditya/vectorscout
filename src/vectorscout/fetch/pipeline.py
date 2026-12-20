@@ -43,6 +43,7 @@ S2_INTERVAL_MS = 3000
 S2_INTERVAL_WITH_KEY_MS = 1000
 # Wikimedia (2026): 10 requests/min without contact details in the user agent, 200/min with them.
 WIKIMEDIA_INTERVAL_MS = 6000
+MAX_LINK_PAGES = 3  # an article with more than 1500 links is cut there (P5)
 WIKIMEDIA_INTERVAL_WITH_CONTACT_MS = 1000
 
 
@@ -190,6 +191,29 @@ class FetchPipeline:
         """Other names of an article; skipped (RateLimited) rather than waited for when the slot is not free."""
         res = self.http.get(wikipedia.API_URL, params=wikipedia.redirect_params(title), max_wait_ms=max_wait_ms)
         return wikipedia.parse_redirects(res.text)
+
+    # -- prerequisite graph (P5) --------------------------------------------------------
+
+    def concept_graph_data(self, qid: str, title: str | None) -> tuple[dict | None, list[str], str]:
+        """(Wikidata entity with its statements, titles its Wikipedia article links to, the article's lead).
+
+        Two requests on two hosts (a third or fourth only for articles with more than 500 links)."""
+        wait = WIKIMEDIA_INTERVAL_MS + 2_000
+        res = self.http.get(wikidata.API_URL, params=wikidata.claims_params([qid]), max_wait_ms=wait)
+        entity = wikidata.parse_claims(res.text).get(qid)
+        titles: list[str] = []
+        intro = ""
+        if title:
+            params: dict = wikipedia.links_params(title)
+            for _ in range(MAX_LINK_PAGES):
+                more, lead, cont = wikipedia.parse_links(
+                    self.http.get(wikipedia.API_URL, params=params, max_wait_ms=wait).text)
+                titles += more
+                intro = intro or lead
+                if not cont:
+                    break
+                params = {**params, **cont}
+        return entity, titles, intro
 
     def _executor(self) -> ThreadPoolExecutor:
         if self._pool is None:

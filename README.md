@@ -68,7 +68,10 @@ VECTORSCOUT_LIVE=1 uv run pytest tests/api/test_live.py -s
 
 The bundled concept dictionary (`src/vectorscout/knowledge/data/concepts.json.gz`)
 is built by `scripts/build_concepts.py` from [Wikidata](https://www.wikidata.org)
-(CC0) and English Wikipedia redirect titles. Paper metadata comes from arXiv
+(CC0) and English Wikipedia redirect titles. The bundled prerequisite graph
+evidence (`src/vectorscout/knowledge/data/graph.json.gz`) is built by
+`scripts/build_graph.py` from Wikidata statements and the link targets of
+English Wikipedia articles; no article text is stored. Paper metadata comes from arXiv
 and Semantic Scholar; VectorScout links to arXiv abstract pages and does not
 redistribute PDFs. Feeds are read only from published RSS/Atom or WordPress
 endpoints, robots.txt is respected, and every card links to the original post.

@@ -1,4 +1,4 @@
-"""Latency budgets from PLAN.md §10 for the phases built so far (0–3)."""
+"""Latency budgets from PLAN.md §10 for the phases built so far (0–5)."""
 
 import os
 import subprocess
@@ -237,3 +237,38 @@ def test_source_add_under_5s(scan_shell, clock):
     start = time.perf_counter()
     step = shell.handle("source add example-ai.org").steps[0]
     assert step.status == "ok" and time.perf_counter() - start < 5
+
+
+# -- Phase 5: the prerequisite graph (bundled evidence, no network) ----------------------------------------
+
+
+@pytest.fixture(scope="module")
+def graph_db(tmp_path_factory):
+    from vectorscout.knowledge.api import KnowledgeAPI
+    from vectorscout.storage.db import Database
+
+    from conftest import HashingEmbedder
+
+    db = Database(tmp_path_factory.mktemp("graph") / "v.db")
+    kb = KnowledgeAPI(db, HashingEmbedder())
+    kb.concepts.ensure_seed()
+    yield kb
+    db.close()
+
+
+def test_cold_graph_install_is_a_one_time_second_or_two(graph_db):
+    """Scoring and storing the whole bundled graph, once per database (and per new bundle)."""
+    start = time.perf_counter()
+    added = graph_db.graph.ensure()
+    elapsed = time.perf_counter() - start
+    assert added > 1000
+    assert elapsed < 5.0, f"graph install {elapsed:.2f} s"
+
+
+def test_cached_prerequisites_read_well_under_the_first_frame_budget(graph_db, benchmark):
+    """`foundation` (cached) must draw its first frame within 300 ms; the graph read is a small part of it."""
+    graph_db.graph.ensure()
+    graph = graph_db.graph.prerequisites("Q85810444", depth=2, with_evidence=True)
+    assert graph.edges
+    assert mean_seconds(benchmark, lambda: graph_db.graph.prerequisites("Q85810444", depth=2, with_evidence=True),
+                        runs=20) < 0.05

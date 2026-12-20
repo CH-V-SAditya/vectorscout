@@ -741,52 +741,72 @@ Notes:
 ```sql
 CREATE TABLE concept_edges (
     id            INTEGER PRIMARY KEY,
-    from_concept  TEXT NOT NULL REFERENCES concepts(id),
-    to_concept    TEXT NOT NULL REFERENCES concepts(id),
+    from_concept  TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+    to_concept    TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
     type          TEXT NOT NULL CHECK (type IN ('prerequisite_of', 'subclass_of', 'part_of', 'related_to')),
     confidence    REAL NOT NULL CHECK (confidence BETWEEN 0 AND 1),
-    verified_by   TEXT NOT NULL CHECK (verified_by IN ('structure', 'ai_check', 'user')),
+    status        TEXT NOT NULL CHECK (status IN ('accepted', 'pending', 'rejected')),
+    verified_by   TEXT CHECK (verified_by IN ('structure', 'ai_check', 'user')),
     created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (from_concept, to_concept, type),
-    CHECK (from_concept <> to_concept)
+    CHECK (from_concept <> to_concept),
+    CHECK ((status = 'pending') = (verified_by IS NULL))
 );
-CREATE INDEX concept_edges_to ON concept_edges(to_concept, type);
+CREATE INDEX concept_edges_to ON concept_edges(to_concept, type, status);
+CREATE INDEX concept_edges_from ON concept_edges(from_concept, type, status);
 
 CREATE TABLE edge_evidence (
-    edge_id   INTEGER NOT NULL REFERENCES concept_edges(id) ON DELETE CASCADE,
-    kind      TEXT    NOT NULL CHECK (kind IN (
-                  'wikidata_subclass', 'wikidata_based_on', 'wikidata_uses', 'wikidata_part_of',
-                  'wikipedia_lead_link', 'refd', 'citation_order', 'ai_check')),
-    detail    TEXT    NOT NULL,      -- e.g. the Wikidata statement, RefD score, cited paper ID
-    weight    REAL    NOT NULL,
-    source_url TEXT   NOT NULL,      -- citation contract: every link traceable
+    edge_id    INTEGER NOT NULL REFERENCES concept_edges(id) ON DELETE CASCADE,
+    kind       TEXT    NOT NULL CHECK (kind IN (
+                   'wikidata_subclass', 'wikidata_instance', 'wikidata_part_of', 'wikidata_based_on',
+                   'wikidata_uses', 'wikidata_facet', 'wikipedia_lead_link', 'wikipedia_link', 'refd',
+                   'date_order', 'ai_check')),
+    detail     TEXT    NOT NULL CHECK (length(detail) > 0),  -- the statement, RefD score, years, AI answer
+    weight     REAL    NOT NULL,                             -- negative: evidence against
+    source_url TEXT    NOT NULL CHECK (source_url LIKE 'https://%' OR source_url LIKE 'ai:%'),
     PRIMARY KEY (edge_id, kind, detail)
 );
 ```
 
-`A prerequisite_of B` reads "A must be understood before B".
+- `A prerequisite_of B` reads "A must be understood before B".
+  `subclass_of` and `part_of` run from the narrower concept to the broader
+  one; `related_to` is stored once per pair (lower ID first).
+- **States.** `accepted` links are shown. `pending` links are uncertain
+  (they wait for one batched AI check on first use). `rejected` links are
+  kept so the same question is never asked twice. Accepted links that would
+  close a cycle are made pending.
+- **Upgrades.** A newer bundled graph replaces the links made from
+  structure; links decided by the AI or the user stay, and so do links of
+  concepts built online.
+- Removed from the plan: the `citation_order` evidence kind (there is no
+  reliable "paper that introduced this concept" to compare); Wikidata's
+  invention dates (`date_order`) take its place as evidence against links
+  that point from a newer concept to an older one.
 
 **All prerequisites of a concept, in SQL** (used by `foundation`):
 
 ```sql
-WITH RECURSIVE prereq(concept_id, depth) AS (
+WITH RECURSIVE reach(id, depth) AS (
     SELECT :concept_id, 0
     UNION
-    SELECT e.from_concept, p.depth + 1
-    FROM concept_edges e
-    JOIN prereq p ON e.to_concept = p.concept_id
-    WHERE e.type = 'prerequisite_of' AND e.confidence >= :min_conf AND p.depth < :max_depth
+    SELECT e.from_concept, r.depth + 1
+    FROM concept_edges e JOIN reach r ON e.to_concept = r.id
+    WHERE e.type = 'prerequisite_of' AND e.status = 'accepted' AND r.depth < :max_depth
 )
-SELECT concept_id, min(depth) AS depth FROM prereq GROUP BY concept_id;
+SELECT * FROM concept_edges
+WHERE type = 'prerequisite_of' AND status = 'accepted'
+  AND to_concept IN (SELECT id FROM reach WHERE depth < :max_depth);
 ```
 
-The result is loaded into NetworkX for learning order and layout.
+Learning order, cycle removal and redundant links are computed in Python
+(`knowledge/graph/order.py`; a subgraph has tens of nodes, so NetworkX is
+not needed).
 
 ### 9.2 `graph_builds`
 
 ```sql
 CREATE TABLE graph_builds (
-    concept_id   TEXT PRIMARY KEY REFERENCES concepts(id),
+    concept_id   TEXT PRIMARY KEY REFERENCES concepts(id) ON DELETE CASCADE,
     status       TEXT NOT NULL CHECK (status IN ('building', 'built', 'failed')),
     built_at     TEXT,
     depth        INTEGER NOT NULL,
@@ -794,15 +814,16 @@ CREATE TABLE graph_builds (
 );
 ```
 
-`foundation X` builds X's neighbourhood only once; afterwards it is a pure
-read.
+Concepts outside the bundled graph whose links were built online (two
+Wikimedia requests). A failed build is not retried automatically. The
+bundled graph itself is tracked by `app_state.graph_bundle_version`.
 
 ### 9.3 `concept_importance` (for `core`)
 
 ```sql
 CREATE TABLE concept_importance (
-    domain_id    TEXT NOT NULL REFERENCES concepts(id),   -- e.g. 'computer vision'
-    concept_id   TEXT NOT NULL REFERENCES concepts(id),
+    domain_id    TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,   -- e.g. computer vision
+    concept_id   TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
     score        REAL NOT NULL,
     doc_count    INTEGER NOT NULL,
     source_count INTEGER NOT NULL,
@@ -811,12 +832,17 @@ CREATE TABLE concept_importance (
 );
 ```
 
+Recomputed on request (no AI, milliseconds): members are the concepts under
+the domain in the hierarchy and the concepts its article links to; the score
+mixes how many members build on a concept, how often stored documents
+mention it, and whether the domain's lead names it.
+
 ### 9.4 Learning progress: `path_concepts` and `entry_concepts`
 
 ```sql
 CREATE TABLE path_concepts (
-    path_id     INTEGER NOT NULL REFERENCES paths(id),
-    concept_id  TEXT    NOT NULL REFERENCES concepts(id),
+    path_id     INTEGER NOT NULL REFERENCES paths(id) ON DELETE CASCADE,
+    concept_id  TEXT    NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
     status      TEXT    NOT NULL DEFAULT 'unknown' CHECK (status IN ('unknown', 'learning', 'learned')),
     first_seen  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     updated_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -825,7 +851,7 @@ CREATE TABLE path_concepts (
 
 CREATE TABLE entry_concepts (
     step_id     INTEGER NOT NULL REFERENCES entry_steps(id) ON DELETE CASCADE,
-    concept_id  TEXT    NOT NULL REFERENCES concepts(id),
+    concept_id  TEXT    NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
     role        TEXT    NOT NULL CHECK (role IN ('subject', 'covered', 'mentioned')),
     PRIMARY KEY (step_id, concept_id)
 );
@@ -835,7 +861,8 @@ CREATE INDEX entry_concepts_by_concept ON entry_concepts(concept_id);
 `recall <concept>` is a join from `entry_concepts` to `entry_steps`,
 `session_entries` and `session_paths` (filtered to the active path, or not
 for `recall all`). `learn`, `teach` and `explain` move a concept to
-`learning`; finishing its `teach` lesson moves it to `learned`.
+`learning`; finishing its `teach` lesson moves it to `learned`. Both tables
+are created in 0005 and first written in Phases 6–8.
 
 ## 10. Caches (0006, Phase 7)
 

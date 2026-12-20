@@ -64,6 +64,17 @@ _TEMPLATES = [
         "For each item, decide which listed concept the name means in its passage, judging only from the passage.",
         "Answer \"none\" when no option fits; never invent an ID.",
     )),
+    # Mid tier: the small model with minimal thinking gave different answers to the same batch on repeated
+    # runs; the mid tier gave the same answers three times (measured 2026-12-20). Answers are cached forever.
+    StyleTemplate("prereq", "mid", "precise", "course designer", 400, (
+        "For each pair of AI concepts, say which one builds on the other: \"A\" if B builds on A (a learner "
+        "needs A to understand B), \"B\" if A builds on B, \"neither\" if neither needs the other (related "
+        "topics, alternatives, or an application and a field it merely belongs to).",
+        "A specific technique builds on the general ideas it uses, not the other way round; judge from the "
+        "descriptions given and how the field is normally taught.",
+        "Examples: probability theory / Bayes' theorem → A; BLEU / machine translation → B; "
+        "k-means clustering / DBSCAN → neither.",
+    ), version=3),
     StyleTemplate("isolate", "small", "clear and focused", "beginner", 500, (
         "Explain only the core idea of this one concept; do not introduce other concepts.",
         "Add one or two concrete examples.",

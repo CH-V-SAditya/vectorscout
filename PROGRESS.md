@@ -19,7 +19,8 @@ Reference documents (read before working on a phase):
 | 2 | Fetch pipeline, `search` | **Done** (2026-12-20) |
 | 3 | Concept linking | **Done** (2026-12-20) |
 | 4 | Feeds, `source`, `scan`, `focus` | **Done** (2026-12-20) |
-| 5 | Foundation graph | Not started |
+| 5 | Foundation graph | **Done** (2026-12-20) |
+| 5b | AI-researched concept links (web search; added 2026-12-20) | Planned |
 | 6 | `foundation`, `core`, `jargon` | Not started |
 | 7 | Concept commands, AI translation of plain English | Not started |
 | 8 | `teach` | Not started |
@@ -180,9 +181,26 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] arXiv-list-only papers unused for 30 days are pruned at each scan
 - [x] Tests: unit, API (recordings), latency, citation; a test guard blocks real network access; ruff clean
 
-## Next: Phase 5 (foundation graph)
+## Phase 5 checklist
 
-Start after the user confirms.
+- [x] `0005_graph.sql`: `concept_edges` (accepted / pending / rejected), `edge_evidence` (source URL required),
+      `graph_builds`, `concept_importance`, `path_concepts`, `entry_concepts`
+- [x] Bundled evidence `data/graph.json.gz` (34 KB) from `scripts/build_graph.py`: 582 Wikidata statements,
+      32,712 article links and 2,105 lead links between the 548 bundled concepts with an article; 61 dates
+- [x] Scoring: Wikidata statements, lead links, RefD (direction only), dates against newer-to-older links;
+      accepted only with a statement and a lead link, uncertain ones wait for the AI; cycles made uncertain
+- [x] Installed on first use (2.3 s, once per database and per new bundle); decided links survive upgrades
+- [x] Concepts outside the bundle built online from two Wikimedia requests and scored against the bundle
+- [x] AI check "A first, B first or neither": batched (≤ 20 pairs), level by level, at most 3 calls a run,
+      mid tier, each answer cached forever; without AI only structural links show
+- [x] Learning order, cycle removal, redundant links, depths (plain Python)
+- [x] Concept importance per domain for `core` (hierarchy and concepts whose lead names the domain)
+- [x] Gold set: 54 concepts, 211 prerequisites (drafted by Claude, **awaiting the user's review**)
+- [x] Tests: unit, API (recordings), latency, citation, evaluation; ruff clean
+
+## Next: Phase 5b (AI-researched concept links), then Phase 6
+
+Added at the user's request after Phase 5's evaluation (PLAN.md Phase 5b). Start after the user confirms.
 
 ### 2026-12-20 (Phase 1)
 
@@ -343,6 +361,52 @@ Start after the user confirms.
   no requests. Gemini accepted the nested card schema. MarkTechPost's robots.txt answers 403, which
   RFC 9309 treats as "allow".
 
+### 2026-12-20 (Phase 5)
+
+- Built the prerequisite graph. No new dependencies.
+- **Test results:** 521 passed, 4 skipped (live tests), `ruff check` clean.
+  - Unit (25 new, `test_graph.py`): link mapping (shared names, plurals in leads), statements and dates,
+    RefD direction, accepted / pending / none, dates against newer concepts, evidence both ways, cycles
+    made pending, learning order, redundant links, depths, domain members and ranking, install with
+    evidence, decided links kept across a new bundle, an AI answer reversing or rejecting a link,
+    relations, core concepts, one batched check remembered, no AI, the per-run cap.
+  - API (4 new, recorded Wikidata statements and Wikipedia links for Kolmogorov–Arnold networks):
+    recordings parse; built once from two requests; checked level by level; a failed build is reported.
+  - Citation (4 new): every link has evidence with a Wikidata or Wikipedia URL, a confidence and a
+    consistent state; shown links point at referenced concepts; the schema rejects a link without a source.
+  - Evaluation (4 new + 1 live): on the 50 gold concepts that have articles (four have none: self-attention,
+    PEFT, DPO, chain-of-thought prompting).
+  - Latency (2 new): install 2.3 s once (budget 5 s); a cached `prerequisites` read 2 ms (budget 50 ms
+    inside `foundation`'s 300 ms first frame).
+- **Evaluation** (precision P and recall R against the draft gold set, direct prerequisites):
+
+  | Evidence | P | R |
+  | --- | --- | --- |
+  | Wikidata statements (accepted + uncertain) | 0.58 | 0.16 |
+  | Wikipedia lead links (all uncertain) | 0.24 | 0.38 |
+  | RefD alone (measured: right 1 time in 25) | 0.04 | 0.30 |
+  | Combined, accepted without AI | 0.68 | 0.13 |
+  | Combined, accepted + uncertain (the ceiling for the AI check) | 0.27 | 0.46 |
+  | Combined after the AI check (live, mid tier, 297 links in 15 calls) | 0.39 | 0.45 |
+
+  Reading the AI's extra links by hand, most are reasonable but missing from the draft gold set
+  ("deep learning" before "transformer", "attention" before GPT); about one in eight is wrong
+  ("gradient descent" before "machine learning"). The gold set needs the user's review before these
+  numbers mean much.
+- Problems found and fixed: RefD alone accepted 30 links per concept at 4 % precision (now only a
+  direction nudge); leads missed plurals ("multilayer perceptrons"; leads rebuilt, 28 requests);
+  `related_to` for every one-way link made install 4 s and the database 10 MB (now only mutual links:
+  2.3 s, 6 MB); checking every uncertain link two steps away meant 86 questions for "transformer" (now
+  level by level through accepted links); `core` ranked "machine learning" inside "computer vision" (now
+  members whose own lead names the domain); the small model answered the same batch differently on
+  repeated runs (now the mid tier: three identical runs).
+- **Live tests:** the evaluation above, and `test_live_graph`: Kolmogorov–Arnold networks built online in
+  7.6 s (two Wikimedia requests, no contact set) and checked: multilayer perceptron, activation function,
+  artificial neural network before it; "transformer" settled after 63 checks over two runs (53, then 10),
+  ending with attention, LSTM, RNN, deep learning before it; a cached read 2 ms.
+- Not found by any source: positional encoding and softmax before the transformer (no lead names them).
+  `teach` (Phase 8) and the user (`verified_by = 'user'`) can add such links later.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -407,3 +471,15 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Tests block real network access unless `VECTORSCOUT_LIVE=1` | A test once ran a real scan by accident |
 | 2026-12-20 | Committed feed recordings are trimmed to three short items | Avoids redistributing articles in a public repository |
 | 2026-12-20 | `documents.story_id` is unused; `story_documents` holds membership | A document belongs to one story through a unique index |
+| 2026-12-20 | The bundled graph ships as evidence (statements, links, leads), scored by the app; concepts outside it are built online | Wikimedia allows 10 requests a minute without contact details: building a concept live takes 6–90 s, the bundle makes it free and instant; scoring can change without a rebuild |
+| 2026-12-20 | Citation order dropped from the prerequisite evidence; Wikidata dates count against links from newer to older concepts | No reliable mapping from a concept to the paper that introduced it |
+| 2026-12-20 | RefD only nudges direction (±0.12); it never creates a link | Measured on the gold set: RefD alone is right 1 time in 25 (links between bundled concepts are dense) |
+| 2026-12-20 | A link is accepted without AI only with a Wikidata statement and a lead link; either alone waits for the AI check | Measured: about 3 in 4 right together, 1 in 2 (statements) or 1 in 4 (leads) alone |
+| 2026-12-20 | The prerequisite check asks "A first, B first or neither" and runs on the mid tier | Direction matters as much as the link; the small tier with minimal thinking answered the same batch differently on repeated runs, the mid tier identically (1.1k input / 320 output tokens per 20 links, cached forever) |
+| 2026-12-20 | Checks go level by level through accepted links, at most 3 calls a run; leftovers continue on the next use | Checking every uncertain link two steps away asked 86 questions for one concept, most about links that would never be shown |
+| 2026-12-20 | `related_to` only for pairs whose articles link each other | One-way links made 20k rows (4 s install, 10 MB) and say little |
+| 2026-12-20 | A domain's members for `core`: its hierarchy, and concepts whose own lead names it and that build on it (RefD > 0) | Linking from the domain's article ranked broader fields (machine learning) inside computer vision |
+| 2026-12-20 | Graph algorithms in plain Python instead of NetworkX | Subgraphs have tens of nodes; no dependency or import time |
+| 2026-12-20 | `concept_edges` gained `status` (accepted / pending / rejected); `verified_by` is empty while pending | Uncertain links must be stored to be checked later; rejected ones are kept so no question is asked twice |
+| 2026-12-20 | `path_concepts` and `entry_concepts` created in 0005 as DATABASE.md planned, first written in Phases 6–8 | One migration per phase; no schema change later |
+| 2026-12-20 | Phase 5b added: one web-search AI call per concept researches its foundational and related concepts, combined with the structural graph | Structure alone found 13 % of labelled prerequisites (45 % with the AI check) and misses links no Wikipedia lead names; the user asked for AI research online |

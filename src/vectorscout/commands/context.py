@@ -13,6 +13,7 @@ from vectorscout.workflows.workspace import PathRef, SessionRef
 if TYPE_CHECKING:
     from vectorscout.commands.registry import BoundArgs, Registry
     from vectorscout.rendering.model import Item, Output
+    from vectorscout.workflows.graph import GraphWorkflow
     from vectorscout.workflows.scan import ScanWorkflow
     from vectorscout.workflows.search import SearchWorkflow
     from vectorscout.workflows.sources import SourceWorkflow
@@ -67,6 +68,7 @@ class Stack:
     search: SearchWorkflow
     scan: ScanWorkflow
     sources: SourceWorkflow
+    graph: GraphWorkflow
 
 
 @dataclass
@@ -99,6 +101,10 @@ class Services:
     @property
     def sources(self) -> SourceWorkflow | None:
         return self.stack.sources if self.stack else None
+
+    @property
+    def graph(self) -> GraphWorkflow | None:
+        return self.stack.graph if self.stack else None
 
 
 @dataclass

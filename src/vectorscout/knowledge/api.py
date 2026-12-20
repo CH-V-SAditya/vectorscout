@@ -3,7 +3,8 @@
 Phase 2: documents (store, deduplicate, chunk, embed, link to paths) and
 hybrid retrieval. Phase 3: concepts (dictionary, linking, resolution).
 Phase 4: feed items (stored keyword-indexed; vectors made on first use),
-stories and topic matching. The graph (P5) and progress join later.
+stories and topic matching. Phase 5: the prerequisite graph (`self.graph`,
+knowledge/graph/store.py). Progress joins later.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from vectorscout.knowledge.chunking import chunk_text
 from vectorscout.knowledge.concepts import ConceptIndex, Resolution, provisional
 from vectorscout.knowledge.dictionary import normalize
 from vectorscout.knowledge.embeddings import Embedder, EmbeddingUnavailable
+from vectorscout.knowledge.graph.store import ConceptGraph
 from vectorscout.knowledge.retrieval import Evidence
 from vectorscout.storage.db import Database
 from vectorscout.storage.repos import app_state
@@ -56,6 +58,7 @@ class KnowledgeAPI:
         self.embedder = embedder
         self.embedding_problem: str | None = None
         self.concepts = ConceptIndex(db)
+        self.graph = ConceptGraph(db, self.concepts)
 
     def warm_up(self) -> None:
         """Start loading the embedding model in the background (overlaps with fetching)."""
