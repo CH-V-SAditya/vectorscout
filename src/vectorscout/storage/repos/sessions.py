@@ -311,7 +311,7 @@ def set_pinned(conn: sqlite3.Connection, session_id: int, start: int, end: int) 
     return [r["seq"] for r in rows]
 
 
-# -- recall (Phase 1: text search; Phase 3 switches to linked concepts) --------
+# -- recall (text of entries; Phase 3 searches every name of the concept) --------
 
 
 def _like(text: str) -> str:
@@ -319,29 +319,38 @@ def _like(text: str) -> str:
     return f"%{escaped}%"
 
 
-def search_entries(conn: sqlite3.Connection, text: str, path_id: int | None = None) -> list[RecallHit]:
-    """Entries whose typed line, note or successful output mentions `text`.
+def search_entries(conn: sqlite3.Connection, terms: list[str], path_id: int | None = None
+                   ) -> list[tuple[RecallHit, str]]:
+    """Entries whose typed line, note or successful output contains any of `terms` (substring prefilter),
+    each with the text that was searched so the caller can check whole words.
 
     Only active sessions are searched: a merged session already holds the
     entries of its archived originals.
     """
-    pattern = _like(text)
-    params: list[Any] = [pattern, pattern, pattern]
+    if not terms:
+        return []
+    conds, params = [], []
+    for term in terms:
+        pattern = _like(term)
+        conds.append("e.typed_text LIKE ? ESCAPE '\\' OR e.line_text LIKE ? ESCAPE '\\' OR EXISTS ("
+                     "SELECT 1 FROM entry_steps st WHERE st.entry_id = e.id AND st.status = 'ok' "
+                     "AND st.output_json LIKE ? ESCAPE '\\')")
+        params += [pattern, pattern, pattern]
     scope = ""
     if path_id is not None:
         scope = "AND e.session_id IN (SELECT session_id FROM session_paths WHERE path_id = ?)"
         params.append(path_id)
     rows = conn.execute(
-        "SELECT e.*, p.name AS path_name, s.name AS session_name FROM session_entries e "
+        "SELECT e.*, p.name AS path_name, s.name AS session_name, "
+        "(SELECT group_concat(st.output_json, ' ') FROM entry_steps st WHERE st.entry_id = e.id "
+        " AND st.status = 'ok') AS outputs FROM session_entries e "
         "JOIN sessions s ON s.id = e.session_id LEFT JOIN paths p ON p.id = e.path_id "
         "WHERE s.status = 'active' AND e.status IN ('ok', 'partial') "
-        "AND (e.typed_text LIKE ? ESCAPE '\\' OR e.line_text LIKE ? ESCAPE '\\' OR EXISTS ("
-        "  SELECT 1 FROM entry_steps st WHERE st.entry_id = e.id AND st.status = 'ok' "
-        "  AND st.output_json LIKE ? ESCAPE '\\')) "
-        f"{scope} ORDER BY e.created_at, e.id",
+        f"AND ({' OR '.join(f'({c})' for c in conds)}) {scope} ORDER BY e.created_at, e.id",
         params,
     ).fetchall()
-    return [RecallHit(_entry(r), r["session_name"]) for r in rows]
+    return [(RecallHit(_entry(r), r["session_name"]),
+             " ".join(x for x in (r["typed_text"], r["line_text"], r["outputs"]) if x)) for r in rows]
 
 
 # -- merge and restore ----------------------------------------------------------

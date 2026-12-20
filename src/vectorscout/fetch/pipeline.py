@@ -5,18 +5,19 @@ normalized SourceDocuments. Storing them (deduplication against the database,
 chunks, vectors, path links) is the Knowledge API's job.
 
 Phase 2 builds the paper sources (arXiv, Semantic Scholar, Hugging Face Daily
-Papers). Blog feeds, `robots.txt` and `source add` discovery come in Phase 4.
+Papers); Phase 3 adds concept lookups (Wikidata, Wikipedia). Blog feeds,
+`robots.txt` and `source add` discovery come in Phase 4.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from vectorscout.fetch import scheduler
-from vectorscout.fetch.adapters import arxiv, hf_papers, semantic_scholar
+from vectorscout.fetch.adapters import arxiv, hf_papers, semantic_scholar, wikidata, wikipedia
 from vectorscout.fetch.adapters.base import AdapterError, SourceDocument
 from vectorscout.fetch.http import FetchError, HttpClient
 from vectorscout.fetch.limiter import RateLimited
@@ -24,19 +25,26 @@ from vectorscout.storage.db import Database
 from vectorscout.storage.repos import fetch_state
 
 PROVIDERS = ("arxiv", "semantic_scholar")
-PROVIDER_NAMES = {"arxiv": "arXiv", "semantic_scholar": "Semantic Scholar"}
+PROVIDER_NAMES = {"arxiv": "arXiv", "semantic_scholar": "Semantic Scholar", "wikidata": "Wikidata",
+                  "wikipedia": "Wikipedia"}
 BUILT_KINDS = {"arxiv_rss", "hf_daily_papers"}  # rss, atom and wordpress feeds arrive in Phase 4
 
 ARXIV_INTERVAL_MS = 3000
 S2_INTERVAL_MS = 3000
 S2_INTERVAL_WITH_KEY_MS = 1000
+# Wikimedia (2026): 10 requests/min without contact details in the user agent, 200/min with them.
+WIKIMEDIA_INTERVAL_MS = 6000
+WIKIMEDIA_INTERVAL_WITH_CONTACT_MS = 1000
 
 
-def limit_intervals(s2_api_key: str | None) -> dict[str, int]:
+def limit_intervals(s2_api_key: str | None, contact: str | None = None) -> dict[str, int]:
     """Published limits, applied to `host_limits` on first use (they can change; see PLAN.md §4.3)."""
+    wikimedia = WIKIMEDIA_INTERVAL_WITH_CONTACT_MS if contact else WIKIMEDIA_INTERVAL_MS
     return {
         "arxiv.org": ARXIV_INTERVAL_MS,
         semantic_scholar.HOST: S2_INTERVAL_WITH_KEY_MS if s2_api_key else S2_INTERVAL_MS,
+        wikidata.HOST: wikimedia,
+        wikipedia.HOST: wikimedia,
     }
 
 
@@ -100,9 +108,7 @@ class FetchPipeline:
         chosen = [p for p in providers if p in tasks]
         if len(chosen) == 1:
             return [self._run(chosen[0], tasks[chosen[0]])]
-        if self._pool is None:
-            self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fetch")
-        futures = [self._pool.submit(self._run, p, tasks[p]) for p in chosen]
+        futures = [self._executor().submit(self._run, p, tasks[p]) for p in chosen]
         return [f.result() for f in futures]
 
     def _run(self, provider: str, task: Callable[[], list[SourceDocument]]) -> ProviderResult:
@@ -119,6 +125,33 @@ class FetchPipeline:
         res = self.http.get(semantic_scholar.SEARCH_URL, params=semantic_scholar.search_params(query, limit),
                             headers=semantic_scholar.headers(self.s2_api_key), max_wait_ms=6_000)
         return semantic_scholar.parse_search(res.text)
+
+    # -- concept lookups (P3) ---------------------------------------------------------
+
+    def lookup_concept(self, name: str) -> list[wikidata.WikidataItem]:
+        """Wikidata items whose label or alias matches the name, best first (two requests)."""
+        hits = wikidata.parse_search(self.http.get(wikidata.API_URL, params=wikidata.search_params(name),
+                                                   max_wait_ms=6_000).text)
+        if not hits:
+            return []
+        ids = [qid for qid, _ in hits]
+        res = self.http.get(wikidata.API_URL, params=wikidata.entity_params(ids),
+                            max_wait_ms=WIKIMEDIA_INTERVAL_MS + 2_000)
+        return wikidata.parse_entities(res.text, dict(hits))
+
+    def lookup_concept_async(self, name: str) -> Future:
+        """Start a lookup in the background (it overlaps with the paper searches)."""
+        return self._executor().submit(self.lookup_concept, name)
+
+    def wikipedia_redirects(self, title: str, max_wait_ms: int = 1_500) -> list[str]:
+        """Other names of an article; skipped (RateLimited) rather than waited for when the slot is not free."""
+        res = self.http.get(wikipedia.API_URL, params=wikipedia.redirect_params(title), max_wait_ms=max_wait_ms)
+        return wikipedia.parse_redirects(res.text)
+
+    def _executor(self) -> ThreadPoolExecutor:
+        if self._pool is None:
+            self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fetch")
+        return self._pool
 
     # -- followed sources (scheduled) ----------------------------------------------
 

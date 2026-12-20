@@ -126,16 +126,18 @@ class Shell:
         from vectorscout.fetch.pipeline import FetchPipeline, limit_intervals
         from vectorscout.knowledge.api import KnowledgeAPI
         from vectorscout.storage.repos import fetch_state
+        from vectorscout.workflows.concepts import ConceptWorkflow
         from vectorscout.workflows.search import SearchWorkflow
 
         knowledge = KnowledgeAPI(self.db, self._embedder_instance())
-        options = {"intervals": limit_intervals(self.settings.semantic_scholar_api_key), **self._limiter_options}
+        intervals = limit_intervals(self.settings.semantic_scholar_api_key, self.settings.contact)
+        options = {"intervals": intervals, **self._limiter_options}
         limiter = HostLimiter(self.db.path, **options)
         http = HttpClient(limiter, contact=self.settings.contact, transport=self._http_transport,
                           log=lambda **kw: fetch_state.log_fetch(limiter.conn, **kw))
         self.fetch = FetchPipeline(http, self.db, s2_api_key=self.settings.semantic_scholar_api_key)
         ai = AIClient(self.settings, create=self._ai_create, usage=self.usage.record)
-        return SearchWorkflow(knowledge, self.fetch, ai)
+        return SearchWorkflow(knowledge, self.fetch, ai, ConceptWorkflow(knowledge, self.fetch, ai))
 
     def _warm_up(self) -> None:
         """While the user types: build the search stack and import the AI SDK (seconds, once)."""

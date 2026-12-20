@@ -181,6 +181,19 @@ def test_search_results_are_addressable_by_later_steps(search_shell):
     assert len(last.resolve(parse_address("[*]"))) == 9
 
 
+def test_search_links_concepts_in_the_stored_papers(search_shell, web):
+    shell, _ = search_shell()
+    run(shell, "path create quant")
+    out = run(shell, 'search "quantization"').steps[0].output
+    activity = " ".join(n.text for n in blocks(out, Note))
+    assert "concepts recognised" in activity
+    conn = shell.db.conn
+    assert conn.execute("SELECT COUNT(*) FROM chunks WHERE linked_at IS NULL").fetchone()[0] == 0
+    linked = conn.execute("SELECT COUNT(DISTINCT concept_id) FROM mentions").fetchone()[0]
+    assert linked >= 5
+    assert "www.wikidata.org" not in web.hosts(), "a topic already in the dictionary is not looked up online"
+
+
 def test_usage_log_records_the_ai_call_with_tokens(search_shell):
     shell, _ = search_shell()
     run(shell, "path create quant")

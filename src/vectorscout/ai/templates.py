@@ -60,6 +60,10 @@ _TEMPLATES = [
     StyleTemplate("search", "small", "clear and factual", "technical reader", 700, (
         "Summarize what the retrieved papers and posts say about the topic in one short paragraph.",
     )),
+    StyleTemplate("link", "small", "precise", "expert annotator", 400, (
+        "For each item, decide which listed concept the name means in its passage, judging only from the passage.",
+        "Answer \"none\" when no option fits; never invent an ID.",
+    )),
     StyleTemplate("isolate", "small", "clear and focused", "beginner", 500, (
         "Explain only the core idea of this one concept; do not introduce other concepts.",
         "Add one or two concrete examples.",

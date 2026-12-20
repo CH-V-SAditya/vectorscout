@@ -57,8 +57,9 @@ class FetchResult:
 
 
 def user_agent(contact: str | None = None) -> str:
-    base = f"VectorScout/{__version__} (research reading tool)"
-    return f"{base} contact: {contact}" if contact else base
+    """Wikimedia's format: name/version (comment; contact) library/version. Contact only if the user set one."""
+    inside = f"research reading tool; {contact}" if contact else "research reading tool"
+    return f"VectorScout/{__version__} ({inside}) httpx/{httpx.__version__}"
 
 
 def retry_after_seconds(value: str | None, now: float | None = None) -> float | None:

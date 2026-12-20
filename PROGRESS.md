@@ -17,7 +17,7 @@ Reference documents (read before working on a phase):
 | 0 | Shell, syntax, help, rendering framework, guidance (free parts), usage log | **Done** (2026-12-20) |
 | 1 | Storage, paths, sessions | **Done** (2026-12-20) |
 | 2 | Fetch pipeline, `search` | **Done** (2026-12-20) |
-| 3 | Concept linking | Not started |
+| 3 | Concept linking | **Done** (2026-12-20) |
 | 4 | Feeds, `source`, `scan`, `focus` | Not started |
 | 5 | Foundation graph | Not started |
 | 6 | `foundation`, `core`, `jargon` | Not started |
@@ -134,15 +134,30 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [ ] **End of the app (Phase 11):** remove the key from `.env` and add a `key` command that stores the
       key in the OS keyring (PLAN.md Phase 11)
 
-## Next: Phase 3 (concept linking)
+## Phase 3 checklist
 
-Start after the user confirms. Migration `0003_concepts.sql` (`concepts`,
-`aliases`, `mentions`, `ai_decisions`); Wikidata and Wikipedia adapters
-through the fetch pipeline; concept dictionary, Aho-Corasick and fuzzy
-matching, disambiguation with batched small-model close calls; link concepts
-in chunks stored by `search`; `recall` switches to concepts. Carries the
-Phase 1 tests moved here: shared concepts visible in every path, and the
-schema rejects concepts without a source.
+- [x] `0003_concepts.sql`: `concepts` (QID or provisional `vs:` IDs, origin, citation CHECKs), `aliases`,
+      `mentions`, `ai_decisions`, `concept_vectors`, `concept_lookups`, `chunks.linked_at`, Wikimedia host limits
+- [x] Bundled seed dictionary built by `scripts/build_concepts.py` from Wikidata (CC0) and Wikipedia
+      redirects: 555 concepts, 3978 aliases, 48 KB; installed on first use, upgraded when its version changes
+- [x] Aho-Corasick dictionary (pyahocorasick): whole words, longest match, exact-case acronyms, plurals,
+      generic words never linked; weak matches need an AI context
+- [x] Disambiguation: embedding similarity against "label: description" vectors with a margin; close
+      calls batched into one small-model call (≤ 12) and cached forever
+- [x] Acronym definitions add aliases or provisional concepts; provisional concepts merge into canonical
+      ones (mentions and aliases move); unbacked provisional concepts are deleted
+- [x] Wikidata and Wikipedia adapters through the fetch pipeline: unknown search topics looked up in the
+      background, accepted only if named like the topic and about AI; misses retried after 30 days
+- [x] Wikimedia 2026 limits: 1 request / 6 s without a contact, 1 / s with `VECTORSCOUT_CONTACT`;
+      compliant user agent; a search waits at most 3 s for a lookup
+- [x] `search` links concepts in the path's chunks and reports "N concepts recognised (k new)"
+- [x] `recall` resolves a name to a concept (exact, singular, fuzzy) and matches its other names as whole words
+- [x] Phase 1 tests carried here: concepts are shared by every path; the schema rejects concepts without a source
+- [x] Tests: unit, API (recordings), latency, citation; ruff clean
+
+## Next: Phase 4 (feeds, `source`, `scan`, `focus`)
+
+Start after the user confirms.
 
 ### 2026-12-20 (Phase 1)
 
@@ -245,6 +260,33 @@ schema rejects concepts without a source.
   Phases 3–4); streaming results "as they arrive" (the summary is one
   short call; revisit with Phase 7's longer answers).
 
+### 2026-12-20 (Phase 3)
+
+- Built concept linking. New dependencies: rapidfuzz (4.0.1), pyahocorasick (2.3.1).
+- **Test results:** 431 passed, 1 skipped (the live test), `ruff check` clean.
+  - Unit (334 in the folder): concepts 18 (seed install, whole-word and exact-case matching, plurals,
+    generic words, weak hits need context, shared names by context, close calls batched and cached,
+    acronym definitions with matching initials, a known long form gaining a new acronym, provisional
+    concepts merged into known ones, documents stored before Phase 3 linked later, name resolution by
+    acronym, plural and typo, concepts shared by every path); search +1 (concepts linked, no lookup for a known topic); recall +1
+    (`recall "RAG"` finds "retrieval-augmented generation", not "average").
+  - API (13 new, on recorded Wikidata and Wikipedia responses and a real Wikimedia 429): recordings
+    parse; limits follow the policy with and without a contact; an unknown AI name becomes a canonical
+    concept with its redirects as aliases; a name is looked up once; people, places and a paper with the
+    same name are refused; 429 is reported and backed off; an unknown topic becomes provisional only if
+    the sources use it; close calls go to the AI in one batch and are remembered; an invented ID is
+    rejected and asked again; without AI, close calls stay unlinked.
+  - Citation (5 new): every seed concept links to Wikidata (most also to Wikipedia); the schema rejects
+    concepts without a source; provisional concepts are backed by their documents and removed when those
+    disappear; every mention points at a stored chunk and a live concept.
+  - Latency (2 new): linking under 20 ms per document (measured 8.9 ms on the real 8-paper arXiv
+    recording: 124 mentions, 0 close calls); seed load 178 ms and dictionary build 45 ms on first use.
+- Problems found and fixed: broader Wikipedia redirects resolved seed terms to the wrong article (Adam →
+  SGD); a merge did not rebuild the dictionary (alias count unchanged); Wikimedia answered 429 to rapid
+  requests without a contact (now 6 s apart); real abstracts linked "precision", "optimal", "test"
+  (added to the generic words).
+- **Not run:** the live test after Phase 3 (it makes one Gemini call and Wikimedia requests).
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -289,3 +331,10 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | Gemini defaults are `gemini-3.5-flash-lite` (small) and `gemini-3.5-flash` (mid), thinking level `minimal` / `low` | Gemini 2.5 answers 404 for new keys; Google points to 3.5 Flash-Lite; Flash-Lite rejects `thinking_budget`. Cost first: summaries of given evidence need little reasoning |
 | 2026-12-20 | Gemini 429s are reported at once, not retried | Free-tier quotas are per minute and per day; waiting inside a command would only stall the shell |
 | 2026-12-20 | API keys will be set by a `key` command (OS keyring) at the end of the app; `.env` stays for development | The user asked for this once the app is done |
+| 2026-12-20 | Concept dictionary is a bundled seed (Wikidata CC0 + Wikipedia redirects) built offline by a script, not fetched at run time | Linking works offline and costs no requests; Wikimedia limits clients without contact details to 10 requests a minute |
+| 2026-12-20 | `knowledge/linking/` subpackage became three modules: `dictionary.py`, `linking.py`, `concepts.py` | Each is small; one package level is enough |
+| 2026-12-20 | Unknown search topics are looked up on Wikidata only if not in the dictionary, in the background, and accepted only if named like the topic and about AI | One or two requests per new topic; people, papers and companies with the same name are refused |
+| 2026-12-20 | Provisional concepts (`vs:` IDs) for acronyms and topics Wikidata lacks; deleted when no mention backs them | New research terms appear before Wikidata has them; the citation contract stays intact through mentions |
+| 2026-12-20 | Wikimedia interval 6 s by default, 1 s with `VECTORSCOUT_CONTACT` | Wikimedia's 2026 policy: 10/min without contact details, 200/min with them; nothing personal is sent unless the user sets it |
+| 2026-12-20 | `recall` uses a concept's names as whole words instead of joining `entry_concepts` | Entries do not record concepts until Phases 6–7; this already makes "RAG" find "retrieval-augmented generation" |
+| 2026-12-20 | Close calls go to the AI only when embedding similarity is unclear, batched (≤ 12) and cached forever | Most shared names resolve by context; on real papers no AI call was needed |

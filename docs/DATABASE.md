@@ -541,66 +541,52 @@ CREATE TABLE search_hits (
 
 ## 7. Concepts and linking (0003, Phase 3)
 
-### 7.1 `concepts`
+The full migration, as built:
 
 ```sql
 CREATE TABLE concepts (
     id             TEXT    PRIMARY KEY,   -- Wikidata QID 'Q123' or provisional 'vs:<slug>'
-    label          TEXT    NOT NULL,
+    label          TEXT    NOT NULL CHECK (length(trim(label)) > 0),
     description    TEXT,
     wikidata_url   TEXT,
     wikipedia_url  TEXT,
     status         TEXT    NOT NULL CHECK (status IN ('canonical', 'provisional', 'merged')),
     merged_into    TEXT    REFERENCES concepts(id),
     in_ai_domain   INTEGER NOT NULL DEFAULT 1 CHECK (in_ai_domain IN (0, 1)),
+    origin         TEXT    NOT NULL CHECK (origin IN ('seed', 'lookup', 'acronym', 'topic', 'user')),
     created_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     updated_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     -- citation contract: canonical concepts need a reference; provisional ones
     -- are backed by mentions (checked in code: at least one mention).
     CHECK (status <> 'canonical' OR wikidata_url IS NOT NULL OR wikipedia_url IS NOT NULL),
-    CHECK ((status = 'merged') = (merged_into IS NOT NULL))
+    CHECK ((status = 'merged') = (merged_into IS NOT NULL)),
+    CHECK ((status = 'provisional') = (id LIKE 'vs:%') OR status = 'merged'),
+    CHECK (wikidata_url IS NULL OR wikidata_url LIKE 'https://www.wikidata.org/wiki/Q%'),
+    CHECK (wikipedia_url IS NULL OR wikipedia_url LIKE 'https://en.wikipedia.org/wiki/%')
 );
-```
 
-Concepts are **shared by all paths** (PLAN.md §3.8).
-
-### 7.2 `aliases`
-
-```sql
 CREATE TABLE aliases (
-    alias_norm   TEXT NOT NULL,     -- lower-case, punctuation and extra spaces removed
+    alias_norm   TEXT NOT NULL CHECK (length(alias_norm) > 0),  -- lower-case, punctuation and extra spaces removed
     concept_id   TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
-    alias        TEXT NOT NULL,     -- as displayed
-    origin       TEXT NOT NULL CHECK (origin IN ('label', 'wikidata_alias', 'wikipedia_redirect', 'typo', 'user', 'extracted')),
+    alias        TEXT NOT NULL,     -- as displayed (and as matched, for case-sensitive acronyms)
+    origin       TEXT NOT NULL CHECK (origin IN ('label', 'wikidata_alias', 'wikipedia_redirect', 'typo',
+                                                 'user', 'extracted')),
     PRIMARY KEY (alias_norm, concept_id)
 );
 CREATE INDEX aliases_by_concept ON aliases(concept_id);
-```
 
-One surface form can map to several concepts ("neural network": AI and
-biology); disambiguation chooses between them.
-
-### 7.3 `mentions`: the link between the graph and the sources
-
-```sql
 CREATE TABLE mentions (
     chunk_id    INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
     concept_id  TEXT    NOT NULL REFERENCES concepts(id),
     surface     TEXT    NOT NULL,          -- text as it appeared
-    char_start  INTEGER NOT NULL,
+    char_start  INTEGER NOT NULL,          -- offset in the chunk text
     method      TEXT    NOT NULL CHECK (method IN ('dictionary', 'fuzzy', 'context', 'ai')),
     confidence  REAL    NOT NULL CHECK (confidence BETWEEN 0 AND 1),
     PRIMARY KEY (chunk_id, char_start, concept_id)
 );
 CREATE INDEX mentions_by_concept ON mentions(concept_id);
-```
 
-### 7.4 `ai_decisions`: cache of small AI judgements
-
-Close-call disambiguations and prerequisite yes/no checks are asked once and
-remembered forever.
-
-```sql
+-- Close-call disambiguations (and later prerequisite checks) are asked once and remembered.
 CREATE TABLE ai_decisions (
     kind         TEXT NOT NULL CHECK (kind IN ('disambiguation', 'prerequisite_check', 'concept_extraction')),
     key_hash     TEXT NOT NULL,           -- sha256 of the normalized question
@@ -609,7 +595,56 @@ CREATE TABLE ai_decisions (
     created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     PRIMARY KEY (kind, key_hash)
 );
+
+-- Concept embeddings (label + description), made only for concepts that need a context check.
+CREATE TABLE concept_vectors (
+    concept_id  TEXT PRIMARY KEY REFERENCES concepts(id) ON DELETE CASCADE,
+    model       TEXT NOT NULL,
+    vector      BLOB NOT NULL
+);
+
+-- Online lookups of a name (Wikidata), remembered so a name is looked up once.
+CREATE TABLE concept_lookups (
+    query_key    TEXT PRIMARY KEY,         -- normalized name
+    concept_id   TEXT REFERENCES concepts(id) ON DELETE SET NULL,   -- NULL: nothing suitable found
+    looked_up_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Which chunks the linker has read; chunks stored before Phase 3 are linked on first use.
+ALTER TABLE chunks ADD COLUMN linked_at TEXT;
+CREATE INDEX chunks_unlinked ON chunks(document_id) WHERE linked_at IS NULL;
+
+-- Wikimedia (2026): 10 requests/min for clients without contact details in the user agent.
+-- With VECTORSCOUT_CONTACT set, the app lowers this to one per second (200/min allowed).
+INSERT INTO host_limits (host, min_interval_ms) VALUES
+    ('www.wikidata.org', 6000),
+    ('en.wikipedia.org', 6000);
 ```
+
+Notes:
+
+- Concepts are **shared by all paths** (PLAN.md §3.8). IDs are Wikidata QIDs;
+  provisional concepts (named in papers but not, or not yet, in Wikidata) get
+  `vs:<slug>` and are deleted when no mention backs them any more.
+- `origin` records how a concept arrived: the bundled `seed` dictionary
+  (`knowledge/data/concepts.json.gz`, Wikidata CC0 plus Wikipedia redirect
+  titles), an online `lookup`, an `acronym` definition in a paper
+  ("Long Form (LF)"), a search `topic`, or the `user`.
+- Merging a provisional concept into a canonical one moves its mentions and
+  aliases, then sets `status = 'merged'` and `merged_into`; reads follow the
+  merge.
+- One surface form can map to several concepts ("CNN": convolutional or
+  cellular neural network); `mentions.method` says how the choice was made
+  (`dictionary`, `context` = embedding similarity with a clear margin, `ai` =
+  a batched small-model close call cached in `ai_decisions`).
+- `concept_vectors` holds 384-dimension float32 vectors (bge-small), made
+  lazily for concepts that share a name.
+- `concept_lookups` remembers each online lookup; a miss is retried after 30
+  days.
+- `chunks.linked_at` marks chunks the linker has read; `save_mentions`
+  replaces a chunk's mentions and sets it in one transaction.
+- The dictionary is rebuilt when `(alias count, max alias rowid, merged
+  count)` changes.
 
 ## 8. Stories: merging the same news across sources (0004, Phase 4)
 

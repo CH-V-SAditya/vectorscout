@@ -28,6 +28,13 @@ its shared public pool often answers "too many requests".
 
 The first `search` downloads the local embedding model once (about 67 MB).
 
+Concepts in stored papers are recognised offline from a bundled dictionary;
+a search topic the dictionary does not know is looked up on Wikidata.
+Wikimedia allows clients without contact details only 10 requests a minute,
+so VectorScout waits 6 seconds between them. Setting `VECTORSCOUT_CONTACT` to
+an email address or URL of your choice raises the limit (one request a
+second). Nothing personal is sent unless you set it.
+
 One line without the interactive shell:
 
 ```bash
@@ -48,6 +55,14 @@ provider if its key is set) runs only on demand:
 ```bash
 VECTORSCOUT_LIVE=1 uv run pytest tests/api/test_live.py -s
 ```
+
+## Data and attribution
+
+The bundled concept dictionary (`src/vectorscout/knowledge/data/concepts.json.gz`)
+is built by `scripts/build_concepts.py` from [Wikidata](https://www.wikidata.org)
+(CC0) and English Wikipedia redirect titles. Paper metadata comes from arXiv
+and Semantic Scholar; VectorScout links to arXiv abstract pages and does not
+redistribute PDFs.
 
 ## Documents
 

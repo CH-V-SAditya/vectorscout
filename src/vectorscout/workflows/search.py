@@ -4,7 +4,9 @@
    (no request) or ask the provider once (arXiv and Semantic Scholar in
    parallel, each within its rate limit).
 2. Store new papers once (deduplicated), chunk and embed them, and link
-   everything found to the active path.
+   everything found to the active path. Concepts in them are linked (Phase 3):
+   dictionary first, AI only for close calls; a topic the dictionary does
+   not know is looked up on Wikidata while the papers are fetched.
 3. Retrieve the best evidence from the path (keyword + vector).
 4. One small-model call writes a short summary; every sentence must cite a
    retrieved source, or the answer is asked for again once and then dropped.
@@ -30,6 +32,7 @@ from vectorscout.knowledge.api import KnowledgeAPI
 from vectorscout.knowledge.retrieval import Evidence
 from vectorscout.rendering.citations import answer_problems
 from vectorscout.rendering.model import Item, ItemList, Note, Output, Paragraph
+from vectorscout.workflows.concepts import ConceptWorkflow, LinkSummary
 from vectorscout.workflows.workspace import PathRef
 
 EVIDENCE_K = 10
@@ -48,13 +51,17 @@ class SearchReport:
     created: int = 0
     linked: int = 0
     problems: list[str] = field(default_factory=list)
+    concepts: LinkSummary | None = None
+    topic_concept: str | None = None
 
 
 class SearchWorkflow:
-    def __init__(self, knowledge: KnowledgeAPI, fetch: FetchPipeline | None, ai: AIClient | None) -> None:
+    def __init__(self, knowledge: KnowledgeAPI, fetch: FetchPipeline | None, ai: AIClient | None,
+                 concepts: ConceptWorkflow | None = None) -> None:
         self.knowledge = knowledge
         self.fetch = fetch
         self.ai = ai
+        self.concepts = concepts
         self.template = template_for("search")
 
     # -- steps -------------------------------------------------------------------
@@ -114,7 +121,13 @@ class SearchWorkflow:
         self.knowledge.warm_up()  # the embedding model loads while the providers answer
         if self.ai is not None:
             self.ai.warm_up()  # so does the AI SDK import
+        lookup = self.concepts.start_lookup(topic) if self.concepts is not None else None
         report = self.collect(topic, path)
+        if self.concepts is not None:
+            report.concepts = self.concepts.link(path_id=path.id)
+            concept = self.concepts.topic_concept(topic, lookup, report.concepts)
+            report.topic_concept = concept.id if concept else None
+            report.problems += report.concepts.problems
         evidence = self.knowledge.retrieve(topic, path.id, k=EVIDENCE_K)
         out = Output(command="search", title=f"Search: {topic}", subject=topic)
 
@@ -175,6 +188,9 @@ def _activity(report: SearchReport, total: int) -> str:
     if report.reused:
         parts.append("reused today's results from " + ", ".join(PROVIDER_NAMES[p] for p in report.reused))
     parts.append(f"{report.created} new paper{'s' if report.created != 1 else ''} stored")
+    if report.concepts is not None and report.concepts.concepts:
+        n, new = len(report.concepts.concepts), len(report.concepts.new_concepts)
+        parts.append(f"{n} concept{'s' if n != 1 else ''} recognised" + (f" ({new} new)" if new else ""))
     parts.append(f"this path now holds {total} document{'s' if total != 1 else ''}")
     text = "; ".join(parts) + "."
     return text[0].upper() + text[1:]

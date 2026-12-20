@@ -29,6 +29,9 @@ vectorscout/
 ├── uv.lock                     # pinned dependency versions (committed)
 ├── .env.example                # settings template; the real .env is never committed
 ├── .gitignore
+├── scripts/                    # maintainer tools, not shipped in the package
+│   ├── build_concepts.py       # rebuilds the bundled concept seed from Wikidata/Wikipedia (P3)
+│   └── concept_terms.txt       # curated seed terms, with QID pins for verified renames
 ├── src/vectorscout/            # the application package
 └── tests/                      # unit, api, latency, citation and eval tests
 ```
@@ -82,7 +85,7 @@ src/vectorscout/
 ├── ai/                         # everything that talks to the language model
 │   ├── templates.py            # style templates per command: tone, length, tier (P0)
 │   ├── schemas.py              # answer-schema base and parse-with-retry (P0)
-│   ├── answers.py              # per-command answer schemas (P2: SearchSummary; grows per phase)
+│   ├── answers.py              # answer schemas (P2: SearchSummary; P3: SenseChoices; grows per phase)
 │   ├── client.py               # provider-neutral contract: schema, check, one retry, usage, warm-up (P2)
 │   ├── errors.py               # AIUnavailable, AIError (P2)
 │   ├── providers/              # the only code that calls a model API (P2)
@@ -102,7 +105,7 @@ src/vectorscout/
 │       ├── sessions.py
 │       ├── fetch_state.py      # sources, host_limits (limiter slots, backoff), fetch_log (P2)
 │       ├── documents.py        # documents, chunks, vectors, path links, search memo, retrieval SQL (P2)
-│       ├── concepts.py
+│       ├── concepts.py         # concepts, aliases, mentions, decisions, lookups, linking state (P3)
 │       ├── graph.py
 │       ├── cache.py
 │       └── usage.py
@@ -122,18 +125,18 @@ src/vectorscout/
 │       ├── hf_papers.py        # Hugging Face Daily Papers (P2)
 │       ├── rss.py              # RSS and Atom (P4)
 │       ├── wordpress.py        # WordPress REST API (P4)
-│       ├── wikidata.py         # (P3)
-│       └── wikipedia.py        # (P3)
+│       ├── wikidata.py         # wbsearchentities / wbgetentities requests and parsing (P3)
+│       └── wikipedia.py        # redirect titles as aliases (P3)
 │
 ├── knowledge/                  # the Knowledge API: the single entry point for workflows (P2+)
 │   ├── api.py                  # KnowledgeAPI facade used by every workflow
 │   ├── embeddings.py           # fastembed wrapper (P2)
 │   ├── chunking.py             # splitting documents into chunks (P2)
 │   ├── retrieval.py            # hybrid keyword + vector search (P2)
-│   ├── linking/                # concept identity (P3)
-│   │   ├── dictionary.py       # concept dictionary from Wikidata/Wikipedia
-│   │   ├── matcher.py          # Aho-Corasick and fuzzy matching
-│   │   └── disambiguate.py     # domain filter, context similarity, AI close calls
+│   ├── dictionary.py           # normalizing, generic words, Aho-Corasick Dictionary, seed loader (P3)
+│   ├── linking.py              # link_chunks: weak hits, context similarity, close calls, acronyms (P3)
+│   ├── concepts.py             # ConceptIndex: seed install, resolve (exact/fuzzy), add, merge (P3)
+│   ├── data/concepts.json.gz   # bundled seed: ~555 concepts, ~4k aliases (Wikidata CC0) (P3)
 │   └── graph/                  # prerequisite graph (P5)
 │       ├── candidates.py       # Wikidata, lead links, RefD, citation order
 │       ├── scoring.py          # combine evidence, choose what the AI checks
@@ -142,7 +145,8 @@ src/vectorscout/
 │
 ├── workflows/                  # multi-step command logic (no SQL, no HTTP here)
 │   ├── workspace.py            # paths, sessions, notes, pins, recall; the Recorder (P1)
-│   ├── search.py               # collect → store → retrieve → one cited summary (P2)
+│   ├── search.py               # collect → store → link → retrieve → one cited summary (P2, P3)
+│   ├── concepts.py             # ConceptWorkflow: link, AI close calls, topic lookup (P3)
 │   ├── scan.py                 # scan, focus, scan week (P4, P10)
 │   ├── concept.py              # shared engine for concept commands (P7)
 │   ├── teach.py                # (P8)

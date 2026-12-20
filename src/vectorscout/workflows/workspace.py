@@ -26,6 +26,18 @@ NAME_MAX = 64
 _BAD_NAME = re.compile(r"^#|[\[\]\"\u201c\u201d>;&]")
 
 
+RECALL_MAX_TERMS = 25
+
+
+def _whole_word(term: str) -> re.Pattern[str]:
+    """The term as whole words; acronyms ("RAG") keep their case, other names ignore it."""
+    from vectorscout.knowledge.dictionary import is_exact_case
+
+    body = r"[\s\-_]+".join(re.escape(part) for part in re.split(r"[\s\-_]+", term.strip()) if part)
+    flags = 0 if is_exact_case(term) and len(term) <= 6 else re.IGNORECASE
+    return re.compile(rf"(?<![\w]){body}(?![\w])", flags)
+
+
 class WorkspaceError(Exception):
     """An expected problem (unknown name, name taken...); the message is shown to the user."""
 
@@ -380,7 +392,31 @@ class Workspace:
         if not text:
             raise WorkspaceError("What should I recall? Usage: recall [all] <concept>")
         path_id = None if everywhere or self.state.path is None else self.state.path.id
-        return session_repo.search_entries(self.conn, text, path_id)
+        terms = self.recall_terms(text)
+        hits = session_repo.search_entries(self.conn, terms, path_id)
+        patterns = [_whole_word(t) for t in terms]
+        return [hit for hit, haystack in hits if any(p.search(haystack) for p in patterns)]
+
+    def recall_terms(self, text: str) -> list[str]:
+        """The text plus, when it names a known concept, the concept's other names ("RAG" also finds
+        "retrieval-augmented generation"). Short names count only as exact-case acronyms."""
+        from vectorscout.knowledge.concepts import ConceptIndex
+        from vectorscout.knowledge.dictionary import GENERIC, is_exact_case, normalize
+
+        terms = [text]
+        index = ConceptIndex(self.db)
+        res = index.resolve(text)
+        concepts = [res.concept] if res.concept else res.candidates[:3]
+        for concept in concepts:
+            for alias in index.aliases(concept.id):
+                norm = normalize(alias)
+                if norm in GENERIC or (len(norm) < 4 and not is_exact_case(alias)):
+                    continue
+                if alias.lower() not in (t.lower() for t in terms):
+                    terms.append(alias)
+                if len(terms) >= RECALL_MAX_TERMS:
+                    break
+        return terms
 
     # -- recorder -----------------------------------------------------------------
 

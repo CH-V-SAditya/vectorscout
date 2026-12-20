@@ -1,0 +1,358 @@
+# Core terms for VectorScout's starter concept dictionary (scripts/build_concepts.py).
+# One term per line; "term = Q123" pins the Wikidata item when search picks the wrong one.
+
+# Fields
+artificial intelligence
+machine learning
+deep learning
+natural language processing
+computer vision
+reinforcement learning
+supervised learning
+unsupervised learning
+semi-supervised learning
+self-supervised learning
+statistical learning theory
+data mining
+robotics
+speech recognition
+speech synthesis
+machine translation
+information retrieval
+recommender system
+knowledge representation and reasoning
+automated planning and scheduling
+multi-agent system
+explainable artificial intelligence
+AI alignment
+AI safety
+computational linguistics
+pattern recognition
+generative artificial intelligence
+artificial general intelligence
+
+# Mathematics and statistics foundations
+linear algebra
+matrix (mathematics)
+matrix multiplication
+vector space
+dot product
+eigenvalues and eigenvectors
+singular value decomposition
+principal component analysis
+tensor
+calculus
+derivative
+partial derivative
+gradient
+chain rule
+Jacobian matrix
+Hessian matrix
+probability theory
+probability distribution
+conditional probability
+Bayes' theorem
+random variable
+expected value
+variance
+normal distribution
+Bernoulli distribution
+categorical distribution
+maximum likelihood estimation
+Bayesian inference
+Markov chain
+Markov chain Monte Carlo
+entropy (information theory)
+cross-entropy
+Kullback–Leibler divergence
+mutual information
+statistical hypothesis testing
+mathematical optimization
+convex optimization
+Lagrange multiplier
+gradient descent
+stochastic gradient descent
+Adam optimizer
+learning rate
+Newton's method in optimization
+numerical stability
+floating-point arithmetic
+cosine similarity
+Euclidean distance
+graph theory
+dynamic programming
+computational complexity theory
+Monte Carlo method
+
+# Core ML ideas
+loss function
+mean squared error
+regularization (mathematics)
+overfitting
+underfitting
+bias–variance tradeoff
+cross-validation (statistics)
+training, validation, and test data sets
+hyperparameter (machine learning)
+hyperparameter optimization
+feature engineering
+feature learning
+feature selection
+dimensionality reduction
+curse of dimensionality
+data augmentation
+labeled data
+classification
+statistical classification
+regression analysis
+linear regression
+logistic regression
+decision tree learning
+random forest
+gradient boosting
+XGBoost
+support vector machine
+kernel method
+k-nearest neighbors algorithm
+naive Bayes classifier
+k-means clustering
+cluster analysis
+hierarchical clustering
+DBSCAN
+anomaly detection
+ensemble learning
+bootstrap aggregating
+boosting (machine learning)
+active learning (machine learning)
+online machine learning
+transfer learning
+multi-task learning
+meta-learning (computer science)
+few-shot learning
+zero-shot learning
+one-shot learning
+contrastive learning
+metric learning = Q17146505
+representation learning
+federated learning
+curriculum learning
+weak supervision
+knowledge distillation
+model compression
+pruning (artificial neural network)
+quantization (signal processing)
+precision and recall
+F-score
+receiver operating characteristic
+confusion matrix
+accuracy and precision
+evaluation of machine translation
+BLEU
+ROUGE (metric)
+perplexity
+benchmark (computing)
+
+# Neural networks
+artificial neural network
+perceptron
+multilayer perceptron
+feedforward neural network
+activation function
+rectifier (neural networks) = Q7303176
+sigmoid function
+softmax function
+hyperbolic tangent = Q204034
+backpropagation
+vanishing gradient problem
+weight initialization
+dropout (neural networks)
+batch normalization
+layer normalization
+residual neural network
+convolutional neural network
+convolution
+pooling layer
+recurrent neural network
+long short-term memory
+gated recurrent unit
+Seq2seq
+encoder-decoder model
+autoencoder
+variational autoencoder
+generative adversarial network
+diffusion model
+normalizing flow = Q106179475
+energy-based model
+Boltzmann machine
+restricted Boltzmann machine
+deep belief network
+Hopfield network
+graph neural network
+capsule neural network
+spiking neural network
+neural architecture search
+mixture of experts
+attention (machine learning)
+self-attention
+transformer (deep learning architecture)
+vision transformer
+positional encoding
+embedding (machine learning)
+word embedding
+word2vec
+GloVe
+fastText
+sentence embedding
+latent space
+neural scaling law
+double descent
+
+# Language models and NLP
+language model
+large language model
+small language model
+foundation model
+generative pre-trained transformer
+BERT (language model)
+GPT-2
+GPT-3
+GPT-4
+ChatGPT
+LLaMA
+Claude (language model)
+Gemini (language model)
+T5 (language model)
+PaLM
+Mistral AI
+DeepSeek
+tokenization (lexical analysis)
+byte pair encoding
+n-gram
+bag-of-words model
+tf–idf
+named-entity recognition
+part-of-speech tagging
+parsing
+sentiment analysis
+question answering
+automatic summarization
+text generation
+natural language generation
+natural language understanding
+coreference
+word-sense disambiguation
+entity linking
+semantic similarity
+topic model
+latent Dirichlet allocation
+prompt engineering
+in-context learning
+chain-of-thought prompting
+retrieval-augmented generation
+hallucination (artificial intelligence)
+fine-tuning (deep learning)
+instruction tuning
+low-rank adaptation = Q130145067
+parameter-efficient fine-tuning
+reinforcement learning from human feedback
+direct preference optimization
+constitutional AI
+AI agent
+intelligent agent
+chatbot
+vector database
+beam search
+greedy algorithm
+speculative decoding
+large language model inference
+context window
+knowledge graph
+ontology (information science)
+semantic web
+Wikidata
+text-to-image model
+text-to-video model
+multimodal learning
+contrastive language-image pre-training
+speech-to-text = Q189436
+Whisper (speech recognition system)
+
+# Computer vision
+image classification
+object detection
+image segmentation
+semantic segmentation
+optical character recognition
+facial recognition system
+pose estimation
+image generation
+super-resolution imaging
+optical flow
+YOLO
+U-Net
+ImageNet
+AlexNet
+ResNet
+Stable Diffusion
+DALL-E
+Midjourney
+neural radiance field
+
+# Reinforcement learning
+Markov decision process
+Q-learning
+deep reinforcement learning
+policy gradient method
+actor-critic algorithm
+proximal policy optimization
+temporal difference learning
+multi-armed bandit
+exploration-exploitation dilemma
+reward function
+Monte Carlo tree search
+AlphaGo
+AlphaZero
+AlphaFold
+
+# Classical AI and search
+search algorithm
+A* search algorithm
+minimax
+alpha–beta pruning
+expert system
+symbolic artificial intelligence
+logic programming
+constraint satisfaction problem
+genetic algorithm
+evolutionary algorithm
+simulated annealing
+fuzzy logic
+Bayesian network
+hidden Markov model
+conditional random field
+expectation–maximization algorithm
+Gaussian process
+Gaussian mixture model = Q2260434
+causal inference
+Turing test
+
+# Systems and engineering
+graphics processing unit
+tensor processing unit
+CUDA
+PyTorch
+TensorFlow
+JAX (software)
+Keras
+scikit-learn
+Hugging Face
+MLOps
+distributed computing
+data parallelism
+model parallelism
+mixed-precision arithmetic
+half-precision floating-point format
+bfloat16 floating-point format
+FLOPS = Q188768
+edge computing
+inference engine

@@ -58,6 +58,8 @@ def test_live_search(tmp_path):
     assert step.status == "ok", step.message
     assert next(b for b in out.blocks if isinstance(b, ItemList)).items, "papers were found"
     assert citation_problems(out) == []
+    activity = " ".join(n.text for n in out.blocks if isinstance(n, Note))
+    assert "concepts recognised" in activity, "Phase 3: concepts are linked in the stored papers"
     summary = [b.text for b in out.blocks if isinstance(b, Paragraph)]
     if summary:
         assert uncited_sentences(summary[0]) == []

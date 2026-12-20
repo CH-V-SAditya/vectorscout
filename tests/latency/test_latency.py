@@ -1,4 +1,4 @@
-"""Latency budgets from PLAN.md §10 for the phases built so far (0–2)."""
+"""Latency budgets from PLAN.md §10 for the phases built so far (0–3)."""
 
 import os
 import subprocess
@@ -127,3 +127,59 @@ def test_warm_search_under_1s(library_shell, web, benchmark):
     mean = mean_seconds(benchmark, lambda: shell.handle('search "quantization"'), runs=10)
     assert len(web.requests) == before
     assert mean < 0.5, f"warm search {mean * 1000:.0f} ms"
+
+
+# -- Phase 3: concept linking ---------------------------------------------------------------
+
+ABSTRACTS = [
+    "We propose retrieval-augmented generation (RAG) for a large language model, using dense retrieval with "
+    "word embeddings and a transformer reranker; attention over retrieved passages reduces hallucination.",
+    "A convolutional neural network with batch normalization and dropout is trained by stochastic gradient "
+    "descent; backpropagation through residual connections avoids the vanishing gradient problem.",
+    "We study reinforcement learning from human feedback with proximal policy optimization and a reward model, "
+    "comparing direct preference optimization on instruction-following benchmarks.",
+    "Low-Rank Adaptation (LoRA) and quantization shrink fine-tuning cost; knowledge distillation transfers a "
+    "teacher model's behaviour into a small language model for edge inference.",
+]
+
+
+@pytest.fixture
+def linking_library(tmp_path):
+    from vectorscout.fetch.adapters.base import SourceDocument
+    from vectorscout.knowledge.api import KnowledgeAPI
+    from vectorscout.storage.db import Database
+    from vectorscout.storage.repos import paths
+
+    from conftest import HashingEmbedder
+
+    db = Database(tmp_path / "v.db")
+    kb = KnowledgeAPI(db, HashingEmbedder())
+    pid = paths.create(db.conn, "lib").id
+    docs = [SourceDocument(kind="paper", title=f"Study {i}", url=f"https://arxiv.org/abs/2302.{i:05d}",
+                           publisher="arXiv", abstract=ABSTRACTS[i % 4] + f" Variant {i} (Mixture of Depths, MoD).",
+                           identifiers=[("arxiv", f"2302.{i:05d}")]) for i in range(200)]
+    ids = kb.store_documents(docs, pid, "test").ids
+    kb.concepts.dictionary()  # the seed and the matcher are built once per process, before any timing
+    yield kb, ids
+    db.close()
+
+
+def test_linking_takes_a_few_milliseconds_per_document(linking_library):
+    """Dictionary matching, domain filter and context checks for 200 abstracts. Budget: 20 ms per document."""
+    kb, ids = linking_library
+    start = time.perf_counter()
+    report = kb.link_concepts(ids)
+    per_doc = (time.perf_counter() - start) / len(ids)
+    assert report.mentions > 1000
+    assert per_doc < 0.020, f"linking {per_doc * 1000:.1f} ms per document"
+
+
+def test_dictionary_build_and_name_resolution_are_fast(linking_library, benchmark):
+    from vectorscout.knowledge.dictionary import Dictionary
+    from vectorscout.storage.repos import concepts as repo
+
+    kb, _ = linking_library
+    start = time.perf_counter()
+    Dictionary(repo.all_aliases(kb.db.conn), 0)
+    assert time.perf_counter() - start < 0.2, "rebuilding the matcher after new aliases"
+    assert mean_seconds(benchmark, lambda: kb.resolve_concept("retreival augmented generaton"), runs=20) < 0.05

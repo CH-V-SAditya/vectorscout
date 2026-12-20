@@ -71,7 +71,8 @@ def test_dates_and_text():
 def test_user_agent_is_generic_unless_a_contact_is_set():
     assert "VectorScout/" in user_agent()
     assert "@" not in user_agent()
-    assert user_agent("me@example.org").endswith("contact: me@example.org")
+    assert "(research reading tool; me@example.org)" in user_agent("me@example.org")
+    assert user_agent().endswith(f"httpx/{__import__('httpx').__version__}")
 
 
 def test_retry_after_parses_seconds_and_dates():

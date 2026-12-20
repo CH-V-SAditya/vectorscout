@@ -382,6 +382,16 @@ def test_recall_treats_like_wildcards_literally(sh):
     assert "Nothing in all sessions mentions %" in run('recall "%"')
 
 
+def test_recall_expands_a_concept_to_its_other_names_as_whole_words(sh):
+    shell, run = sh
+    run("session new s")
+    run('note "retrieval-augmented generation grounds answers in sources"')
+    run('note "the average of the drag coefficients"')  # "rag" only inside other words
+    text = run('recall "RAG"')
+    assert "s #1  note: retrieval-augmented generation" in text
+    assert "#2" not in text
+
+
 def test_confirmations_do_not_replace_the_reference_target(sh):
     shell, run = sh
     run("session new s")

@@ -23,3 +23,14 @@ class SearchSummary(AnswerSchema):
         "One sentence naming an important part of the topic the evidence does not cover, without citations; "
         "an empty string if the evidence covers the topic well."
     ))
+
+
+class SenseChoice(AnswerSchema):
+    item: int = Field(description="The item number from the task.")
+    concept: str = Field(description="The chosen option's ID exactly as listed, or \"none\" if no option fits.")
+
+
+class SenseChoices(AnswerSchema):
+    """Concept linking close calls: which meaning a name has in its passage (batched, small tier)."""
+
+    choices: list[SenseChoice] = Field(description="One choice per item, in item order.")

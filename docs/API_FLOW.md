@@ -360,8 +360,8 @@ limits in PLAN.md §4.3. Recorded responses for each live in
 | **Hugging Face Daily Papers** | `GET https://huggingface.co/api/daily_papers` | `scan`, `focus` | Every 6 h | `next_poll_at` |
 | **RSS / Atom feeds** | e.g. `https://www.marktechpost.com/feed/` | `scan`, `focus`, `search` (stored posts) | robots, `max-age`, 1 h floor, per-source interval | ETag / Last-Modified → 304 |
 | **WordPress REST** | `GET /wp-json/wp/v2/posts?after=…&per_page=…&_fields=id,date,link,title,excerpt,content,featured_media` | `source add` discovery, backfill | Same host limits | Stored documents |
-| **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities`; SPARQL `https://query.wikidata.org/sparql` for subclass/based-on/uses | concept dictionary, linking, prerequisite candidates | One connection; descriptive user agent | Permanent in `concepts`, `aliases`, `edge_evidence` |
-| **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects), lead-paragraph links, RefD link counts | One connection | Permanent |
+| **Wikidata** | `GET https://www.wikidata.org/w/api.php?action=wbsearchentities…`; `wbgetentities`; SPARQL `https://query.wikidata.org/sparql` for subclass/based-on/uses | concept dictionary (build script), online lookup of unknown search topics (P3), prerequisite candidates (P5) | One connection; 1 request / 6 s without contact details in the user agent (Wikimedia: 10/min), 1 / s with `VECTORSCOUT_CONTACT` (200/min allowed); 429 honours `Retry-After` | Permanent in `concepts`, `aliases`, `edge_evidence`; lookups in `concept_lookups` (misses retried after 30 days) |
+| **Wikipedia (MediaWiki)** | `action=query&prop=extracts|links&redirects=1`, `list=search` | aliases (redirects, P3), lead-paragraph links, RefD link counts (P5) | Same Wikimedia limits as Wikidata; the redirect request is skipped if its slot is not free within 1.5 s | Permanent |
 | **Images** | URLs from feeds, WordPress `featured_media`, arXiv HTML figures | `doc` | Same host limits | Files in the documents folder |
 | **Gemini API** (default provider) | `models.generate_content` (Gemini Developer API, API key) | every AI step | 5xx retried once; 429 reported at once (free-tier quotas) | §4.3 |
 | **Anthropic Messages API** (option) | `POST /v1/messages`; Batch API for offline jobs | every AI step when `VECTORSCOUT_AI_PROVIDER=claude` | SDK retries with backoff on 429/529 | §4.3 |
@@ -394,20 +394,24 @@ Each flow lists the steps in order. "R" = database reads, "W" = writes,
 | `session link / unlink <s> <p>` | Insert/delete `session_paths` (`manual`) | W | Confirmation |
 | `note "<text>"` | New entry `kind='note'` | W `session_entries` | `Noted as #n` |
 | `pin [#n]` | Set `pinned` on the last entry or `#n` | W | `Pinned #n` |
-| `recall [all] <concept>` | P1: text match on typed lines, notes and successful outputs in active sessions. From P3: resolve concept → join `entry_concepts` → entries | R | Numbered list of entries with session, date, command |
+| `recall [all] <concept>` | P1: text match on typed lines, notes and successful outputs in active sessions. From P3: resolve the name to a concept (exact, singular, then fuzzy) and match any of up to 25 of its names as whole words (acronyms of up to 6 characters case-sensitively), so `recall "RAG"` finds "retrieval-augmented generation" but not "average". `entry_concepts` joins in when entries record concepts (P6–P7) | R | Numbered list of entries with session, date, command |
 
 ### 6.2 `search "<topic>"` (P2; posts from P4)
 
 ```text
 0. No active path → "Create one first: path create <name>" (nothing fetched)
    Start loading the embedding model and the AI SDK in the background
+   (P3) topic not in the concept dictionary and not looked up before →
+     Wikidata lookup in the background, alongside step 1                Net Wikidata (1–2), Wikipedia redirects (0–1)
 1. Per provider (arXiv, Semantic Scholar):
      identical query in the last 24 h? → link its stored hits to the path  R searches, search_hits; W path_documents
      otherwise ask it (both in parallel, each in its rate limit)         Net arXiv API (1), S2 search (1)
        store new papers once, link all to the path                       W documents, identifiers, chunks, vectors, path_documents
        remember the search (only if the provider answered)               W searches, search_hits
      a provider that fails or is in backoff → a warning; the rest goes on
-     (P3+) link concepts in new chunks                                   W mentions
+     (P3) link concepts in the path's unlinked chunks (see 6.2.1)        R aliases; W mentions, concepts
+   (P3) wait at most 3 s more for the topic lookup; accept it if named
+     like the topic and about AI; add it and backfill older chunks        W concepts, aliases, mentions, concept_lookups
 2. KnowledgeAPI.retrieve(topic, path, k=10)                              R chunks_fts, chunk_vectors
    nothing found → "Nothing in this path covers …" (no AI call)
 3. AIClient.ask(search template, SearchSummary, evidence)                AI 1 × small
@@ -415,13 +419,33 @@ Each flow lists the steps in order. "R" = database reads, "W" = writes,
      rejected → asked once more with the reason; rejected again → "Summary not shown" (list still shown)
      no credentials → "Summary skipped. Set GEMINI_API_KEY…" (Claude: "Run `ant auth login`…"; list still shown)
 4. Output: summary paragraph with [S#]; "Not covered" note; ItemList of papers
-   (addressable [1]…); activity note (asked / reused / stored / path total); warnings; Sources
+   (addressable [1]…); activity note (asked / reused / stored / path total / concepts recognised); warnings; Sources
 5. Suggestions: foundation "<topic>", learn > [1], jargon "<topic>" (shown once those commands are built)
 ```
 
 Papers from Semantic Scholar are kept only if they have an abstract and an
 arXiv ID or DOI (the citation contract); arXiv papers link to their abstract
 pages. Deduplication merges the same paper from both providers.
+
+#### 6.2.1 Concept linking (P3, `ConceptWorkflow.link` → `KnowledgeAPI`)
+
+```text
+1. Dictionary: bundled seed (~555 concepts, ~4k aliases) + learned aliases;
+   Aho-Corasick over normalized names, whole words, longest match;
+   acronyms and mixed-case names match exact case; plurals generated;
+   generic words ("model", "precision", "test") are never linked
+2. Per chunk: strong hits → mention (method dictionary)
+   weak hits (one ordinary word, two-letter acronym) → kept only when the
+   chunk has ≥ 2 other single-meaning concepts and an AI context
+3. Shared names ("CNN") → cosine(chunk vector, "label: description" vector)
+     clear winner (≥ 0.30, margin ≥ 0.06) → method context
+     otherwise a close call: cached decision? → method ai
+                             else batched into one small-model call (≤ 12)   AI 1 × small (rare)
+4. Acronym definitions "Long Form (LF)": known long form gains the acronym
+   as an alias; unknown → provisional concept vs:<slug>
+5. Save mentions per chunk and mark it linked; delete provisional concepts
+   no mention backs
+```
 
 ### 6.3 `scan`, `focus <topic>`, `scan week` (P4, week P10)
 
