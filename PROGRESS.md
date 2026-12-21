@@ -1203,3 +1203,25 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-21 | The cost report is `vectorscout --usage`, not a shell command; costs are estimates at dated list prices | Keeps the planned command set; providers' prices change and run promotions, so figures are labelled |
 | 2026-12-21 | Versions: `release/1.0` carries 1.0.0rc1 for the owner's manual testing (fixes become rc2…, then 1.0.0 with tag v1.0.0); `main` carries 1.1.0.dev0 | Every MVP command is built, so this is the 1.0 candidate; main moves ahead so the two branches never report the same version (PEP 440 rc and dev versions) |
 | 2026-12-21 | Quality evaluations (retrieval, linking, `scan` ranking, `teach`) are Phase 11 part 2 | They need labelled sets and decisions about who labels them (the gold-set bias in CASE_STUDY §8) |
+
+## Release 1.0 (branch `release/1.0`, version 1.0.0rc1): manual test checklist
+
+The release branch carries no project documentation (only README.md), so this checklist lives here on `main`.
+
+The owner tests this branch by hand; fixes land here as 1.0.0rc2, rc3…, and the signed-off build becomes
+1.0.0 (tag `v1.0.0`). Development continues on `main` (1.1.0.dev0). Billed commands are marked $.
+
+- [ ] Install: `uv sync`, `uv run vectorscout --version` shows 1.0.0rc1; the banner appears in under a second
+- [ ] Keys: `key status`; `key set gemini` (hidden input) then `key status` shows "set (keyring)"; `key remove`
+- [ ] Pasting a key at the prompt is refused and is not in `~/.vectorscout/history.txt`
+- [ ] Workspace: `path create`, `session new`, `note`, `pin`, `recall`, `switch`, `session list`
+- [ ] $ `search "<topic>"`, `learn`, `explain`, `deep`, `compare a vs b`, `ask`
+- [ ] Maps: `foundation`, `core`, `jargon` (and `foundation … --all`)
+- [ ] $ `teach` with `continue`, `skip`, `stop`
+- [ ] $ `scan`, `focus`, `scan week`; `source add/list/remove`
+- [ ] $ `expand`, `whatif`; `archive` (needs a quieter Semantic Scholar pool or `key set semantic_scholar`)
+- [ ] `doc last`, `doc session` (PDF opens; sources listed once)
+- [ ] Chains: `foundation "RAG" > learn [1]`, `learn x && explain y`
+- [ ] Offline (Wi-Fi off): `scan` says "you may be offline" once; `learn` explains; nothing crashes
+- [ ] `vectorscout --usage` matches what was run
+- [ ] Plain-English input: "what is RAG?", "teach me transformers"
