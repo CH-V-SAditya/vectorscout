@@ -39,7 +39,7 @@ Every line goes through the same eleven stages.
 
 | # | Stage | Module | What happens | Can stop the line? |
 | --- | --- | --- | --- | --- |
-| 1 | **Read** | `shell/app.py` | prompt_toolkit reads the line; completion and hints help while typing | Ctrl+C clears, Ctrl+D exits |
+| 1 | **Read** | `shell/app.py` | prompt_toolkit reads the line; completion and hints help while typing. Planned (Phase 12, PLAN.md §3.14): F1 or Ctrl+/ opens the command panel over the prompt; Enter puts a command's syntax into the line, Esc returns to it unchanged; nothing reaches stage 2 | Ctrl+C clears, Ctrl+D exits |
 | 2 | **Classify** | `shell/app.py` | Empty → ignore. First word is a command → stage 3. Otherwise: one or two words → "Unknown command, did you mean …"; longer text or a question → stage 2a | Yes |
 | 2a | **Plain English** | `guidance/patterns.py`, later `guidance/translate.py` | Free pattern match; else (P7) cached translation; else one small-model call. The proposed command is shown, editable, and runs only on Enter | Yes (cancel) |
 | 3 | **Parse** | `syntax.py` | Tokens → `Line(groups, connectors)`; references bound to steps (`deep > [2]`) | ParseError → message, nothing runs |

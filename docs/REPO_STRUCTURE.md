@@ -54,6 +54,7 @@ src/vectorscout/
 │   ├── app.py                  # Shell: banner, prompt loop, one-shot mode
 │   ├── banner.py               # VectorScout banner and tagline
 │   ├── completion.py           # tab completion and inline syntax hints
+│   ├── panel.py                # (planned, P12) the F1 / Ctrl+/ command panel: commands and combinators
 │   ├── usage_bar.py            # bottom-right usage: model tokens today, Tavily searches this month (P5b)
 │   └── ui.py                   # confirmations and editable proposals (interactive and scripted)
 │

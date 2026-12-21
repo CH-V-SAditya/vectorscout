@@ -31,7 +31,7 @@ tables can be re-scored without new API calls.
 
 | | |
 | --- | --- |
-| Status | Phases 0–10 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents, research commands) and Phase 11 part 1 (keys, cost report, offline behaviour, packaging); release candidate 1.0.0rc1 in manual testing; Phase 11 part 2 (quality evaluations) next |
+| Status | Phases 0–10 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents, research commands) and Phase 11 part 1 (keys, cost report, offline behaviour, packaging); release candidate 1.0.0rc1 in manual testing; Phase 11 part 2 (quality evaluations) next; Phase 12, a command panel opened with F1, planned for 1.1 |
 | Code | Python 3.12, about 17,200 lines of source and 9,700 lines of tests (all lines of the `.py` files) |
 | Tests | 813 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
@@ -167,6 +167,7 @@ passing and a commit.
 | 9 | `doc`: PDF documents from sessions |
 | 10 | Research commands (`expand`, `archive`, `whatif`, `scan week`) |
 | 11 | Evaluation, hardening, the `key` command, packaging |
+| 12 | After the MVP (1.1): a command panel on F1 with every command and the combinators |
 
 Phase 5b was not in the original plan. Phase 5's evaluation showed that
 structure alone found only one prerequisite in eight, so a new phase was

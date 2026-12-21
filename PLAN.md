@@ -247,6 +247,9 @@ AI replies are never printed as raw text. Each command has:
 (concept, address, domain), cost tier, and 2–3 examples, including at least
 one with a combinator.
 
+**Planned for 1.1:** the same content in a panel opened with **F1** (or
+**Ctrl+/**), without leaving the line being typed (§3.14, Phase 12).
+
 ### 3.7 Example combinations
 
 #### Learning a new concept
@@ -501,6 +504,41 @@ the left side.
 - **Speed:** the toolbar reads one cached pair of numbers, refreshed after
   each command, not on every keystroke.
 
+### 3.14 The command panel (F1), planned for 1.1
+
+Added 2026-12-21, after the MVP; built in Phase 12. `help` prints a long
+list into the scrollback, and the bottom toolbar shows only the command
+being typed. A key combination opens a panel with every command and the
+combinators, without leaving the line being typed.
+
+- **Key:** **F1** opens the panel. **Ctrl+/** does the same, for terminals
+  that keep F1 for themselves (VS Code's integrated terminal opens its own
+  command palette on F1). Most terminals send Ctrl+/ as Ctrl+_, so both are
+  bound. Phase 12 checks the keys in Windows Terminal, the VS Code terminal,
+  macOS Terminal and iTerm2, and the docs name only the keys that work.
+- **What it shows**, in `help`'s order (§3.6):
+  1. every command, grouped as in §3.4: syntax, a one-line explanation,
+     cost tier, and "planned" for a command not built yet;
+  2. the combinators (`>`, `&&`, `;`, `[*]`/`[1-3]`) with what each means and
+     one example;
+  3. the reference forms (`[2]`, `[1.2]`, `[1-3]`, `[*]`, `#4`, `#3-#7`, `[S1]`);
+  4. one line with the panel's own keys.
+- **One source:** the panel is drawn from the same registry and
+  `commands/examples.py` as `help`, so the two can never disagree (a test
+  compares them).
+- **Moving around:** Up/Down and PgUp/PgDn scroll; typing filters the list
+  by command name or by words in the explanation; **Enter** closes the panel
+  and puts the selected command's syntax into the prompt, **without running
+  it**; **Esc** (or F1 again) closes it and leaves the typed line exactly as
+  it was.
+- **Cost and recording:** free: no AI call, no request, nothing recorded in
+  the session. It opens in under 100 ms (§10).
+- **Where it does not exist:** `--plain`, one-shot `-c`, and terminals
+  without full console support (the plain prompt, e.g. Git Bash's mintty)
+  have no key bindings; `help` remains the way there. The toolbar's left
+  side shows `F1: commands` while the line is empty, and `help` mentions the
+  key.
+
 ## 4. Data fetching pipeline
 
 One pipeline handles **every** external request: feeds, paper APIs,
@@ -735,7 +773,8 @@ to arXiv or any other provider.
 ## 9. Phases
 
 Phases 0–8 deliver the core navigation experience (find, map, learn, teach).
-Phases 9–11 complete the MVP.
+Phases 9–11 complete the MVP (release 1.0). Phase 12 is the first addition
+after it (release 1.1).
 
 ### Phase 0: Shell, syntax, help and rendering framework
 
@@ -1286,12 +1325,39 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - The key command never prints or logs the key; status shows only whether a
   key is set and which provider is active, and whether web search is on.
 
+### Phase 12: Command panel (1.1, after the MVP)
+
+Added 2026-12-21 at the owner's request; not part of 1.0.0. Built on `main`
+(1.1.0.dev0), after Phase 11 part 2.
+
+- The F1 / Ctrl+/ panel of §3.14 in `shell/panel.py`: a prompt_toolkit
+  overlay built from the registry and `commands/examples.py`, with filter,
+  scroll, Enter to insert a command's syntax and Esc to close.
+- The toolbar hint `F1: commands` on an empty line; a line in `help` and
+  `help combinators` naming the key.
+- Plain mode, one-shot mode and the plain prompt stay as they are.
+- README: the key in "Using the shell".
+
+#### Tests
+
+- The panel's rows equal `help`'s commands, combinators and references
+  (same registry, same order); a planned command shows as planned.
+- Filtering: typing `doc` keeps `doc` and the rows that mention documents;
+  no match shows "No command matches".
+- Enter inserts the syntax into an empty line and never runs it; Esc
+  restores the typed line unchanged; nothing is recorded, sent or
+  counted in `usage_log`.
+- Key bindings exist for F1 and Ctrl+_ in the interactive prompt and not
+  in plain or one-shot mode.
+- Latency: building the panel's rows under 100 ms (`tests/latency`).
+
 ## 10. Latency budgets (initial targets, to be measured and adjusted)
 
 | Operation | Target |
 | --- | --- |
 | Shell start to prompt | < 1 s |
 | `help`, `switch`, `path list`, `session` commands, `recall` | < 100 ms |
+| Opening the command panel (F1) | < 100 ms |
 | `foundation`, `core`, `jargon` (cached) | < 300 ms to first frame |
 | `foundation` (new concept) | < 10 s, with progress (the structural graph at once; AI research fills in) |
 | Concept commands (cached) | < 200 ms |
@@ -1314,6 +1380,9 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 - Exact default depth for `teach` after the first user tests.
 - LectureBank as a second evaluation set: no licence found; only usable
   locally, never committed, unless its authors confirm one.
+- Phase 12: which keys open the command panel in each common terminal
+  (F1 is taken by VS Code's terminal; Ctrl+/ is the fallback), checked
+  before the docs name them.
 - Phase 5b: whether to precompute proposals for the ~550 bundled concepts
   with the maintainer's key and ship them (about 95 calls).
 

@@ -27,6 +27,7 @@ Reference documents (read before working on a phase):
 | 9 | `doc` | **Done** (2026-12-20) |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | **Done** (2026-12-21) |
 | 11 | Evaluation and hardening | Part 1 done and released as 1.0.0rc1 (branch `release/1.0`, in manual testing); part 2 (quality evaluations) next, on `main` (1.1.0.dev0) |
+| 12 | Command panel (F1 / Ctrl+/): every command and the combinators in one panel (added 2026-12-21, for 1.1) | Planned; after Phase 11 part 2 |
 
 A phase is **Done** only when its unit, API, latency and citation tests pass
 (PLAN.md §8) and this file records the results.
@@ -304,6 +305,17 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] End-to-end scripted research session test
 - [ ] Quality against simple baselines: retrieval, linking, `scan` ranking, `teach` (prerequisites done in P5)
 - [ ] Owner: move the development key into the keyring, then remove it from `.env`
+
+## Phase 12 checklist (planned, for 1.1)
+
+- [ ] The keys checked in Windows Terminal, the VS Code terminal, macOS Terminal and iTerm2 (F1, Ctrl+/)
+- [ ] `shell/panel.py`: every command (syntax, one-line explanation, cost, planned), the combinators and the
+      references, from the same registry and examples as `help`
+- [ ] Filter by typing; Up/Down/PgUp/PgDn; Enter inserts the syntax without running it; Esc restores the line
+- [ ] Toolbar hint `F1: commands` on an empty line; `help` and `help combinators` name the key
+- [ ] Plain mode, one-shot mode and the plain prompt unchanged (`help` only)
+- [ ] Tests: panel equals help, filter, insert/escape, nothing recorded or counted; opens in < 100 ms
+- [ ] README: the key in "Using the shell"
 
 ## Next: Phase 11 part 2 (quality evaluations against baselines)
 
@@ -1202,6 +1214,7 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-21 | `key` also stores a Semantic Scholar key | `archive` and paper search depend on it; the shared pool refused every live `archive` |
 | 2026-12-21 | The cost report is `vectorscout --usage`, not a shell command; costs are estimates at dated list prices | Keeps the planned command set; providers' prices change and run promotions, so figures are labelled |
 | 2026-12-21 | Versions: `release/1.0` carries 1.0.0rc1 for the owner's manual testing (fixes become rc2…, then 1.0.0 with tag v1.0.0); `main` carries 1.1.0.dev0 | Every MVP command is built, so this is the 1.0 candidate; main moves ahead so the two branches never report the same version (PEP 440 rc and dev versions) |
+| 2026-12-21 | A command panel on a key combination (F1, with Ctrl+/ as the fallback) is planned as Phase 12, for 1.1; it was not in the MVP plan | The owner asked for every command and the combinators at a keypress; `help` prints into the scrollback and the toolbar shows one command. F1 because it is the usual help key; Ctrl+/ because VS Code's terminal takes F1. Built from the registry, like `help`, so the two never disagree |
 | 2026-12-21 | Quality evaluations (retrieval, linking, `scan` ranking, `teach`) are Phase 11 part 2 | They need labelled sets and decisions about who labels them (the gold-set bias in CASE_STUDY §8) |
 
 ## Release 1.0 (branch `release/1.0`, version 1.0.0rc1): manual test checklist
