@@ -15,7 +15,8 @@ You give it a concept such as "RAG" or "attention", and it can:
 Every answer is built from real sources (Wikipedia, Wikidata, arXiv, Semantic Scholar and the blogs you follow), and
 every claim is cited with a link. VectorScout never answers from the AI model's memory alone.
 
-Version: 1.0.0rc1 (release candidate).
+This is the `main` branch (version 1.1.0.dev0), where development continues. The released version is on the
+`release/1.0` branch (1.0.0rc1, a release candidate); the install steps below use it.
 
 ---
 
@@ -1165,3 +1166,12 @@ provider if its key is set) runs only on demand:
 ```bash
 VECTORSCOUT_LIVE=1 uv run pytest tests/api/test_live.py -s
 ```
+
+### Project documents (on `main` only)
+
+- `PLAN.md`: the plan and its phases, including what comes after 1.0
+- `PROGRESS.md`: development status, decisions and the manual test checklist for 1.0.0rc1
+- `FUTURE_SCOPE.md`: ideas beyond the plan
+- `VectorScout_Development_Challenges.md`: problems met while building VectorScout and how they were solved
+- `docs/REPO_STRUCTURE.md`, `docs/API_FLOW.md`, `docs/DATABASE.md`: reference documentation for building VectorScout
+- `docs/CASE_STUDY_PREREQUISITES.md`: the case study
