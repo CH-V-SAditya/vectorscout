@@ -67,6 +67,7 @@ CREATE TABLE schema_migrations (
 | `0007_cache.sql` | 7 | `output_cache`, `nl_translations`, `concept_intros` |
 | `0008_teach.sql` | 8 | `teach_runs` |
 | `0009_docs.sql` | 9 | `generated_docs` |
+| `0010_query_plans.sql` | 10 | rebuilds `ai_decisions` to allow `query_plan` (§9.1) |
 
 Phase 0 creates only `usage_log` (with exactly the definition below, using
 `CREATE TABLE IF NOT EXISTS`); `0001_core.sql` adopts it unchanged.
@@ -439,7 +440,7 @@ CREATE TABLE path_documents (
     path_id      INTEGER NOT NULL REFERENCES paths(id),
     document_id  INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
     added_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    added_by     TEXT    NOT NULL,     -- 'search', 'scan', 'focus', 'expand', 'merge'
+    added_by     TEXT    NOT NULL,     -- 'search', 'scan', 'focus', 'expand', 'archive', 'whatif', 'merge'
     PRIMARY KEY (path_id, document_id)
 );
 CREATE INDEX path_documents_by_doc ON path_documents(document_id);
@@ -545,6 +546,10 @@ CREATE TABLE search_hits (
 );
 ```
 
+*Phase 10:* `expand` and `whatif` use the same memo with their queries; `archive` stores its filtered
+Semantic Scholar search under the key `archive <year> <domain>` (provider `semantic_scholar`), so the
+filters need no new column and a new year asks again.
+
 ## 7. Concepts and linking (0003, Phase 3)
 
 The full migration, as built:
@@ -594,9 +599,11 @@ CREATE INDEX mentions_by_concept ON mentions(concept_id);
 
 -- Close-call disambiguations, prerequisite checks and concept-link proposals are asked once and remembered.
 -- 'concept_links' added in 0006 (Phase 5b): key = sha256 of "concept|template|version".
+-- 'query_plan' added in 0010 (Phase 10): `whatif`'s short searches for a long idea, {"queries": [...]};
+-- key = sha256 of the normalized idea, or of "broader|" + it for the one broader round.
 CREATE TABLE ai_decisions (
     kind         TEXT NOT NULL CHECK (kind IN ('disambiguation', 'prerequisite_check', 'concept_extraction',
-                                               'concept_links')),
+                                               'concept_links', 'query_plan')),
     key_hash     TEXT NOT NULL,           -- sha256 of the normalized question
     result_json  TEXT NOT NULL CHECK (json_valid(result_json)),
     model        TEXT NOT NULL,
@@ -907,7 +914,9 @@ introduction plus the library-wide passages that mention it most, so it does
 not depend on the active path. A cached entry is refreshed when that evidence
 changes (`source_fingerprint` differs), meaning new sources about the concept
 arrived; `--refresh` forces a new answer. `compare` uses the key
-`<A key>|<B key>`; `ask` is never cached.
+`<A key>|<B key>`; `ask` is never cached. Phase 10 adds `expand` and `archive` (keyed by the concept, or
+the text), `whatif` (the normalized idea) and `scan.week` (one row, key `week`, refreshed when the week's
+trend stories change).
 
 ### 10.2 `nl_translations`
 

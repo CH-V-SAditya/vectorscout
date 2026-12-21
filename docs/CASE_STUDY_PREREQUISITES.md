@@ -31,9 +31,9 @@ tables can be re-scored without new API calls.
 
 | | |
 | --- | --- |
-| Status | Phases 0–9 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents); Phases 10–11 planned |
-| Code | Python 3.12, about 15,600 lines of source and 8,400 lines of tests (all lines of the `.py` files) |
-| Tests | 687 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
+| Status | Phases 0–10 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents, research commands); Phase 11 planned |
+| Code | Python 3.12, about 16,600 lines of source and 9,000 lines of tests (all lines of the `.py` files) |
+| Tests | 726 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
 | Data | Wikidata, Wikipedia, arXiv, Semantic Scholar, Hugging Face, five blogs, Tavily web search |
 | Storage | One local SQLite file: documents, full-text search, vectors (sqlite-vec), the concept graph, caches, the fetch queue |
@@ -229,7 +229,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 
 ---
 
-## 4. What has been built (Phases 0–9)
+## 4. What has been built (Phases 0–10)
 
 ### 4.1 Phase by phase
 
@@ -246,6 +246,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 | 7 | `isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask` from cited evidence only (Wikipedia introduction plus stored passages); shared answer cache; plain-English requests translated by one small call, checked, and proposed | 623 | A saved answer renders in about 2 ms; no evidence means no AI call |
 | 8 | `teach` with `continue` / `skip` / `stop`: a course from the confirmed prerequisite graph, one cached lesson per step, each tied to the main concept; resumable per path | 648 | Our own time under 3 s to the first lesson and 2 s between lessons (model faked) |
 | 9 | `doc`: PDFs (Typst) from a line, entries, pinned items, a session as study notes (foundations first) or a journal, or a whole path; concept maps and timelines; captioned images from cited sources; one bibliography | 682 | A whole course as study notes builds in about 1 s; no AI calls |
+| 10 | `expand` (one explanation from every source), `archive` (dated milestones from older, widely cited work), `whatif` (related work and a cautious novelty status), `scan week` (the week's stories grouped into trends) | 726 | One mid call each; a repeat the same day sends no request and makes no call |
 
 ### 4.2 Problems found along the way
 
@@ -262,6 +263,30 @@ review, and the fix is in the code:
     host's slot;
   - a knowledge-store failure stopped even a plain session document;
   - a tall concept map could print taller than the page.
+- **Live runs of the research commands** (Phase 10, billed, each claim
+  checked by hand against the stored sources):
+  - Gemini wrote grouped citations such as `[S1, S5]`, which the check
+    read as uncited, so a correct `expand` answer was refused twice. Such
+    markers are now split into one per source before the check.
+  - `scan week` put 34 of 40 stories into one "trend". On that week's
+    stories, two unrelated stories already scored 0.73 on average, so a
+    cut-off of 0.75 to a group's centre joined almost everything. A story
+    must now score 0.80 with every story in its trend; the rerun gave five
+    trends, each on one topic.
+  - `whatif` sent a 15-word idea to arXiv as one exact phrase and found
+    nothing, so its verdict rested on three web pages. One small model call
+    now turns a long idea into two or three short searches, and the
+    workflow may broaden its searches once, never more. The rerun found 36
+    papers and changed the verdict from "possibly novel" to "exists
+    partially", naming four systems that already order retrieval by
+    dependencies.
+  - Semantic Scholar's shared pool refused `archive`'s searches (429). It
+    now makes no paid call with fewer than three dated sources and suggests
+    a free API key.
+- **A milestone nobody would choose:** `archive "natural language
+  processing"` offered "SAS" (1976), reached through the concept
+  hierarchy. Only key concepts that the stored sources mention are dated
+  now.
 - **Dead code:** a sweep (vulture, then each candidate checked by hand)
   removed about 30 unused functions, constants and fields, among them a
   table write nothing read (`concept_importance`). Helpers only tests used
@@ -314,6 +339,10 @@ review, and the fix is in the code:
   - Tracing is forced off, and LangGraph loads only when research runs.
 - **Tavily instead of Google:** Google's grounding terms forbid storing
   or indexing results, which is what a knowledge graph does (§5.3).
+- **Search loops only where a live run asks for one:** the plan allowed a
+  bounded loop for `whatif` and `expand`. Live runs showed `whatif` missing
+  related work and `expand` finding enough, so only `whatif` got one: at
+  most two small calls, with the stopping rule in code.
 - **A usage display:** the shell's toolbar shows the day's model tokens
   and the month's Tavily searches. Both are counted locally, at no cost.
 
@@ -663,7 +692,7 @@ On reflection, it was too big for the MVP:
   - Terms of service were read before any provider was integrated, and
     Google grounding was rejected on them.
 - **Tests that mean something:**
-  - 687 automated tests, written to fail when the feature is broken;
+  - 726 automated tests, written to fail when the feature is broken;
   - recorded real responses for API tests;
   - a guard that fails any test that touches the network;
   - latency budgets;
@@ -677,10 +706,6 @@ On reflection, it was too big for the MVP:
 
 | Phase | What it delivers |
 | --- | --- |
-| 7 | Concept commands on stored context (`isolate`, `learn`, `explain`, `deep`, `working`, `compare`, `ask`), plus AI translation of plain-English input into commands |
-| 8 | `teach`: one lesson per foundation in learning order, each tied back to the main concept |
-| 9 | `doc`: Typst PDFs from session entries, with concept maps and a bibliography |
-| 10 | `expand`, `archive`, `whatif`, `scan week` |
 | 11 | Cost and quality reports, offline behaviour, packaging, and the `key` command (`key set gemini`, `claude` or `tavily`), which stores keys in the OS keyring |
 
 ## 8. Limitations and open questions

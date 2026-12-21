@@ -21,10 +21,14 @@ def _need(workflow, what: str):
 
 def cmd_scan(ctx: CommandContext) -> Output:
     if ctx.args.subcommand == "week":
-        raise CommandError("`scan week` is planned for Phase 10 and isn't built yet. Try: scan")
+        from vectorscout.commands.research import guarded, workflow
+
+        _need(ctx.services.scan, "scan week")
+        flow = workflow(ctx)
+        return guarded(flow.scan_week)
     out = _need(ctx.services.scan, "scan").run_scan()
     if out.sources:
-        out.suggestions = ["deep > [1]", "jargon > [1]", "source list"]  # unbuilt commands are hidden
+        out.suggestions = ["deep > [1]", "expand > [1]", "source list"]
     return out
 
 
@@ -36,7 +40,8 @@ def cmd_focus(ctx: CommandContext) -> Output:
     except ScanError as exc:
         raise CommandError(str(exc)) from exc
     topic = out.subject or ""
-    out.suggestions = ["deep > [1]", f"jargon {quote(topic)}"] if out.sources else [f"search {quote(topic)}"]
+    out.suggestions = (["deep > [1]", f"expand {quote(topic)}"] if out.sources
+                       else [f"search {quote(topic)}", f"expand {quote(topic)}"])
     return out
 
 

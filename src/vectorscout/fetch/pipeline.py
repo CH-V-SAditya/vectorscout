@@ -16,7 +16,7 @@ database write happens on the caller's thread.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -157,10 +157,14 @@ class FetchPipeline:
 
     # -- search (on demand) ----------------------------------------------------
 
-    def search_papers(self, query: str, *, limit: int = 25,
-                      providers: tuple[str, ...] = PROVIDERS) -> list[ProviderResult]:
-        """Ask each provider once, in parallel (different hosts, separate limits)."""
-        tasks = {"arxiv": lambda: self._arxiv(query, limit),
+    def search_papers(self, query: str, *, limit: int = 25, providers: tuple[str, ...] = PROVIDERS,
+                      terms: Sequence[str] | None = None) -> list[ProviderResult]:
+        """Ask each provider once, in parallel (different hosts, separate limits).
+
+        `terms`: arXiv must match every term instead of the whole query as one phrase (Semantic Scholar ranks
+        by keywords anyway and gets the query as written).
+        """
+        tasks = {"arxiv": lambda: self._arxiv(query, limit, terms),
                  "semantic_scholar": lambda: self._semantic_scholar(query, min(limit, 20))}
         chosen = [p for p in providers if p in tasks]
         if len(chosen) == 1:
@@ -168,14 +172,26 @@ class FetchPipeline:
         futures = [self._executor().submit(self._run, p, tasks[p]) for p in chosen]
         return [f.result() for f in futures]
 
+    def search_classics(self, query: str, *, until_year: int, min_citations: int,
+                        limit: int = 20) -> ProviderResult:
+        """Semantic Scholar's older, widely cited papers on a topic (one request; `archive`)."""
+
+        def task() -> list[SourceDocument]:
+            params = semantic_scholar.classic_params(query, until_year, min_citations, limit)
+            res = self.http.get(semantic_scholar.SEARCH_URL, params=params,
+                                headers=semantic_scholar.headers(self.s2_api_key), max_wait_ms=6_000)
+            return semantic_scholar.parse_search(res.text)
+
+        return self._run("semantic_scholar", task)
+
     def _run(self, provider: str, task: Callable[[], list[SourceDocument]]) -> ProviderResult:
         try:
             return ProviderResult(provider, task())
         except (RateLimited, FetchError, AdapterError) as exc:
             return ProviderResult(provider, problem=describe(provider, exc))
 
-    def _arxiv(self, query: str, limit: int) -> list[SourceDocument]:
-        res = self.http.get(arxiv.API_URL, params=arxiv.search_params(query, limit))
+    def _arxiv(self, query: str, limit: int, terms: Sequence[str] | None = None) -> list[SourceDocument]:
+        res = self.http.get(arxiv.API_URL, params=arxiv.search_params(query, limit, terms))
         return arxiv.parse_api(res.text)
 
     def _semantic_scholar(self, query: str, limit: int) -> list[SourceDocument]:

@@ -1,7 +1,7 @@
 import pytest
 
 from vectorscout.rendering.citations import CitationError
-from vectorscout.rendering.model import Heading, Item, ItemList, Note, Output, Paragraph, Steps, Table
+from vectorscout.rendering.model import Heading, Item, ItemList, Note, Output, Paragraph, Source, Steps, Table
 from vectorscout.rendering.render import Renderer, to_plain
 
 from conftest import make_console, sample_output
@@ -53,3 +53,13 @@ def test_render_refuses_broken_citations():
     with pytest.raises(CitationError):
         Renderer(console).render(out)
     assert buffer.getvalue() == ""
+
+
+def test_a_publisher_already_in_the_title_is_not_repeated():
+    out = Output(command="learn", title="t", blocks=[Paragraph("A claim [S1]. Another [S2].")],
+                 sources=[Source("S1", "Attention (Wikipedia)", "https://en.wikipedia.org/wiki/A", "Wikipedia"),
+                          Source("S2", "A paper", "https://arxiv.org/abs/1", "arXiv", "2024-01-02")])
+    text = to_plain(out)
+    assert "Attention (Wikipedia) https://" in text and "(Wikipedia) (Wikipedia)" not in text
+    assert "A paper (arXiv, 2024-01-02)" in text
+

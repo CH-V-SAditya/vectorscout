@@ -29,6 +29,13 @@ class Source:
     date: str | None = None
     kind: str = "web"  # paper, blog_post, concept, video...
 
+    @property
+    def shown_publisher(self) -> str | None:
+        """The publisher, unless the title already ends with it ("Attention (Wikipedia)")."""
+        if self.publisher and self.title.endswith(f"({self.publisher})"):
+            return None
+        return self.publisher
+
 
 @dataclass
 class Heading:

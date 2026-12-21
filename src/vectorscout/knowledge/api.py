@@ -174,8 +174,9 @@ class KnowledgeAPI:
 
     # -- retrieval ----------------------------------------------------------------
 
-    def retrieve(self, query: str, path_id: int, k: int = 10) -> list[Evidence]:
-        """Hybrid search over the path's documents: keyword and vector, fused, one chunk per document first."""
+    def retrieve(self, query: str, path_id: int | None, k: int = 10) -> list[Evidence]:
+        """Hybrid search over the path's documents (the whole library when `path_id` is None): keyword and
+        vector, fused, one chunk per document first."""
         conn = self.db.conn
         match = retrieval.fts_query(query)
         keyword = docs_repo.keyword_search(conn, match, path_id, retrieval.CANDIDATES) if match else []
@@ -348,6 +349,11 @@ class KnowledgeAPI:
             lead = new.lead
             created.append(story_repo.create(conn, lead.title, lead.id, [d.id for d in new.documents], new.follows))
         return created
+
+    def lead_vectors(self, document_ids: Sequence[int]) -> dict[int, list[float]]:
+        """Each document's opening-chunk vector, embedded first where missing (`scan week` groups stories)."""
+        self.ensure_vectors(document_ids, first_only=True)
+        return docs_repo.lead_vectors(self.db.conn, document_ids)
 
     def stories(self, ids: Sequence[int]) -> dict[int, StoryRow]:
         return story_repo.get_many(self.db.conn, ids)

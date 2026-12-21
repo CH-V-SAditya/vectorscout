@@ -1,0 +1,114 @@
+{
+ "total": 6,
+ "offset": 0,
+ "data": [
+  {
+   "paperId": "p1",
+   "title": "Long Short-Term Memory",
+   "abstract": "Long short-term memory (LSTM) is a recurrent network architecture that learns to bridge long time lags with gated memory cells, solving the vanishing gradient problem for sequences.",
+   "year": 1997,
+   "publicationDate": "1997-11-15",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "DOI": "10.1162/neco.1997.9.8.1735"
+   },
+   "url": "https://www.semanticscholar.org/paper/p1",
+   "venue": "Test Venue"
+  },
+  {
+   "paperId": "p2",
+   "title": "A Neural Probabilistic Language Model",
+   "abstract": "We learn a distributed representation for words together with the probability function for word sequences, fighting the curse of dimensionality in statistical language modeling.",
+   "year": 2003,
+   "publicationDate": "2003-02-01",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "DOI": "10.5555/944919.944966"
+   },
+   "url": "https://www.semanticscholar.org/paper/p2",
+   "venue": "Test Venue"
+  },
+  {
+   "paperId": "p3",
+   "title": "Efficient Estimation of Word Representations in Vector Space",
+   "abstract": "We propose two architectures for computing continuous vector representations of words from very large data sets; the vectors capture syntactic and semantic word similarities.",
+   "year": 2013,
+   "publicationDate": "2013-01-16",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "ArXiv": "1301.3781"
+   },
+   "url": "https://www.semanticscholar.org/paper/p3",
+   "venue": "Test Venue"
+  },
+  {
+   "paperId": "p4",
+   "title": "Sequence to Sequence Learning with Neural Networks",
+   "abstract": "We present an end-to-end approach to sequence learning with a multilayered LSTM that maps the input sequence to a vector and decodes the target sequence, applied to machine translation.",
+   "year": 2014,
+   "publicationDate": "2014-09-10",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "ArXiv": "1409.3215"
+   },
+   "url": "https://www.semanticscholar.org/paper/p4",
+   "venue": "Test Venue"
+  },
+  {
+   "paperId": "p5",
+   "title": "Attention Is All You Need",
+   "abstract": "We propose the Transformer, a network architecture based solely on attention mechanisms, dispensing with recurrence and convolutions, for machine translation and other sequence tasks.",
+   "year": 2017,
+   "publicationDate": "2017-06-12",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "ArXiv": "1706.03762"
+   },
+   "url": "https://www.semanticscholar.org/paper/p5",
+   "venue": "Test Venue"
+  },
+  {
+   "paperId": "p6",
+   "title": "A Recent Paper That Is Too New",
+   "abstract": "A recent language modeling paper that the year filter should have left out; the workflow drops it anyway.",
+   "year": 2025,
+   "publicationDate": "2025-03-01",
+   "authors": [
+    {
+     "authorId": "1",
+     "name": "A. Author"
+    }
+   ],
+   "externalIds": {
+    "ArXiv": "2503.00001"
+   },
+   "url": "https://www.semanticscholar.org/paper/p6",
+   "venue": "Test Venue"
+  }
+ ]
+}

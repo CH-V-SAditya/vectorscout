@@ -334,3 +334,37 @@ def test_doc_builds_a_typical_teach_document_within_budget(search_shell, web):
     took = time.perf_counter() - start
     assert "Transformer course" in saved.blocks[0].text
     assert took < 10.0, took
+
+
+@pytest.mark.parametrize("line", ['expand "quantization"', 'archive "natural language processing"',
+                                  'whatif "retrieval-augmented generation with a knowledge graph"'])
+def test_research_commands_cold_and_warm_within_budget(search_shell, web, clock, line):
+    """Phase 10 (PLAN.md §10: `expand`, `archive`, `whatif` < 15 s with progress). Cold: the searches (their
+    rate-limit waits counted on the test clock) and one call; warm: the same day, nothing asked again."""
+    from conftest import WIKI, research_model, run_ok, wiki_page
+
+    web.add(WIKI, wiki_page)
+    shell, _ = search_shell(ai=research_model())
+    run_ok(shell, "path create study")
+    timings = []
+    for _ in range(2):
+        waited, start = clock(), time.perf_counter()
+        run_ok(shell, line)
+        timings.append(time.perf_counter() - start + (clock() - waited) / 1000)
+    cold, warm = timings
+    assert cold < 15.0, cold
+    assert warm < 1.0, warm
+
+
+def test_scan_week_warm_within_the_scan_budget(scan_shell, monkeypatch):
+    """`scan week` when no source is due: grouping and a saved answer, like a warm `scan` (< 3 s)."""
+    from vectorscout.knowledge import stories
+
+    from conftest import research_model, run_ok
+
+    monkeypatch.setattr(stories, "TREND_SIMILARITY", 0.3)
+    shell, _, _ = scan_shell(ai=research_model())
+    run_ok(shell, "scan week")
+    start = time.perf_counter()
+    run_ok(shell, "scan week")
+    assert time.perf_counter() - start < 3.0

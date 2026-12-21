@@ -392,7 +392,7 @@ class ConceptGraph:
     # -- importance (for `core`) -----------------------------------------------------------------
 
     def core_concepts(self, domain_id: str, n: int = 6) -> list[importance.Importance]:
-        """The most important concepts of a domain, computed without AI and stored."""
+        """The most important concepts of a domain, computed on request without AI."""
         self.ensure()
         hierarchy = [(e.from_concept, e.to_concept) for t in ("subclass_of", "part_of")
                      for e in repo.edges_of_type(self.conn, t)]

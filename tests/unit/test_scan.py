@@ -108,20 +108,13 @@ def test_focus_never_pads_with_unrelated_items(scan_shell):
     assert step.status == "ok"
     assert not blocks(step.output, ItemList) and step.output.sources == []
     assert "mentions" in blocks(step.output, Note)[0].text and ai.calls == []
-    assert step.output.suggestions == ['search "protein folding"']
+    assert step.output.suggestions == ['search "protein folding"', 'expand "protein folding"']
 
 
 def test_focus_matches_a_concept_by_its_other_names(scan_shell):
     shell, _, _ = scan_shell()
     out = shell.handle('focus "MoE"').steps[0].output
     assert any("Mixture of Experts" in s.title for s in out.sources), "MoE is an alias of mixture of experts"
-
-
-def test_scan_week_is_planned(scan_shell):
-    shell, buffer, web = scan_shell()
-    step = shell.handle("scan week").steps[0]
-    assert step.status == "failed" and "Phase 10" in buffer.getvalue()
-    assert web.requests == []
 
 
 # -- source add / list / remove ------------------------------------------------------------

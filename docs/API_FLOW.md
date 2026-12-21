@@ -511,8 +511,13 @@ source add <url | feed URL | preset>: robots.txt → the page once → feed? use
 feeds → common paths → WordPress API; disallowed by robots → refused; show the latest 3 titles and ask;
 confirmed → follow (next poll one interval away) and store the fetched items.   Net 2–4 requests
 
-scan week (P10): stories of the last 7 days → cluster by embedding (no AI) → one AIClient.ask
-(template=scan_week) names clusters and describes "what is changing" → numbered clusters.
+scan week (P10, as built; workflows/research.py): ScanWorkflow.refresh (sources due) → build_stories
+(7 days) → rank (all of them, up to 40) → lead vectors (embedded where missing) → stories.trends: greedy
+complete-linkage clustering (a story joins a trend only at cosine ≥ 0.80 to every member), trends of 2+
+stories, strongest 5 → no trend: a note, no
+call → one AIClient.ask (template=scan_week; at most 3 stories per trend as evidence; the task lists each
+cluster's evidence IDs) → checked: one entry per cluster in order, each citing only its own stories →
+cards [1]..[n] (output command 'scan'; cached as 'scan.week').
 ```
 
 ### 6.4 `foundation <topic>`, `core <domain>`, `jargon <concept>` (P5–P6)
@@ -643,20 +648,47 @@ Figures: concept-map levels longer than 10 wrap into extra columns; every figure
 width and at most 8 in of height.
 ```
 
-### 6.8 Research commands (P10)
+### 6.8 Research commands (P10, as built)
 
 ```text
-expand <concept>: retrieve from path → FetchPipeline.search_papers + stored posts across all
-  sources (store new ones, added_by='expand') → retrieve again across everything → one mid call
-  → ONE synthesized explanation with inline [S#] and a compact Sources footer.
+Shared steps (workflows/research.py):
+  papers(query): for arXiv and Semantic Scholar, a search from the last 24 h is reused (no request), else
+  FetchPipeline.search_papers (both hosts in parallel, each within its limit) → store_documents (added_by =
+  the command; linked to the active path) → remember_search.
+  link: ConceptWorkflow.link(found documents) (dictionary; ambiguous names in one small call, as search).
+  answer: ConceptCommands.answer → output_cache hit with the same evidence fingerprint → no call; else one
+  AIClient.ask (mid), checked, asked again once → laid out, cited, cached. No evidence → a note, no call.
+  A progress line (services.notify) before each search.
 
-archive <domain>: S2 search with year ranges and minimum citations → oldest highly-cited papers
-  + concept dates (Wikidata inception) + prerequisite chain ordered by date → one mid call →
-  timeline items [1]..[n] (concept, why it mattered, what came next, period).
+expand <concept>: papers(label) + stored posts naming it → link → Wikipedia intro + the 6 passages that
+  mention the concept most (library-wide) + the 10 best keyword/vector matches (library-wide) → at most 2
+  passages per source, 14 in all → ExpandAnswer (overview, 3–5 sections, open questions); check: every
+  sentence cited, at least min(3, sources) different sources cited → ONE explanation (headings, no list).
 
-whatif <idea>: split into concepts (linking; AI small only if needed) → search per concept
-  combination (arXiv, S2, stored posts) → similarity to the idea → one mid call → IDEA, RELATED
-  [1]..[n], STATUS, WHY, WHAT'S NEW, CONCLUSION, plus the list of sources searched.
+archive <domain>: Semantic Scholar /paper/search with year=-<this year − 5> and minCitationCount=100
+  (memo key "archive <year> <domain>", one request a day) → papers published by then, their opening
+  passages (at most 12) + Wikidata-dated concepts: the domain and its key concepts (graph.core_concepts)
+  that the stored sources mention, at most 6, each as evidence "<label>: <description>. Wikidata dates it
+  to <year>." with its Wikidata URL → oldest first → ArchiveAnswer; check: each milestone cited, a year in
+  its period within 2 years of the sources its "why it mattered" cites, between min(3, dated sources) and 8
+  milestones → timeline items [1]..[n] sorted by period (concept_id where the name is a known concept).
+
+whatif <idea>: Dictionary.scan(idea) → known concepts (single ordinary words skipped; at most 4; no AI) →
+  idea of at most 6 words with 2+ concepts: papers(idea) (arXiv: one phrase) and papers("<A> <B>") for up
+  to 2 pairs (arXiv: all:"A" AND all:"B"); otherwise ai_decisions('query_plan', sha256(idea)) hit, or one
+  small `plan` call (SearchPlan: 2–3 searches of 2–6 words; checked, asked again once; failure → the fixed
+  searches and a note) → papers(q) for each (arXiv: every word must appear) → fewer than 5 papers found:
+  ONE broader small `plan` call (key 'broader|' + idea; searches different from those tried) → papers(q)
+  for each; never a third round → stored posts naming each concept (at most 5) →
+  link → library-wide retrieve(idea, k=10) + one Tavily search (3 results, one credit) when a key is set →
+  WhatIfAnswer; check: related sources are evidence IDs, each cited in its relation; why cited; "already
+  exists" / "exists partially" need related work; absolute novelty wording refused → IDEA, RELATED [1]..[n],
+  STATUS, WHY, WHAT'S NEW, CONCLUSION + a note listing the queries and sources searched.
+
+Calls: 1 mid per command (plus at most one small linking call, as search; whatif at most 2 small `plan`
+calls, each remembered for good). Requests, cold: expand 2 (+1 for the Wikipedia intro the first time),
+archive 1, whatif 2–12 (+1 Tavily); warm (same day): 0.
+All answers: grouped markers ([S1, S5], [S2–S4]) are split into one marker per source before the check.
 ```
 
 ### 6.9 Plain-English input (P0 patterns, P7 AI)

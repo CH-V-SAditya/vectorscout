@@ -27,6 +27,7 @@ from vectorscout.ai.schemas import AnswerSchema, ReplyError, parse_reply
 from vectorscout.ai.templates import StyleTemplate
 from vectorscout.config import Settings
 from vectorscout.knowledge.retrieval import Evidence
+from vectorscout.rendering.citations import split_grouped
 
 __all__ = ["AIClient", "AIError", "AIResult", "AIUnavailable", "json_schema"]
 
@@ -127,7 +128,7 @@ class AIClient:
             raise AIError("The model declined to answer this request.")
         if reply.stop == "max_tokens":
             raise ReplyError("the answer was cut off at the length limit; write a shorter answer")
-        answer = parse_reply(schema, reply.text)
+        answer = parse_reply(schema, split_grouped(reply.text))
         problems = check(answer) if check else []
         if problems:
             raise ReplyError("; ".join(problems))

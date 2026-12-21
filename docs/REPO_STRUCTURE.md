@@ -70,12 +70,12 @@ src/vectorscout/
 │   ├── concept.py              # isolate, learn, explain, deep, working, compare, ask (P7)
 │   ├── teach.py                # teach and its continue/skip/stop controls (P8)
 │   ├── doc.py                  # doc (P9)
-│   └── research.py             # expand, archive, whatif (P10)
+│   └── research.py             # expand, archive, whatif; scan week runs from scan.py (P10)
 │
 ├── rendering/                  # how outputs look (P0, extended per phase)
 │   ├── model.py                # Output, blocks, Item numbering, references, combine()
 │   ├── render.py               # rich and plain renderers, streaming, Sources footer
-│   ├── citations.py            # citation contract checks
+│   ├── citations.py            # citation contract checks; grouped markers ([S1, S5]) split first
 │   └── animation.py            # foundation map animation (P6)
 │
 ├── guidance/                   # help the user find commands (P0, P7)
@@ -167,7 +167,7 @@ src/vectorscout/
 │   │                           #   own (P6)
 │   ├── concept_commands.py     # shared engine for concept commands: evidence, cache, checks, layouts (P7)
 │   ├── teach.py                # course plan from the confirmed graph, one cached lesson per step, recap (P8)
-│   ├── research.py             # expand, archive, whatif (P10)
+│   ├── research.py             # expand, archive, whatif, scan week: fetch, evidence, one checked call (P10)
 │   └── doc.py                  # scope → study notes / journal / outputs → diagrams, images → PDF (P9)
 │
 └── documents/                  # PDF building (P9); no SQL, no HTTP
@@ -228,6 +228,10 @@ tests/
 - The normal test run sends **no** network requests. Live smoke tests are
   marked and run only on demand. Since Phase 4 an autouse fixture in
   `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 10 adds `unit/test_research.py` (the four commands through the real shell, trend clustering),
+  `api/test_research_api.py` (Semantic Scholar filters, failures, empty and contradictory results, one Tavily
+  search, `whatif` search planning and its one broader round), `citation/test_research_citations.py`, latency tests for each command cold and warm, and
+  `fixtures/s2_classics_sample.json` (older papers in the API's documented shape).
 - Phase 6 adds `unit/test_maps.py` (the three commands through the real shell on the bundled graph,
   drill-down, `--all`, progress lines, the reveal, a narrow terminal), map latency tests in
   `latency/test_latency.py` and a citation test per command in `citation/test_graph_citations.py`.

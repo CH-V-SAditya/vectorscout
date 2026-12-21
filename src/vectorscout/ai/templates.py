@@ -57,7 +57,8 @@ _TEMPLATES = [
     )),
     StyleTemplate("scan_week", "mid", "analytical", "AI engineer", 1500, (
         "Describe what is changing, not just what happened.",
-        "Name each cluster and explain the direction of the shift.",
+        "Name each numbered cluster and explain the direction of the shift, from that cluster's stories only.",
+        "Ignore hype and marketing language.",
     )),
     StyleTemplate("search", "small", "clear and factual", "technical reader", 700, (
         "Summarize what the retrieved papers and posts say about the topic in one short paragraph.",
@@ -140,16 +141,22 @@ _TEMPLATES = [
     )),
     StyleTemplate("expand", "mid", "synthesizing", "intermediate", 1400, (
         "Combine all sources into ONE explanation; never list or dump articles one by one.",
+        "Each section draws on several sources where they exist; say where sources agree or differ.",
     )),
     StyleTemplate("archive", "mid", "historical", "intermediate", 1200, (
         "Focus on how ideas evolved; avoid recent hype.",
         "Per milestone: concept, why it mattered, what came next, time period.",
+        "Take every period from the dates of the evidence the milestone cites; never date from memory.",
     )),
     StyleTemplate("whatif", "mid", "careful and evidence-based", "researcher", 1200, (
         "Restate the idea, list related work, give a status (already exists, exists partially, new "
         "combination, possibly novel), explain why, say what is new, conclude briefly.",
         "Never exaggerate novelty or claim absolute originality; novelty is relative to the sources searched.",
     )),
+    StyleTemplate("plan", "small", "exact", "n/a", 150, (
+        "Turn the idea into short searches a paper search engine (arXiv, Semantic Scholar) answers well.",
+        "Use the field's usual names for the techniques; never add claims, opinions or words not about the idea.",
+    ), evidence_rules=False),
     StyleTemplate("translate", "small", "exact", "n/a", 120, (
         "Translate the user's request into one VectorScout command line using only the listed commands.",
         "Prefer the simplest command that does what was asked; put the subject in double quotes.",

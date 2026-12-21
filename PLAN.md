@@ -1199,6 +1199,42 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
 
 - `expand`, `archive`, `whatif`, `scan week`.
 
+**As built (2026-12-21):**
+
+- One fixed workflow per command (`workflows/research.py`): fetch, store and index, choose the evidence
+  without AI, then one mid-model call whose reply is checked and asked again once if it fails. Answers reuse
+  the concept commands' cache (`output_cache`), keyed by the subject and refreshed when the evidence changes;
+  a search repeated within 24 hours is answered from the stored results, so a second run sends no request.
+- `expand <concept>`: arXiv and Semantic Scholar, posts from followed sources, the concept's Wikipedia
+  introduction, the passages that mention it most and the library's best matches (at most two passages per
+  source). The answer is one explanation in 3–5 sections, and must cite at least three different sources
+  when there are three; a reply that leans on one source is sent back.
+- `archive <domain>`: Semantic Scholar's older, widely cited papers on the domain (published at least five
+  years ago, cited 100 times or more; one request a day per domain) and the domain's key concepts that
+  Wikidata dates and that the stored sources mention. Milestones are shown oldest first whatever order the
+  model gave, as a timeline (`doc` draws it), each linked to its concept where one is known
+  (`archive > deep > [1]`). A milestone's period must lie within two years of the dates of the sources its
+  "why it mattered" cites, or the answer is sent back.
+- `whatif <idea>`: the idea's known concepts from the dictionary (no AI), searches for the idea and for up to
+  two pairs of its concepts (arXiv must match both concepts of a pair), stored posts naming them, one Tavily
+  search when a key is set (one credit), then the library's closest documents. An idea longer than six words,
+  or with fewer than two known concepts, is first turned into 2–3 short searches by one small-model call
+  (every word must match; remembered for good). If those find fewer than five papers, one more small call
+  proposes broader searches; code stops there (at most two small calls and six searches). Sections IDEA, RELATED, STATUS, WHY, WHAT'S NEW, CONCLUSION, and a note
+  listing what was searched. "Already exists" or "exists partially" must name the related work; absolute
+  claims ("never been done", "first ever", ...) are sent back.
+- `scan week`: the week's stories (built as `scan` builds them) grouped into trends by their opening
+  paragraphs' vectors (no AI; a story joins a trend only when its cosine to every story already in it is at
+  least 0.80, a trend needs two stories, at most five trends); the model describes what is changing per trend, citing only that trend's stories.
+  No trend means no call.
+- `key` (Phase 11) is now in the catalog as a planned command, so help lists it; it is never recorded in a
+  session.
+- Live, hand-checked runs (Gemini, 2026-12-21) changed four things: grouped citation markers (`[S1, S5]`,
+  `[S2–S4]`) are split before the check; `archive` makes no call with fewer than three dated sources; trends
+  use complete linkage at 0.80 (centroid at 0.75 put 34 of 40 stories in one trend); `whatif` plans long
+  ideas into short searches with one bounded broader round (the whole idea as one arXiv phrase found
+  nothing). `expand` found 14 relevant sources with its fixed searches, so it has no loop.
+
 #### Tests
 
 - Unit: concept splitting (`whatif`), time ordering (`archive`), clustering

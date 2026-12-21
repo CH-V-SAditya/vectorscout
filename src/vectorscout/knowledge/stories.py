@@ -136,3 +136,57 @@ def rank(signals: dict[int, StorySignals], now: datetime, window_hours: float,
         else:
             held.append(sid)
     return (picked + held)[:n]  # a quiet day may still need the held ones
+
+
+# -- trends for `scan week` (Phase 10) ------------------------------------------------------------
+
+# A story joins a trend only if it is this close to EVERY story in it (complete linkage). Measured on a live week
+# (2026-12-21, 40 stories, bge-small; median pairwise cosine 0.73): joining by a trend's centre at 0.75 put 34
+# stories in one trend; complete linkage at 0.80 gave 9 coherent trends (world models, robot actions, audio…).
+TREND_SIMILARITY = 0.80
+MAX_TRENDS = 5
+TREND_STORIES = 6  # stories kept per trend (its strongest)
+
+
+def cluster(order: Sequence[int], vectors: dict[int, Sequence[float]],
+            threshold: float = TREND_SIMILARITY) -> list[list[int]]:
+    """Stories grouped into trends, greedily in `order` (best story first): each story joins the trend whose
+    least similar story is still at least `threshold` close (the closest such trend), else starts a trend.
+    Stories without a vector stand alone. Trends keep their stories in `order`; trends are listed by their best
+    story."""
+    groups: list[list[int]] = []
+    members: list[list[np.ndarray]] = []
+    for sid in order:
+        vec = vectors.get(sid)
+        if vec is None:
+            groups.append([sid])
+            members.append([])
+            continue
+        unit = _unit(vec)
+        best, best_sim = None, threshold
+        for i, units in enumerate(members):
+            if not units:
+                continue
+            sim = min(float(np.dot(u, unit)) for u in units)
+            if sim >= best_sim:
+                best, best_sim = i, sim
+        if best is None:
+            groups.append([sid])
+            members.append([unit])
+        else:
+            groups[best].append(sid)
+            members[best].append(unit)
+    return groups
+
+
+def trends(order: Sequence[int], vectors: dict[int, Sequence[float]], *, threshold: float = TREND_SIMILARITY,
+           n: int = MAX_TRENDS, per_trend: int = TREND_STORIES) -> tuple[list[list[int]], list[int]]:
+    """(trends of two or more stories, strongest first, at most `n`; stories that stand alone). A trend's
+    strength is its stories' positions in `order` (earlier is stronger), so three good stories beat one."""
+    rank = {sid: i for i, sid in enumerate(order)}
+    size = max(len(order), 1)
+    groups = cluster(order, vectors, threshold)
+    multi = [g for g in groups if len(g) >= 2]
+    alone = [g[0] for g in groups if len(g) == 1]
+    multi.sort(key=lambda g: (-sum(1 - rank[s] / size for s in g), rank[g[0]]))
+    return [g[:per_trend] for g in multi[:n]], alone

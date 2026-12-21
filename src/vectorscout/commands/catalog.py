@@ -52,6 +52,25 @@ def _specs() -> list[CommandSpec]:
             aliases=("quit",),
             examples=[("exit", "Leave the shell")],
         ),
+        CommandSpec(
+            name="key",
+            group=BASICS,
+            summary="Set, remove or check your API keys (model and web search), kept in the OS keyring",
+            syntax="key set <provider> | key remove <provider> | key status",
+            accepts="an action and a provider: gemini, claude or tavily",
+            cost=Cost.FREE,
+            phase=11,
+            arg=ArgKind.SUBCOMMAND,
+            subcommands={
+                "set": "key set <provider>",
+                "remove": "key remove <provider>",
+                "status": "key status",
+            },
+            examples=[
+                ("key set gemini", "Asks for the key without showing it and stores it safely"),
+                ("key status", "Which keys are set; web search is off without a Tavily key"),
+            ],
+        ),
         # --- Paths ----------------------------------------------------------
         CommandSpec(
             name="path",
@@ -482,13 +501,13 @@ def _specs() -> list[CommandSpec]:
 
 
 # Housekeeping commands are not recorded as session entries on their own
-# (`note` records itself as a note entry). See PLAN.md §3.9.
-UNRECORDED = frozenset({"help", "exit", "path", "switch", "session", "note", "pin", "recall", "source"})
+# (`note` records itself as a note entry). See PLAN.md §3.9. `key` is never recorded.
+UNRECORDED = frozenset({"help", "exit", "key", "path", "switch", "session", "note", "pin", "recall", "source"})
 
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, concept, doc, maps, scan, search, teach, workspace
+    from vectorscout.commands import builtin, concept, doc, maps, research, scan, search, teach, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -496,7 +515,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan, maps, concept, teach, doc):
+    for module in (workspace, search, scan, maps, concept, teach, research, doc):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

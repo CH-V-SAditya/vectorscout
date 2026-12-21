@@ -199,6 +199,14 @@ class AskAnswer(AnswerSchema):
     covered: bool = Field(description="False if the evidence does not answer the question; then say so in answer.")
 
 
+class SearchPlan(AnswerSchema):
+    """A long `whatif` idea → short keyword searches for paper search engines (Phase 10)."""
+
+    queries: list[str] = Field(description=(
+        "2 or 3 short searches (2 to 6 words each, plain keywords, no quotes or operators), each naming the "
+        "idea's main technique together with what it is combined with or applied to; most specific first."))
+
+
 class Translation(AnswerSchema):
     """Plain English → one VectorScout command line (Phase 7 guidance)."""
 
@@ -241,3 +249,84 @@ class TeachMain(AnswerSchema):
 
     overview: str = Field(description=f"2 to 3 sentences putting the foundations together. {CITED}")
     parts: list[TeachPart] = Field(description="3 to 5 parts of the main concept, in a sensible teaching order.")
+
+
+# -- Phase 10: research commands ----------------------------------------------------------------------
+
+
+class ExpandSection(AnswerSchema):
+    heading: str = Field(description="A short heading for this aspect of the concept, 2 to 6 words.")
+    text: str = Field(description=(
+        f"2 to 5 sentences combining what several sources say about this aspect. {CITED}"))
+
+
+class ExpandAnswer(AnswerSchema):
+    """`expand`: one explanation that combines every source, never a list of articles."""
+
+    overview: str = Field(description=f"2 to 3 sentences saying what the concept is and why it matters. {CITED}")
+    sections: list[ExpandSection] = Field(description=(
+        "3 to 5 aspects (for example how it works, variants, results, limits, where it is used), each drawing "
+        "on several sources."))
+    open_questions: str = Field(description=(
+        "One sentence on what the sources disagree on or leave open, with citation markers; an empty string if "
+        "nothing is open."))
+
+
+class Milestone(AnswerSchema):
+    concept: str = Field(description="The idea, method or model, by its usual name (a Wikipedia title if any).")
+    period: str = Field(description=(
+        "When it appeared, as a year (\"1997\") or a span (\"2013–2015\"), taken from the dates of the evidence "
+        "it cites."))
+    why_it_mattered: str = Field(description=f"1 to 2 sentences on what it made possible. {CITED}")
+    what_came_next: str = Field(description=f"One sentence on what built on it or replaced it. {CITED}")
+
+
+class ArchiveAnswer(AnswerSchema):
+    """`archive`: how a field got here, as dated milestones in time order."""
+
+    milestones: list[Milestone] = Field(description="4 to 8 milestones, oldest first.")
+    summary: str = Field(description=f"1 to 2 sentences on how the field got to where it is. {CITED}")
+
+
+WHATIF_STATUSES = ("already exists", "exists partially", "new combination", "possibly novel")
+
+
+class RelatedWork(AnswerSchema):
+    source: str = Field(description="The related work's evidence ID exactly as given, such as S3.")
+    relation: str = Field(description=(
+        "One or two sentences: what it does that overlaps the idea, and what it lacks; cite it with its ID."))
+
+
+class WhatIfAnswer(AnswerSchema):
+    """`whatif`: is the idea already done? Related work and a cautious status."""
+
+    idea: str = Field(description="The idea restated precisely in one or two sentences; no citations.")
+    related: list[RelatedWork] = Field(description=(
+        "The 2 to 6 sources closest to the idea, closest first; empty only if none is related."))
+    status: Literal["already exists", "exists partially", "new combination", "possibly novel"] = Field(
+        description=("already exists: a source does the idea; exists partially: sources do a large part of it; "
+                     "new combination: its parts exist separately but no source combines them; possibly novel: "
+                     "no source covers its core."))
+    why: str = Field(description=f"2 to 4 sentences explaining the status from the sources. {CITED}")
+    whats_new: str = Field(description=(
+        "1 to 3 sentences on what the idea adds beyond the sources; an empty string if it already exists."))
+    conclusion: str = Field(description=(
+        "One cautious sentence; novelty is relative to the sources searched, never absolute."))
+
+
+class Trend(AnswerSchema):
+    cluster: int = Field(description="The cluster number from the task.")
+    name: str = Field(description="A short name for the trend, 2 to 6 words.")
+    change: str = Field(description=(
+        "2 to 3 sentences on what is changing and in which direction, citing only this cluster's stories. "
+        f"{CITED}"))
+    signals: list[str] = Field(description=(
+        "Up to 3 concrete facts from this cluster's stories (names, numbers, releases), each with a citation "
+        "marker."))
+
+
+class WeekAnswer(AnswerSchema):
+    """`scan week`: what is changing, one entry per cluster of the week's stories."""
+
+    trends: list[Trend] = Field(description="Exactly one entry per cluster, in the order given.")
+    overview: str = Field(description=f"One or two sentences on the week as a whole. {CITED}")

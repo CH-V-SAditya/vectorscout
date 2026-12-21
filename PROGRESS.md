@@ -25,7 +25,7 @@ Reference documents (read before working on a phase):
 | 7 | Concept commands, AI translation of plain English | **Done** (2026-12-20) |
 | 8 | `teach` | **Done** (2026-12-20) |
 | 9 | `doc` | **Done** (2026-12-20) |
-| 10 | `expand`, `archive`, `whatif`, `scan week` | Not started |
+| 10 | `expand`, `archive`, `whatif`, `scan week` | **Done** (2026-12-21) |
 | 11 | Evaluation and hardening | Not started |
 
 A phase is **Done** only when its unit, API, latency and citation tests pass
@@ -274,7 +274,26 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [ ] Figures from arXiv's HTML pages (not built; see the log)
 - [x] Review fixes from `/code-review` (six findings) and a dead-code sweep; see the log
 
-## Next: Phase 10 (`expand`, `archive`, `whatif`, `scan week`)
+## Phase 10 checklist
+
+- [x] `expand`: papers, posts, the Wikipedia introduction and library-wide passages → one explanation that
+      cites at least three different sources
+- [x] `archive`: older, widely cited papers (Semantic Scholar year and citation filters) and Wikidata-dated
+      key concepts → milestones in time order, periods checked against what they cite
+- [x] `whatif`: known concepts in the idea (no AI), searches for the idea and pairs of its concepts, one
+      Tavily search with a key → related work, a cautious status, what was searched
+- [x] `scan week`: the week's stories grouped into trends (vectors, no AI) → what is changing per trend
+- [x] Searches reused for 24 hours; answers cached by evidence; no evidence or no trend means no call
+- [x] `key` listed as planned for Phase 11 (never recorded in a session)
+- [x] Tests: unit, API, latency, citation; ruff clean
+- [x] Live, hand-checked runs: `expand`, `whatif`, `scan week` answered and checked against the stored
+      sources; `archive` correctly made no call while Semantic Scholar's public pool refused (429); a real
+      `archive` answer waits for a quieter pool or a free `SEMANTIC_SCHOLAR_API_KEY`
+- [x] Trend threshold measured on a real week (complete linkage at 0.80)
+- [x] `whatif` search planning and one bounded broader round (the live run showed the fixed searches
+      missing related work)
+
+## Next: Phase 11 (evaluation and hardening, `key`)
 
 ### 2026-12-20 (Phase 1)
 
@@ -908,6 +927,92 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
   (four unit, five API); four removed with the code they tested (`parse_with_retry`, `Renderer.stream`).
 - No live API calls were made.
 
+### 2026-12-21 (Phase 10)
+
+- Built `expand`, `archive`, `whatif` (`workflows/research.py`, `commands/research.py`) and `scan week`
+  (the same workflow, run from `commands/scan.py`). They reuse the concept commands' answer step (cache by
+  evidence fingerprint, one checked call, cited sources) and `search`'s 24-hour search memo.
+- Fetch layer: `FetchPipeline.search_classics` (Semantic Scholar with `year` and `minCitationCount`; one
+  request). Knowledge API: `retrieve` over the whole library (`path_id=None`) and `lead_vectors`. Stories:
+  `cluster` and `trends` (pure functions). Four answer schemas (`ExpandAnswer`, `ArchiveAnswer`,
+  `WhatIfAnswer`, `WeekAnswer`); the `expand`, `archive` and `scan_week` templates gained one rule each.
+- **Test results:** 719 passed, 8 skipped (live tests); `ruff check` clean; latency 31 passed. New tests
+  (the rest of the 32 more come from `key`'s entries in the per-command registry checks; `scan week is
+  planned` was removed):
+  - Unit (14, `test_research.py`, through the real shell with the web and model faked): `expand` makes one
+    explanation with headings and no article list, stores and links what it found, sends nothing the second
+    time the same day, and is sent back when it leans on one source; it works on a reference. `archive` sends
+    the year and citation filters, leaves out papers under five years old, shows milestones oldest first
+    whatever order the model gave, links a milestone to its concept, sends back a period its sources do not
+    support, and makes no call when nothing old is found. `whatif` recognises the idea's concepts, searches
+    the idea and a pair of them, labels every section, lists what it searched, makes no web search without a
+    key, sends back absolute novelty claims, and needs an idea. Trends group close stories, drop lone ones
+    and rank by their stories; `scan week` writes one card per trend, and makes no call without a trend.
+  - API (8, `test_research_api.py`): the classic search's parameters and parsing; filters sent, no key
+    header, one request a day; arXiv down (503) and Semantic Scholar refusing (429) reported, with an answer
+    from the rest or no call; nothing found means no call; "already exists" without related work sent back;
+    one Tavily search with a key (3 results, cited, the key never shown); Tavily failing still answers from
+    papers.
+  - Citation (4): `expand` cites every sentence and at least three sources, all listed; every `archive`
+    period lies within two years of the dates it cites; `whatif`'s related work and reasons cite listed
+    sources; each trend cites only its own stories.
+  - Latency (4): `expand`, `archive`, `whatif` cold and warm (budget 15 s; warm under 1 s), `scan week` warm
+    under 3 s. With the providers faked, cold runs took 0.8 s (`expand`), 3.2 s (`archive`) and 6 s of
+    rate-limit waits (`whatif`: two queries, arXiv's 3-second rule); warm runs about 0.01–0.04 s.
+- **Found while building:**
+  - `archive "natural language processing"` dated "SAS" (1976) as a milestone: the domain's key concepts
+    come partly from the hierarchy, which reaches loosely related concepts. Only key concepts the stored
+    sources mention are now dated.
+  - With only one or two old papers found, `archive` required three milestones, so an honest answer was
+    refused twice (two paid calls). The minimum is now the number of dated sources, up to three.
+- Every command in the catalog was now built, so tests of planned commands had none to use. `key`
+  (Phase 11 in PLAN.md) was added as a planned command, which also puts it in help; it is never recorded.
+- Not built: a bounded tool-use loop for `whatif` and `expand` (PLAN.md §5), until the live evaluation
+  shows the fixed workflow missing related work. The trend threshold (0.75) is not yet measured on real
+  feeds.
+- No live API calls were made in this phase.
+
+### 2026-12-21 (Phase 10 live runs)
+
+Billed runs with the owner's OK (Gemini, Tavily, a scratch library; the owner's library untouched). Every
+claim and number below was checked by hand against the stored source text.
+
+- **`expand "mixture of experts"`** failed twice at first: Gemini wrote grouped markers (`[S1, S5]`), which
+  the citation check reads as no citation. `split_grouped` (`rendering/citations.py`) now turns `[S1, S5]`,
+  `[S2–S4]`, `[S1; S3]` and `[S1 and S3]` into one marker per source before the check (ranges up to 20).
+  Rerun: passed first time, 12.6 s, 14 sources cited; expert-choice routing, DeepSeekMoE, DeepSpeed-MoE and
+  Residual MoE claims match their abstracts, "committee machines" matches the Wikipedia introduction. The
+  fixed searches found enough, so `expand` gets no search loop.
+- **`scan week`** first put 34 of 40 stories in one trend (centroid clustering at 0.75), and a second trend
+  mixed unrelated topics. Measured offline on that week's stored vectors (no calls): the median cosine
+  between two stories was 0.726 (90th percentile 0.792), so 0.75 joins most of a week. Complete linkage (a
+  story must be at 0.80 to every story in the trend) gave 9 groups of 5, 3, 2… stories, each on one topic.
+  Rerun: 6.9 s warm, 5 trends, no check problems; every number checked (PEAR-Go 80%, CodeVerifier 9B/397B,
+  AASIST4 26,000/42/4.05, RoboForcing 30B/7,227, WorldAtlas 44/113) is in the cited text. Caveats: one week,
+  mostly Hugging Face papers; a two-story trend can overstate a "shift".
+- **`archive "natural language processing"`**: Semantic Scholar's public pool answered 429 to the filtered
+  search on every attempt, minutes apart (its back-off grew to 8 minutes).
+  With only two Wikidata-dated concepts the first run paid for a thin answer; `archive` now makes no call
+  with fewer than three dated sources and suggests a free `SEMANTIC_SCHOLAR_API_KEY`. The later runs ended
+  correctly with no call. Not yet seen: a real `archive` answer.
+- **`whatif "retrieval-augmented generation that uses a prerequisite graph to order what it retrieves"`**
+  first answered from three web pages and one unrelated paper: arXiv received the 15-word idea as one exact
+  phrase (`all:"…"`) and found nothing, and only one concept was in the dictionary. Now:
+  - an idea longer than six words, or with fewer than two known concepts, is turned into 2–3 short searches
+    by one small `plan` call, remembered for good in `ai_decisions` (migration 0010, kind `query_plan`);
+  - planned searches and concept pairs ask arXiv for every term (`all:"A" AND all:"B"`), not one phrase;
+  - fewer than five papers from those searches allows ONE broader `plan` call; code stops there.
+  Rerun: 14.3 s, 36 arXiv papers, no broader round needed. The status changed from "possibly novel" to
+  "exists partially", citing LogicRAG (a DAG of sub-problems ordered by topological sort), Weaver
+  (prerequisite dependencies ordering retrieval), CS-RAG (an ordered sequence of atomic constraints) and
+  DyG-RAG (time order); all four match their abstracts. The run before the AND fix (phrases) needed the
+  broader round and found 20 papers.
+- **Sources lists** printed "Attention (Wikipedia) (Wikipedia)". A publisher already at the end of the title
+  is no longer repeated (terminal and PDF).
+- **Test results:** 726 passed, 8 skipped (live tests); latency 31 passed; `ruff check` clean. New tests: grouped markers split and accepted by the check (2),
+  a long idea planned into short all-words searches once and remembered, exactly one broader round, a failed
+  plan falling back to the idea as written, arXiv terms vs phrase (4), the Sources de-duplication (1).
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -1017,3 +1122,15 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-20 | `doc` opens the knowledge store lazily and works without it | A session document needs only the session tables; a store problem should cost the map links and images, not the PDF |
 | 2026-12-20 | `concept_importance` is no longer written; the table is kept | `core` ranks in milliseconds on request, and a stored ranking goes stale as documents arrive |
 | 2026-12-20 | Functions only tests use live in the tests | Source code carries only what the app runs |
+| 2026-12-21 | Research commands are fixed workflows with one mid call each, reusing the concept commands' cache and `search`'s 24-hour memo | §3.13's cost tier "fetch and one call"; the same evidence never pays twice |
+| 2026-12-21 | `expand` must cite at least three different sources (fewer only when fewer exist) | "Combine all sources into one explanation" made checkable |
+| 2026-12-21 | `archive` uses Semantic Scholar's `year` and `minCitationCount` filters (≥ 5 years old, ≥ 100 citations) plus Wikidata dates of key concepts the stored sources mention | Older, widely cited work without a new provider; Wikidata dates only 61 of the 548 bundled concepts, so papers carry most dates |
+| 2026-12-21 | A milestone's period must lie within two years of the sources it cites; milestones are sorted by code | Dates come from evidence, never memory; the order does not depend on the model |
+| 2026-12-21 | `whatif` splits the idea with the dictionary only (no small AI call) and makes one Tavily search when a key is set (small call added after the live run, below) | PLAN allowed a small call "only if needed"; the dictionary finds the named concepts free. Products and projects are where papers miss prior work |
+| 2026-12-21 | `scan week` groups stories by vectors (cosine 0.75 to a trend's centre, two or more stories, at most five trends); no trend, no call (replaced after the live run, below) | No AI to cluster; the threshold sits below "builds on" (0.80) and is to be measured on real feeds |
+| 2026-12-21 | `key` is listed now as a planned command and never recorded | Help shows what is coming; a typed key must never reach a session log |
+| 2026-12-21 | Trends use complete linkage at cosine 0.80 (every pair in a trend), not 0.75 to a centre | Live week: median story-to-story cosine 0.726, so a centre at 0.75 swallowed 34 of 40 stories; 0.80 to every member gave coherent trends |
+| 2026-12-21 | Grouped citation markers are split into single markers before any answer is checked | Gemini writes `[S1, S5]` and `[S2–S4]`; refusing them cost two paid calls on a correct answer |
+| 2026-12-21 | `archive` makes no call with fewer than three dated sources | Semantic Scholar's public pool refuses often (429); an answer from two Wikidata dates is not worth paying for |
+| 2026-12-21 | `whatif` plans a long or unfamiliar idea with one small call (remembered for good) and allows one broader round when fewer than five papers come back; arXiv must match every term of planned searches and concept pairs | Live: the whole idea as one arXiv phrase found nothing and the answer rested on web pages. Code decides when to stop (at most two small calls); the PLAN §5 loop, bounded |
+| 2026-12-21 | `expand` keeps its fixed searches (no loop) | Live: 14 relevant sources cited without one |

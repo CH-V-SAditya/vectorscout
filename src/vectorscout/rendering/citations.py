@@ -12,6 +12,25 @@ import re
 from vectorscout.rendering.model import Output
 
 CITATION_RE = re.compile(r"\[S(\d+)\]")
+# "[S1, S5]", "[S1; S5]", "[S2-S4]", "[S2–S4]": grouped markers some models write (Gemini, measured 2026-12-21)
+_GROUPED = re.compile(r"\[\s*S\d+(?:\s*(?:[,;]|[-–—]|,?\s*and)\s*S\d+)+\s*\]")
+_PART = re.compile(r"S(\d+)(?:\s*[-–—]\s*S(\d+))?")
+MAX_RANGE = 20
+
+
+def split_grouped(text: str) -> str:
+    """Grouped citation markers as one marker per source: "[S1, S5]" → "[S1][S5]", "[S2–S4]" → "[S2][S3][S4]"."""
+
+    def one(m: re.Match) -> str:
+        ids: list[int] = []
+        for part in _PART.finditer(m.group(0)):
+            start = int(part.group(1))
+            end = int(part.group(2)) if part.group(2) else start
+            span = range(start, end + 1) if 0 <= end - start <= MAX_RANGE else (start, end)  # odd ranges: both ends
+            ids += [n for n in span if n not in ids]
+        return "".join(f"[S{n}]" for n in ids)
+
+    return _GROUPED.sub(one, text)
 
 
 class CitationError(ValueError):

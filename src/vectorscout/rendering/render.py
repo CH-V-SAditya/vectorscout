@@ -62,7 +62,7 @@ def styled(text: str, base: str = "") -> Text:
 
 def _source_line(src: Source) -> str:
     parts = [src.title]
-    meta = ", ".join(p for p in (src.publisher, src.date) if p)
+    meta = ", ".join(p for p in (src.shown_publisher, src.date) if p)
     if meta:
         parts.append(f"({meta})")
     parts.append(src.url)

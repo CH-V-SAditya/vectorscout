@@ -595,3 +595,72 @@ def fetch_log(conn, host: str | None = None) -> list:
 
 def all_sources(conn) -> list:
     return list(conn.execute("SELECT * FROM sources ORDER BY id"))
+
+
+# -- Phase 10 helpers: valid answers for the research commands -------------------------------------
+
+def evidence_years(kwargs) -> dict[str, int]:
+    """Evidence ID → year, from the "[S1] Title — Publisher — 1997-11-15" lines of the request."""
+    _, contents = request_text(kwargs)
+    return {sid: int(y) for sid, y in re.findall(r"^\[(S\d+)\] .* — (\d{4})[-\d]*$", contents, flags=re.M)}
+
+
+def research_answer(kwargs) -> dict | None:
+    """A valid answer for a research template in the request (None for other templates)."""
+    system, contents = request_text(kwargs)
+    ids = _evidence_in(kwargs)
+
+    def c(n: int) -> str:
+        return f"[{ids[n % len(ids)]}]"
+
+    if "`expand` writer" in system:
+        return {"overview": f"It is a method {c(0)}. It matters for efficient models {c(1)}.",
+                "sections": [{"heading": h, "text": f"{h} is described here {c(n)}. Sources agree {c(n + 1)}."}
+                             for n, h in enumerate(["How it works", "Variants", "Limits"])],
+                "open_questions": ""}
+    if "`archive` writer" in system:
+        dated = sorted(evidence_years(kwargs).items(), key=lambda kv: (kv[1], int(kv[0][1:])))[:8]
+        titles = dict(re.findall(r"^\[(S\d+)\] (.*?) — ", contents, flags=re.M))
+        milestones = [{"concept": titles[sid].removesuffix(" (Wikidata)"), "period": str(year),
+                       "why_it_mattered": f"It changed the field [{sid}].",
+                       "what_came_next": f"Later work built on it [{dated[min(i + 1, len(dated) - 1)][0]}]."}
+                      for i, (sid, year) in enumerate(dated)]
+        return {"milestones": milestones[::-1], "summary": f"The field moved step by step [{dated[0][0]}]."}
+    if "`whatif` writer" in system:
+        return {"idea": "The idea, restated.",
+                "related": [{"source": s, "relation": f"It overlaps the idea [{s}]."} for s in ids[:2]],
+                "status": "new combination", "why": f"Its parts exist separately {c(0)}. No source joins them {c(1)}.",
+                "whats_new": "Joining the parts.",
+                "conclusion": "Against these sources, it looks like a new combination."}
+    if "`scan_week` writer" in system:
+        clusters = [(int(n), [s.strip() for s in members.split(",")])
+                    for n, members in re.findall(r"^Cluster (\d+): (.+)$", contents, flags=re.M)]
+        return {"trends": [{"cluster": n, "name": f"Trend {n}", "change": f"Things shift here [{own[0]}].",
+                            "signals": [f"A release [{own[-1]}]."]} for n, own in clusters],
+                "overview": f"A busy week [{clusters[0][1][0]}]."}
+    if "`plan` writer" in system:
+        words = [w for w in re.search(r"Idea: (.+)$", contents, flags=re.M).group(1).split()
+                 if w.lower() not in {"a", "an", "the", "that", "with", "to", "of", "what", "it", "uses"}]
+        if "too few papers" in contents:
+            return {"queries": [" ".join(words[:2]), " ".join(words[-2:]) + " survey"]}
+        return {"queries": [" ".join(words[:3]), " ".join(words[-3:])]}
+    if "`link` writer" in system:
+        items = [int(i) for i in re.findall(r"^(\d+)\. ", contents, flags=re.M)]
+        return {"choices": [{"item": i, "concept": "none"} for i in items]}
+    return None
+
+
+def research_model(**overrides) -> FakeClaude:
+    """A model for the research commands; a reply is overridden while a marker is in the request (a callable
+    override may return None to fall through)."""
+
+    def pick(kwargs):
+        system, contents = request_text(kwargs)
+        for marker, reply in overrides.items():
+            if marker in system + contents:
+                got = reply(kwargs) if callable(reply) else reply
+                if got is not None:
+                    return got
+        return research_answer(kwargs) or concept_answer(kwargs) or map_answer(kwargs)
+
+    return FakeClaude([pick] * 80)

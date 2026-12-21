@@ -22,6 +22,12 @@ def search_params(topic: str, limit: int = 20) -> dict[str, str]:
     return {"query": clean_text(topic), "limit": str(limit), "fields": FIELDS}
 
 
+def classic_params(topic: str, until_year: int, min_citations: int, limit: int = 20) -> dict[str, str]:
+    """Older, widely cited papers on a topic (`archive`): published up to `until_year`, cited at least
+    `min_citations` times (the API's `year` and `minCitationCount` filters)."""
+    return {**search_params(topic, limit), "year": f"-{until_year}", "minCitationCount": str(min_citations)}
+
+
 def headers(api_key: str | None) -> dict[str, str]:
     return {"x-api-key": api_key} if api_key else {}
 

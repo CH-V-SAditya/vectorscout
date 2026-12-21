@@ -20,6 +20,7 @@ PLAN_COMMANDS = {
     "source", "foundation", "core", "jargon", "isolate", "learn", "explain", "deep", "working",
     "compare", "ask", "teach", "expand", "archive", "whatif", "doc",
     "continue", "skip", "stop",  # teach's controls (PLAN.md §3.4: "the user types continue, skip or stop")
+    "key",  # PLAN.md Phase 11: API keys set from the app
 }
 TEMPLATE_OF = {"continue": "teach", "skip": "teach"}  # a course's next lesson is written by `teach`
 
@@ -48,7 +49,7 @@ def test_every_example_parses_and_binds(line):
     assert is_valid_line(line, REGISTRY, require_available=False), line
 
 
-BUILT_THROUGH_PHASE = 9
+BUILT_THROUGH_PHASE = 10
 
 
 def test_exactly_the_finished_phases_are_built():
@@ -69,7 +70,7 @@ def test_help_overview_lists_groups_combinators_and_examples(shell_factory):
     for group in GROUP_ORDER:
         assert group in text
     assert "Combinators" in text and "Useful combinations" in text
-    assert "Phase 10" in text and "ready" in text
+    assert "Phase 11" in text and "ready" in text
 
 
 def test_help_command_page(shell_factory):
@@ -77,8 +78,8 @@ def test_help_command_page(shell_factory):
     shell.handle("help compare")
     text = out.getvalue()
     assert "compare <A> vs <B>" in text and "planned for" not in text and "Examples" in text
-    shell.handle("help expand")
-    assert "planned for Phase 10" in out.getvalue()
+    shell.handle("help key")
+    assert "planned for Phase 11" in out.getvalue()
 
 
 def test_help_topics(shell_factory):

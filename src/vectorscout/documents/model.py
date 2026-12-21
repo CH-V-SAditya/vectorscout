@@ -165,7 +165,7 @@ def _figure(fig: Figure, bib: Bibliography) -> dict[str, Any]:
 
 
 def _detail(src: Source) -> str:
-    return ", ".join(x for x in (src.publisher, (src.date or "")[:10]) if x)
+    return ", ".join(x for x in (src.shown_publisher, (src.date or "")[:10]) if x)
 
 
 def to_data(doc: Document) -> dict[str, Any]:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 
 from vectorscout.fetch.adapters.base import AdapterError, SourceDocument
 from vectorscout.fetch.normalize import arxiv_abs_url, arxiv_id, clean_text, iso_utc
@@ -22,11 +23,15 @@ _DC = "{http://purl.org/dc/elements/1.1/}"
 _SAFE = re.compile(r'[^\w\s\-.]')
 
 
-def search_params(topic: str, max_results: int = 25) -> dict[str, str]:
-    """One phrase query across all fields, most relevant first, many results per request."""
-    phrase = clean_text(_SAFE.sub(" ", topic))
+def search_params(topic: str, max_results: int = 25, terms: Sequence[str] | None = None) -> dict[str, str]:
+    """One phrase query across all fields, most relevant first, many results per request.
+
+    With `terms`, every term must appear (each as a phrase, joined by AND) instead of the whole topic as one
+    phrase: a long phrase rarely occurs word for word in an abstract.
+    """
+    parts = [p for p in (clean_text(_SAFE.sub(" ", t)) for t in (terms or [topic])) if p]
     return {
-        "search_query": f'all:"{phrase}"',
+        "search_query": " AND ".join(f'all:"{p}"' for p in parts),
         "start": "0",
         "max_results": str(max_results),
         "sortBy": "relevance",
