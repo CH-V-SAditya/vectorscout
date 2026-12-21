@@ -750,3 +750,28 @@ On reflection, it was too big for the MVP:
     afterwards.
 - **Single user, local:** everything runs on one machine against one
   SQLite file. A web interface and multi-user hosting are future scope.
+- **Idea, not yet tested (2026-12-21): related concepts from cosine
+  similarity.** The owner suggested linking concepts whose generated
+  outputs (`learn`, `working` and so on) are close as vectors. The
+  owner's doubt, which the analysis shares, is that it would not work
+  well on its own:
+  - AI texts all sit close together, so related and unrelated pairs
+    score alike and no cut-off separates them cleanly;
+  - every output of one command shares a template, which pulls them
+    together whatever the concept;
+  - one number says "close", but not prerequisite, part or related, and
+    has no direction;
+  - generated text partly reflects the evidence the model was given,
+    which already names the neighbours, so it is not independent;
+  - it gives no source a user could check (§2.3, the citation rule);
+  - only concepts already studied have outputs, and `--refresh` could
+    move links.
+
+  Where it may still help: as one ranking signal among the others (as
+  Wikipedia link overlap was), computed on source text (Wikipedia
+  introductions, abstracts) rather than generated text; to spot two names
+  for the same concept; and for personal suggestions from a user's own
+  sessions. A free test is ready when wanted: score the Phase 5b related
+  answer key by the similarity of the concepts' Wikipedia introductions,
+  with the local embedding model and no AI calls, against the current
+  method. Deferred by the owner; to be looked at later.
