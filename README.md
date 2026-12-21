@@ -135,7 +135,7 @@ VectorScout works without any keys, but the AI-written answers need one. There a
 |---|---|---|---|
 | `gemini` | All AI-written answers: explanations, lessons, summaries, scan cards, research answers, plain-English commands. Gemini is the default AI provider. | Maps, papers, sources, sessions and documents still work; AI answers are off. | Google AI Studio |
 | `claude` | The same as `gemini`, if you choose Claude as the provider (see below). | | Anthropic Console |
-| `tavily` | Web search, used when researching a concept the AI model does not know, and once per `whatif`. The free plan gives 1,000 searches a month. | Concepts are confirmed from Wikidata and Wikipedia only. | tavily.com |
+| `tavily` | Web search. It checks the AI model's proposed prerequisites against web sources the **first time each concept is mapped** (up to two searches per concept, never again for that concept), and runs one search per `whatif`. The free plan gives 1,000 searches a month. | The model's proposals are checked against Wikidata and Wikipedia instead of the web. | tavily.com |
 | `semantic_scholar` | Your own Semantic Scholar rate limit for paper searches, which matters for `archive`. | VectorScout uses Semantic Scholar's shared public pool, which often answers "too many requests". arXiv still works. | Semantic Scholar API |
 
 ### Setting a key (recommended way)
@@ -597,11 +597,24 @@ information retrieval → retrieval-augmented generation
   "suggested, not confirmed".
 - `foundation > [1.2]` drills into one prerequisite of the last map.
 
-**Cost:** free. The first time you map a concept, VectorScout may make a few model calls to check its links (at
-most four for one concept). Every answer is kept for good, so later maps of the same concept cost nothing.
-Without an AI key you see only the links Wikidata and Wikipedia support, plus a note on how many uncertain links
-were left out. A concept the dictionary doesn't know is looked up on Wikidata once. A concept the model doesn't
-know is researched with a web search when you have a Tavily key.
+**Cost: free once a concept has been mapped.** The bundled graph holds only the links that Wikidata and
+Wikipedia support. VectorScout shows a prerequisite as *confirmed* only when two independent sources agree: the AI
+model's proposal and a second check. So the **first time** a concept is mapped in your installation (by
+`foundation`, `jargon`, `teach` or any command that needs its prerequisites), VectorScout checks it once:
+
+1. **"Asking the model for the foundations of N concepts…"**: one mid-model call proposes the foundations of the
+   concept and of up to five of its direct prerequisites. Links that are still uncertain go to the model in batches
+   (at most three more calls).
+2. **"Researching <concept> on the web…"**: with a Tavily key, each concept is checked against web sources, up to
+   three concepts per run, each with at most two web searches and two model calls. The remaining prerequisites
+   are checked the next times you use them. Without a Tavily key, the model's proposals are checked against
+   Wikidata and Wikipedia instead, and only concepts the model does not know are researched (from their Wikipedia
+   introduction and your stored papers).
+
+This first check can take up to about a minute. Every answer is kept for good, so later maps of the same concept
+appear at once, need no network, and cost nothing. Without an AI key you see only the links Wikidata and Wikipedia
+support, plus a note on how many uncertain links were left out. A concept the dictionary doesn't know is looked up
+on Wikidata once.
 
 ### core: the key concepts of a field
 
@@ -716,6 +729,8 @@ Things to know:
 
 - Foundations you have already **learned in this path** are left out of new courses, so the courses get shorter as
   you learn.
+- The first course on a concept may pause at "Asking the model…" and "Researching … on the web…" while its
+  foundations are checked. This happens once per concept (see [section 10](#10-concept-maps-foundation-core-and-jargon)).
 - Each lesson is one AI call the first time. Lessons are saved, so a resumed or repeated course replays them for
   free.
 - Teach a prerequisite from a map: `foundation "RAG" > teach > [1.2]`.
@@ -980,7 +995,7 @@ checked), plus totals and the Tavily searches. It reads only your local log and 
 | Situation | What still works |
 |---|---|
 | **No AI key** | Paths, sessions, notes, pins, recall, sources, `foundation`/`core`/`jargon` (links that Wikidata and Wikipedia support), `search` (papers collected and listed, no summary), `scan` (stored items) and `doc`. AI commands say that no key is set and make no call. |
-| **No Tavily key** | Everything; concepts the model doesn't know are confirmed from Wikidata and Wikipedia only, and `whatif` skips its web search. |
+| **No Tavily key** | Everything; the model's proposed prerequisites are checked against Wikidata and Wikipedia instead of the web, and `whatif` skips its web search. |
 | **No Semantic Scholar key** | Everything; paper searches may get "too many requests" from Semantic Scholar, and arXiv still answers. `archive` is the most affected. |
 | **Offline** | Every free command on stored data: paths, sessions, notes, recall, maps of concepts already stored, saved answers and `doc`. Commands that need the network say the source could not be reached, and `scan` shows what is already stored ("you may be offline"). Nothing crashes, and nothing is lost. |
 
@@ -1133,7 +1148,8 @@ remove them first with `key remove` if you want them gone).
 
 - **To the AI provider** (Google for Gemini, Anthropic for Claude): only the text needed for each answer, meaning
   the question and the source passages chosen as evidence. Your keys go only to their own provider.
-- **To Tavily**: the search queries for concept research and `whatif`, when you have set a Tavily key.
+- **To Tavily**: when you have set a Tavily key, the search queries that check a concept the first time it is
+  mapped, and those of `whatif`.
 - **To arXiv, Semantic Scholar, Wikidata, Wikipedia and your followed sites**: ordinary requests for public pages
   and data, rate-limited (arXiv at most one request every 3 seconds, Wikimedia within its published limits).
   VectorScout respects each site's robots.txt.
