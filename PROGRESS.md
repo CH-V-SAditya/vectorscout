@@ -26,7 +26,7 @@ Reference documents (read before working on a phase):
 | 8 | `teach` | **Done** (2026-12-20) |
 | 9 | `doc` | **Done** (2026-12-20) |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | **Done** (2026-12-21) |
-| 11 | Evaluation and hardening | In progress: part 1 (keys, usage report, offline, packaging, end-to-end) done; part 2 (quality evaluations) next |
+| 11 | Evaluation and hardening | Part 1 done and released as 1.0.0rc1 (branch `release/1.0`, in manual testing); part 2 (quality evaluations) next, on `main` (1.1.0.dev0) |
 
 A phase is **Done** only when its unit, API, latency and citation tests pass
 (PLAN.md §8) and this file records the results.
