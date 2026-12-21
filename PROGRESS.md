@@ -26,10 +26,30 @@ Reference documents (read before working on a phase):
 | 8 | `teach` | **Done** (2026-12-20) |
 | 9 | `doc` | **Done** (2026-12-20) |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | **Done** (2026-12-21) |
-| 11 | Evaluation and hardening | In progress: part 1 (keys, usage report, offline, packaging, end-to-end) done; part 2 (quality evaluations) next |
+| 11 | Evaluation and hardening | Part 1 done (in 1.0.0rc1); part 2 (quality evaluations) continues on `main` |
 
 A phase is **Done** only when its unit, API, latency and citation tests pass
 (PLAN.md §8) and this file records the results.
+
+## Release 1.0 (branch `release/1.0`, version 1.0.0rc1): manual test checklist
+
+The owner tests this branch by hand; fixes land here as 1.0.0rc2, rc3…, and the signed-off build becomes
+1.0.0 (tag `v1.0.0`). Development continues on `main` (1.1.0.dev0). Billed commands are marked $.
+
+- [ ] Install: `uv sync`, `uv run vectorscout --version` shows 1.0.0rc1; the banner appears in under a second
+- [ ] Keys: `key status`; `key set gemini` (hidden input) then `key status` shows "set (keyring)"; `key remove`
+- [ ] Pasting a key at the prompt is refused and is not in `~/.vectorscout/history.txt`
+- [ ] Workspace: `path create`, `session new`, `note`, `pin`, `recall`, `switch`, `session list`
+- [ ] $ `search "<topic>"`, `learn`, `explain`, `deep`, `compare a vs b`, `ask`
+- [ ] Maps: `foundation`, `core`, `jargon` (and `foundation … --all`)
+- [ ] $ `teach` with `continue`, `skip`, `stop`
+- [ ] $ `scan`, `focus`, `scan week`; `source add/list/remove`
+- [ ] $ `expand`, `whatif`; `archive` (needs a quieter Semantic Scholar pool or `key set semantic_scholar`)
+- [ ] `doc last`, `doc session` (PDF opens; sources listed once)
+- [ ] Chains: `foundation "RAG" > learn [1]`, `learn x && explain y`
+- [ ] Offline (Wi-Fi off): `scan` says "you may be offline" once; `learn` explains; nothing crashes
+- [ ] `vectorscout --usage` matches what was run
+- [ ] Plain-English input: "what is RAG?", "teach me transformers"
 
 ## Phase 0 checklist
 

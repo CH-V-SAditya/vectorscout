@@ -1,6 +1,6 @@
 [project]
 name = "vectorscout"
-version = "0.1.0"
+version = "1.0.0rc1"
 description = "A Knowledge Navigation System for AI: from foundations to frontier."
 readme = "README.md"
 requires-python = ">=3.12"
