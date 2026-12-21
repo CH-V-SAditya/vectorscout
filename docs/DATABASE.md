@@ -269,7 +269,9 @@ CREATE INDEX IF NOT EXISTS usage_log_by_time ON usage_log(created_at);
 
 One row per executed step (and per internal AI call, with `command` set to
 the internal purpose, for example `linking.close_call`). Phase 11 builds the
-cost report from it. Since Phase 5b each Tavily search is a row too
+cost report from it (`vectorscout --usage`, `report.py`). API keys are never
+stored in the database: they live in the OS keyring (Phase 11) or the
+environment. Since Phase 5b each Tavily search is a row too
 (`command = 'search_web'`, `model = 'tavily-basic'`, no tokens): the shell's
 usage display counts searches this month from it, because `fetch_log` is
 pruned after 30 days.

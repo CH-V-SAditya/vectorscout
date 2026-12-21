@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from vectorscout.commands.context import (
     CommandContext,
@@ -200,6 +200,9 @@ class Executor:
     def _notify(self, step_result: StepResult) -> None:
         recorder = self.services.recorder
         if recorder is not None and self._entry is not None:
+            spec = self.services.registry.get(step_result.command)
+            if spec is not None and not spec.recorded:  # e.g. `key` chained after `learn`: keep only that it ran
+                step_result = replace(step_result, args={}, output=None, message=None)
             recorder.record_step(self._entry, step_result)
         if self.on_step:
             self.on_step(step_result)

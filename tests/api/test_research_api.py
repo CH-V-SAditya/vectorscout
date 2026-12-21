@@ -7,7 +7,7 @@ documented shape, not recorded; Tavily replies likewise (docs.tavily.com). No te
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -25,6 +25,9 @@ S2_PATH = ("api.semanticscholar.org", "/graph/v1/paper/search")
 ARXIV_PATH = ("export.arxiv.org", "/api/query")
 
 
+TODAY = datetime(2026, 12, 21, 12, tzinfo=UTC)  # `archive` asks for work up to 2021
+
+
 @pytest.fixture
 def research(search_shell, web):
     def make(**overrides):
@@ -32,6 +35,7 @@ def research(search_shell, web):
         model = research_model(**overrides)
         shell, _ = search_shell(ai=model)
         run_ok(shell, "path create study")
+        shell.services.scan.now = lambda: TODAY  # research uses scan's clock: `archive` years never drift
         return shell, model
 
     return make
@@ -55,7 +59,7 @@ def test_archive_sends_the_filters_and_no_key_without_one(research, web):
     shell, _ = research()
     run_ok(shell, 'archive "natural language processing"')
     [req] = [r for r in web.requests if r.url.host == "api.semanticscholar.org"]
-    assert req.url.params["year"] == f"-{datetime.now().year - 5}" and "x-api-key" not in req.headers
+    assert req.url.params["year"] == "-2021" and "x-api-key" not in req.headers
     run_ok(shell, 'archive "natural language processing"')
     assert len([r for r in web.requests if r.url.host == "api.semanticscholar.org"]) == 1, "once a day"
 

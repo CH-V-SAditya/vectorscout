@@ -9,8 +9,8 @@ from conftest import make_console
 def test_one_shot_exit_codes(shell_factory):
     shell, _, _ = shell_factory()
     assert shell.run_once("help") == 0
-    shell, _, _ = shell_factory()
-    assert shell.run_once("key status") == 1, "a planned command fails"
+    shell, _, _ = shell_factory(planned=True)
+    assert shell.run_once("roadmap status") == 1, "a planned command fails"
     shell, _, _ = shell_factory()
     assert shell.run_once("exit") == 0
 
@@ -89,3 +89,13 @@ def test_interactive_loop_falls_back_to_plain_input(settings, monkeypatch):
     assert isinstance(shell.ui, PlainUI)
     assert "exit: Leave VectorScout" in text and '→ learn "RAG"' in text and "Cancelled." in text
     assert "Goodbye" in text
+
+
+def test_the_package_and_pyproject_agree_on_the_version():
+    import tomllib
+    from pathlib import Path
+
+    import vectorscout
+
+    pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert vectorscout.__version__ == pyproject["project"]["version"]

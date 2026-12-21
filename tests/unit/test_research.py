@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -29,6 +29,9 @@ def requests_to(web, host: str) -> list[httpx.Request]:
     return [r for r in web.requests if r.url.host == host]
 
 
+TODAY = datetime(2026, 12, 21, 12, tzinfo=UTC)  # `archive` asks for work up to 2021
+
+
 @pytest.fixture
 def research(search_shell, web):
     """A shell in path `study` whose model answers the research commands."""
@@ -38,6 +41,7 @@ def research(search_shell, web):
         model = research_model(**overrides)
         shell, _ = search_shell(ai=model)
         run_ok(shell, "path create study")
+        shell.services.scan.now = lambda: TODAY  # research uses scan's clock: `archive` years never drift
         return shell, model
 
     return make
@@ -103,7 +107,7 @@ def test_archive_asks_for_older_widely_cited_work_and_orders_milestones_in_time(
     shell, model = research()
     out = run_ok(shell, 'archive "natural language processing"')
     [s2] = requests_to(web, "api.semanticscholar.org")
-    assert s2.url.params["year"] == f"-{datetime.now().year - 5}" and s2.url.params["minCitationCount"] == "100"
+    assert s2.url.params["year"] == "-2021" and s2.url.params["minCitationCount"] == "100"
     [call] = calls_for(model, "archive")
     assert "Too New" not in request_text(call)[1], "papers newer than five years are left out"
     [timeline] = blocks(out, ItemList)

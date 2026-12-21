@@ -5,7 +5,10 @@ from vectorscout.guidance.patterns import match_plain_english
 from vectorscout.guidance.suggestions import is_valid_line, valid_suggestions
 from vectorscout.shell.completion import VectorScoutCompleter, current_segment, syntax_hint
 
+from conftest import with_planned
+
 REGISTRY = build_registry()
+PLANNED = with_planned(build_registry())
 
 
 @pytest.mark.parametrize(
@@ -91,8 +94,8 @@ def test_unmatched_english_points_to_help(shell_factory):
 
 
 def test_valid_suggestions_filters_and_limits():
-    assert valid_suggestions(["help", "key status", "nonsense", "help examples", "help teach", "exit"],
-                             REGISTRY) == ["help", "help examples", "help teach"]
+    assert valid_suggestions(["help", "roadmap status", "nonsense", "help examples", "help teach", "exit"],
+                             PLANNED) == ["help", "help examples", "help teach"]
 
 
 def test_current_segment_ignores_operators_in_quotes():
@@ -115,6 +118,7 @@ def test_completion_commands_subcommands_and_references(shell_factory):
 def test_syntax_hint():
     assert syntax_hint("compare a", REGISTRY).startswith("compare <A> vs <B>")
     assert "planned" not in syntax_hint("compare a", REGISTRY), "built in Phase 7"
-    assert "planned, Phase 11" in syntax_hint("key s", REGISTRY)
+    assert "planned, Phase 12" in syntax_hint("roadmap s", PLANNED)
+    assert "planned" not in syntax_hint("key s", REGISTRY), "built in Phase 11"
     assert syntax_hint("", REGISTRY) is None
     assert syntax_hint("zzz", REGISTRY) is None

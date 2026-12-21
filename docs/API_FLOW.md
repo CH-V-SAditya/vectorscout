@@ -703,6 +703,38 @@ All answers: grouped markers ([S1, S5], [S2–S4]) are split into one marker per
    and counts the acceptance
 ```
 
+### 6.10 `key` and `vectorscout --usage` (P11, as built)
+
+```text
+Start-up: Settings from the environment and .env only (no keyring: loading a backend takes ~0.5 s).
+First use of the AI/fetch stack (the background warm-up while the user types): keys.with_stored → each key
+  the environment does not set is read from the OS keyring (service "vectorscout", user = the key name:
+  gemini, claude, tavily, semantic_scholar). The environment always wins. A broken keyring → a note in
+  `key status`; .env keys still work.
+
+Every typed line first: keys.looks_like_key → refused with a warning: not parsed, run, recorded, translated,
+  echoed, or written to the history file (KeySafeHistory). It flags: a provider's key shape at a word start
+  (AIza…, sk-ant-…, sk-…, tvly-…); any run of letters, digits, - and _ (split on everything else: quotes,
+  dots, =, ;, >, brackets) with an unbroken 20+ character piece mixing letters and digits; `key set <name>
+  <anything>` at the start or after ;, && or >; and `SOME_API_KEY=value` / `…TOKEN=` / `…SECRET=` lines.
+  Slugs and model names (`mixture-of-experts-2024`, `all-MiniLM-L6-v2`) break into short pieces and pass.
+  A never-recorded command (`key`) chained after a recorded one is stored with no arguments or output.
+
+key status: a table of the four keys: set (environment or .env) / set (keyring) / not set; the provider and
+  whether answers are on; web search on/off; Semantic Scholar own limit / shared pool. Never a key.
+key set <name>: UI.secret (prompt_toolkit is_password; getpass in plain mode; no terminal → nothing read)
+  → check (no spaces, 16–256 characters; an unusual prefix is confirmed first) → OS keyring → settings read
+  again, the AI/fetch stack rebuilt on next use (no restart). A key also set in the environment: stored,
+  with a note that the environment's value is used.
+key remove <name>: confirm → delete → settings read again.
+`key` is never a session entry; its usage_log rows carry only the command name and status.
+
+vectorscout --usage [DAYS] (default 30): usage_log rows since then, grouped by command, status, model →
+  per model template: calls (incl. answers sent back by a check), tokens per call, output per call, time per
+  call, estimated cost at list prices (report.PRICES, dated; cached input at its price or, if unknown, as
+  input); Tavily searches against the free 1,000. No network, no model call.
+```
+
 ## 7. Combinator traces
 
 **`foundation "RAG" > learn > [2]`**

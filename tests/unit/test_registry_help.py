@@ -49,7 +49,7 @@ def test_every_example_parses_and_binds(line):
     assert is_valid_line(line, REGISTRY, require_available=False), line
 
 
-BUILT_THROUGH_PHASE = 10
+BUILT_THROUGH_PHASE = 11
 
 
 def test_exactly_the_finished_phases_are_built():
@@ -64,13 +64,13 @@ def test_aliases():
 
 
 def test_help_overview_lists_groups_combinators_and_examples(shell_factory):
-    shell, out, _ = shell_factory(fake=False)
+    shell, out, _ = shell_factory(fake=False, planned=True)
     shell.handle("help")
     text = out.getvalue()
     for group in GROUP_ORDER:
         assert group in text
     assert "Combinators" in text and "Useful combinations" in text
-    assert "Phase 11" in text and "ready" in text
+    assert "Phase 12" in text and "ready" in text
 
 
 def test_help_command_page(shell_factory):
@@ -79,7 +79,7 @@ def test_help_command_page(shell_factory):
     text = out.getvalue()
     assert "compare <A> vs <B>" in text and "planned for" not in text and "Examples" in text
     shell.handle("help key")
-    assert "planned for Phase 11" in out.getvalue()
+    assert "key set <name>" in out.getvalue() and "planned for" not in out.getvalue()
 
 
 def test_help_topics(shell_factory):

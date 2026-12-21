@@ -44,6 +44,10 @@ class UI(Protocol):
         """Let the user pick one option; None when cancelled."""
         ...
 
+    def secret(self, question: str) -> str | None:
+        """Ask for a secret without showing what is typed; None when cancelled."""
+        ...
+
 
 class Recorder(Protocol):
     """Records each line as a session entry (docs/API_FLOW.md §3.5). Only the executor calls it."""
@@ -83,6 +87,7 @@ class Services:
     stack_factory: Callable[[], Stack] | None = None  # P2+, built on first use (keeps start-up fast)
     notify: Callable[[str], None] | None = None  # a progress line while a slow command works (P6)
     documents_dir: Path | None = None  # where `doc` saves PDFs (P9)
+    keys: Any = None  # shell.app.ShellKeys: `key` status, store and remove (P11)
     _stack: Stack | None = field(default=None, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 

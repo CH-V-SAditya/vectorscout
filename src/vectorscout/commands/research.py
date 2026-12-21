@@ -17,8 +17,10 @@ def workflow(ctx: CommandContext) -> ResearchWorkflow:
 
     engine = _engine(ctx)
     search = ctx.services.search
-    return ResearchWorkflow(engine, search.concepts if search is not None else None, ctx.services.scan,
-                            ctx.services.notify)
+    scan = ctx.services.scan
+    clock = {"now": scan.now} if scan is not None else {}  # one clock for scan and research (tests pin it)
+    return ResearchWorkflow(engine, search.concepts if search is not None else None, scan, ctx.services.notify,
+                            **clock)
 
 
 def guarded(run) -> Output:

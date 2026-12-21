@@ -22,6 +22,7 @@ dependencies = [
     "typst>=0.15.2",
     "matplotlib>=3.11.2",
     "pillow>=13.0.0",
+    "keyring>=25",
 ]
 
 [project.scripts]

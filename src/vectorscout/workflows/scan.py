@@ -86,6 +86,10 @@ class ScanWorkflow:
         report.due = polled.due - len(polled.skipped)
         report.polled, report.not_modified = polled.polled, polled.not_modified
         report.problems += polled.problems
+        if report.due > 1 and polled.unanswered == report.due:
+            # no due source's host answered at all (not an HTTP error): one line instead of one per source
+            report.problems = [f"None of your {report.due} due sources could be reached; you may be offline. "
+                               "Showing what is already stored."]
         if polled.documents:
             stored = self.knowledge.store_feed_items(polled.documents)
             report.new_items = sum(r.created for r in stored.values())

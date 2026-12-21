@@ -12,6 +12,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vectorscout", description=f"VectorScout: {TAGLINE}")
     parser.add_argument("-c", "--command", metavar="LINE", help="run one line and exit")
     parser.add_argument("--plain", action="store_true", help="plain text output, no colour")
+    parser.add_argument("--usage", nargs="?", const=30, type=int, metavar="DAYS",
+                        help="model calls, tokens and estimated cost per command (default: last 30 days)")
     parser.add_argument("--version", action="version", version=f"vectorscout {__version__}")
     args = parser.parse_args(argv)
 
@@ -30,9 +32,37 @@ def main(argv: list[str] | None = None) -> int:
     except SettingsError as exc:
         print(f"VectorScout settings problem: {exc}", file=sys.stderr)
         return 2
-    ensure_home(settings)
+    try:
+        ensure_home(settings)
+    except OSError as exc:
+        print(f"VectorScout cannot use its data folder {settings.home} ({exc.strerror or exc}). Set "
+              "VECTORSCOUT_HOME to a folder you can write to.", file=sys.stderr)
+        return 2
     console = Console(highlight=False)
 
+    if args.usage is not None:
+        return _usage(settings, console, max(args.usage, 1), args.plain)
     if args.command is not None:
-        return Shell(settings, console, ui=ScriptedUI(), plain=args.plain).run_once(args.command)
+        ui = ScriptedUI(ask_secrets=sys.stdin.isatty())  # `-c "key set gemini"` asks without echo
+        return Shell(settings, console, ui=ui, plain=args.plain).run_once(args.command)
     return Shell(settings, console, plain=args.plain).run()
+
+
+def _usage(settings, console, days: int, plain: bool) -> int:
+    """Print the usage report and exit (no model call, no network)."""
+    import sqlite3
+
+    from vectorscout.rendering.render import Renderer
+    from vectorscout.report import usage_report
+    from vectorscout.storage.db import Database, ExtensionError
+    from vectorscout.storage.migrate import MigrationError
+
+    db = Database(settings.database_file)
+    try:
+        Renderer(console, plain).render(usage_report(db.conn, days))
+    except (sqlite3.Error, MigrationError, ExtensionError, OSError) as exc:
+        print(f"VectorScout cannot read its database {settings.database_file} ({exc}).", file=sys.stderr)
+        return 2
+    finally:
+        db.close()
+    return 0

@@ -22,6 +22,7 @@ from vectorscout.commands.executor import Executor, LineResult, StepResult
 from vectorscout.commands.registry import Registry
 from vectorscout.config import Settings
 from vectorscout.guidance.patterns import match_plain_english
+from vectorscout.keys import KeyStore, KeyStoreError, OSKeyStore, looks_like_key, with_stored
 from vectorscout.rendering.render import Renderer
 from vectorscout.shell.banner import render_banner
 from vectorscout.shell.ui import InteractiveUI, PlainUI, ScriptedUI
@@ -54,8 +55,14 @@ class Shell:
         http_transport: httpx.BaseTransport | None = None,
         ai_create: Callable[..., Any] | None = None,
         limiter_options: dict[str, Any] | None = None,
+        keys: KeyStore | None = None,
     ) -> None:
         self.settings = settings
+        self._env_settings = settings  # what the environment and `.env` set; the keyring fills the rest
+        self.keys = keys if keys is not None else OSKeyStore()
+        self._keys_loaded = False
+        self.keys_problem: str | None = None
+        self._keys_lock = threading.Lock()
         self.console = console
         self.registry = registry or build_registry()
         self.state = ShellState()
@@ -67,7 +74,7 @@ class Shell:
         self.workspace = Workspace(self.db, self.state)
         self.services = Services(registry=self.registry, ui=self.ui, workspace=self.workspace,
                                  recorder=self.workspace, notify=lambda text: self.renderer.message(text, "dim"),
-                                 documents_dir=settings.home / "documents")
+                                 documents_dir=settings.home / "documents", keys=ShellKeys(self))
         self._started = False
         self._embedder = embedder
         self._http_transport = http_transport
@@ -119,6 +126,34 @@ class Shell:
         if isinstance(embedder, FastEmbedder) and documents.has_chunks(self.db.conn):
             embedder.preload()
 
+    # -- API keys (Phase 11) ----------------------------------------------------
+
+    def load_keys(self) -> Settings:
+        """Settings with the keyring's keys added (read once; the environment's keys win)."""
+        with self._keys_lock:
+            if not self._keys_loaded:
+                self._keys_loaded = True
+                self.keys_problem = None
+                try:
+                    self.settings = with_stored(self._env_settings, self.keys)
+                except KeyStoreError as exc:
+                    self.settings = self._env_settings  # never keep using keys that may have been removed
+                    self.keys_problem = f"Stored keys are unavailable: {exc}. Keys in .env still work."
+                if self._usage_bar is not None:
+                    self._usage_bar.settings = self.settings
+            return self.settings
+
+    def keys_changed(self) -> None:
+        """After `key set` or `key remove`: read the keys again and rebuild the AI and fetch stack."""
+        with self._keys_lock:
+            self._keys_loaded = False
+        self.load_keys()
+        with self.services._lock:
+            self.services._stack = None
+        if self.fetch is not None:
+            self.fetch.close()
+            self.fetch = None
+
     def _build_stack(self) -> Stack:
         """The fetching stack, built on first use: knowledge, fetch pipeline, AI client, workflows."""
         from vectorscout.ai.client import AIClient
@@ -133,6 +168,7 @@ class Shell:
         from vectorscout.workflows.search import SearchWorkflow
         from vectorscout.workflows.sources import SourceWorkflow
 
+        self.load_keys()
         knowledge = KnowledgeAPI(self.db, self._embedder_instance())
         intervals = limit_intervals(self.settings.semantic_scholar_api_key, self.settings.contact)
         options = {"intervals": intervals, **self._limiter_options}
@@ -169,6 +205,11 @@ class Shell:
         self.start()
         text = text.strip()
         if not text:
+            return None
+        if looks_like_key(text):  # never run, record, translate or echo a pasted secret
+            self.renderer.message("That line looks like it contains an API key, so it was not run, sent or "
+                                  "saved. To store a key, type `key set <name>` and paste the key when asked.",
+                                  "warning")
             return None
         m = _NAME_RE.match(text)
         name = m.group(0).lower() if m else None
@@ -335,7 +376,6 @@ class Shell:
     def _prompt_session(self):
         from prompt_toolkit import PromptSession
         from prompt_toolkit.application import get_app
-        from prompt_toolkit.history import FileHistory
 
         from vectorscout.shell.completion import VectorScoutCompleter, syntax_hint
         from vectorscout.shell.usage_bar import UsageBar, toolbar_line
@@ -349,7 +389,7 @@ class Shell:
             return toolbar_line(hint, bar.text, app.output.get_size().columns)
 
         return PromptSession(
-            history=FileHistory(str(self.settings.history_file)),
+            history=key_safe_history(str(self.settings.history_file)),
             completer=VectorScoutCompleter(self.registry, self.state, providers=self._name_providers()),
             complete_while_typing=False,
             bottom_toolbar=toolbar,
@@ -373,3 +413,57 @@ class Shell:
         if isinstance(self.ui, InteractiveUI):
             self.ui = PlainUI(self.console)
             self.services.ui = self.ui
+
+
+class ShellKeys:
+    """What `key` commands may do: status, store and remove; the shell picks up the change at once."""
+
+    def __init__(self, shell: Shell) -> None:
+        self._shell = shell
+
+    @property
+    def where(self) -> str:
+        return self._shell.keys.where
+
+    def sources(self) -> dict[str, str | None]:
+        """Per key name: 'environment', 'keyring' or None (never the key itself)."""
+        from vectorscout.keys import KEYS
+
+        shell = self._shell
+        settings = shell.load_keys()
+        return {k.name: ("environment" if getattr(shell._env_settings, k.field) else
+                         "keyring" if getattr(settings, k.field) else None) for k in KEYS.values()}
+
+    def settings(self) -> Settings:
+        return self._shell.load_keys()
+
+    @property
+    def problem(self) -> str | None:
+        return self._shell.keys_problem
+
+    def store(self, name: str, value: str) -> None:
+        self._shell.keys.set(name, value)
+        self._shell.keys_changed()
+
+    def has_stored(self, name: str) -> bool:
+        """Raises KeyStoreError when the keyring cannot be read."""
+        return self._shell.keys.get(name) is not None
+
+    def remove(self, name: str) -> bool:
+        removed = self._shell.keys.delete(name)
+        if removed:
+            self._shell.keys_changed()
+        return removed
+
+
+def key_safe_history(path: str):
+    """The prompt's history file, which never keeps a line that looks like it contains a key."""
+    from prompt_toolkit.history import FileHistory
+
+    class KeySafeHistory(FileHistory):
+        def append_string(self, string: str) -> None:
+            if not looks_like_key(string):
+                super().append_string(string)
+
+    return KeySafeHistory(path)
+

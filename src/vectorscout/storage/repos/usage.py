@@ -42,3 +42,11 @@ def searches_since(conn: sqlite3.Connection, since: str) -> int:
     row = conn.execute("SELECT count(*) FROM usage_log WHERE created_at >= ? AND model = ? AND status = 'ok'",
                        (since, SEARCH_MODEL)).fetchone()
     return int(row[0])
+
+
+def totals_since(conn: sqlite3.Connection, since: str) -> list[tuple]:
+    """(command, status, model, rows, input, output, cache read, latency ms total) since `since`, per group."""
+    return list(conn.execute(
+        "SELECT command, status, model, count(*), SUM(input_tokens), SUM(output_tokens), SUM(cache_read_tokens), "
+        "SUM(latency_ms) FROM usage_log WHERE created_at >= ? GROUP BY command, status, model "
+        "ORDER BY command, status, model", (since,)))

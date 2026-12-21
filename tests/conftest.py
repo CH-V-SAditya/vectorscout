@@ -110,6 +110,19 @@ def no_real_network(monkeypatch):
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
 
 
+@pytest.fixture(autouse=True)
+def no_real_keyring(monkeypatch):
+    """Safety net: tests never read or write the OS keyring; shells get an empty in-memory store."""
+    from vectorscout import keys
+    from vectorscout.shell import app
+
+    def refuse(self):  # pytest.fail is a BaseException: OSKeyStore's `except Exception` cannot hide it
+        pytest.fail("the OS keyring was used in a test")
+
+    monkeypatch.setattr(keys.OSKeyStore, "_keyring", refuse)
+    monkeypatch.setattr(app, "OSKeyStore", keys.MemoryKeyStore)
+
+
 @pytest.fixture
 def calls() -> Calls:
     return Calls()
@@ -120,18 +133,31 @@ def shell_factory(settings: Settings, calls: Calls):
     shells: list[Shell] = []
 
     def make(confirm: list[bool] | None = None, run_proposals: bool = False, fake: bool = True,
-             choices: list[str] | None = None):
+             choices: list[str] | None = None, planned: bool = False, secrets: list[str] | None = None,
+             keys=None):
         console, buffer = make_console()
-        ui = ScriptedUI(confirm_answers=confirm, run_proposals=run_proposals, choices=choices)
+        ui = ScriptedUI(confirm_answers=confirm, run_proposals=run_proposals, choices=choices, secrets=secrets)
         registry = fake_registry(calls) if fake else build_registry()
+        if planned:
+            with_planned(registry)
         # No network and no model download: every URL answers 404 unless a test routes it.
         shell = Shell(settings, console, ui=ui, plain=True, registry=registry,
-                      http_transport=FakeWeb().transport, embedder=HashingEmbedder())
+                      http_transport=FakeWeb().transport, embedder=HashingEmbedder(), keys=keys)
         shells.append(shell)
         return shell, buffer, ui
     yield make
     for shell in shells:
         shell.close()
+
+
+def with_planned(registry):
+    """Every MVP command is built; planned-command behaviour is tested with this stand-in (Phase 12)."""
+    from vectorscout.commands.registry import ArgKind, CommandSpec, Cost
+
+    registry.add(CommandSpec(name="roadmap", group="Basics", summary="A command planned for later (tests only)",
+                             syntax="roadmap status", accepts="an action", cost=Cost.FREE, phase=12,
+                             arg=ArgKind.OPTIONAL_TEXT, examples=[("roadmap status", "Not built yet")]))
+    return registry
 
 
 # -- Phase 2 helpers: no network, no model download, no API calls -------------------
@@ -643,7 +669,9 @@ def research_answer(kwargs) -> dict | None:
                  if w.lower() not in {"a", "an", "the", "that", "with", "to", "of", "what", "it", "uses"}]
         if "too few papers" in contents:
             return {"queries": [" ".join(words[:2]), " ".join(words[-2:]) + " survey"]}
-        return {"queries": [" ".join(words[:3]), " ".join(words[-3:])]}
+        return {"queries": [" ".join(words[:3]), " ".join(words[-2:]) + " methods"]}
+    if "`search` writer" in system:
+        return {"summary": f"It is studied widely {c(0)}. Results vary by method {c(1)}.", "gaps": ""}
     if "`link` writer" in system:
         items = [int(i) for i in re.findall(r"^(\d+)\. ", contents, flags=re.M)]
         return {"choices": [{"item": i, "concept": "none"} for i in items]}
@@ -661,6 +689,6 @@ def research_model(**overrides) -> FakeClaude:
                 got = reply(kwargs) if callable(reply) else reply
                 if got is not None:
                     return got
-        return research_answer(kwargs) or concept_answer(kwargs) or map_answer(kwargs)
+        return research_answer(kwargs) or teach_answer(kwargs) or concept_answer(kwargs) or map_answer(kwargs)
 
     return FakeClaude([pick] * 80)

@@ -1261,6 +1261,25 @@ concept, once. Without an AI key, the structural graph from Phase 5 is shown.
   the Wikipedia intro), and `key status` says search is off. Each user
   brings their own Tavily key (free tier: 1,000 searches a month).
 
+**As built so far (2026-12-21), part 1: hardening and keys:**
+
+- `key set|remove|status` with the OS keyring (Windows Credential Manager, macOS Keychain, Secret Service);
+  keys are read when the AI and fetch stack is built, not at start-up (a keyring backend takes ~0.5 s to
+  load), and take effect at once. The environment and `.env` still win. Also `key set semantic_scholar`.
+- A typed line that looks like a key is refused before anything else: never run, recorded, sent to the
+  model for translation, echoed, or written to the history file.
+- `vectorscout --usage [DAYS]`: calls, tokens and estimated cost per model template from `usage_log`, at
+  dated list prices (a report, not a shell command, so the command set stays as planned).
+- Offline: every command was run with all requests failing; all explain and none waits long. `scan`, `focus`
+  and `scan week` say "you may be offline" once instead of once per source (only when no host answered at
+  all; sites answering with HTTP errors are still listed one by one). An unusable data folder is a
+  one-line error, not a traceback.
+- Packaging: the wheel carries the migrations, bundled data and PDF template; a clean install runs
+  (`--version` in 0.24 s). The source archive leaves `.env` out.
+- Not yet: quality evaluations against baselines (retrieval, linking, `scan` ranking, `teach`); the
+  prerequisite evaluation exists from Phase 5. They need labelled sets (part 2). The development key leaves
+  the repo's `.env` once the owner has moved it to the keyring.
+
 #### Tests
 
 - The full suite plus an end-to-end scripted research session.

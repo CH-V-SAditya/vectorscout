@@ -43,8 +43,10 @@ vectorscout/
 src/vectorscout/
 ├── __init__.py                 # version, tagline
 ├── __main__.py                 # `python -m vectorscout`
-├── cli.py                      # entry point: argument parsing, starts the shell (P0)
+├── cli.py                      # entry point: argument parsing, starts the shell; --usage report (P0, P11)
 ├── config.py                   # Settings from env/.env: home dir, API key, model IDs (P0)
+├── keys.py                     # API keys in the OS keyring; refusing lines that look like keys (P11)
+├── report.py                   # --usage: calls, tokens and estimated cost per command from usage_log (P11)
 ├── syntax.py                   # tokenizer and line parser: steps, groups, references (P0)
 ├── telemetry.py                # usage log: tokens and latency per step (P0)
 │
@@ -70,7 +72,8 @@ src/vectorscout/
 │   ├── concept.py              # isolate, learn, explain, deep, working, compare, ask (P7)
 │   ├── teach.py                # teach and its continue/skip/stop controls (P8)
 │   ├── doc.py                  # doc (P9)
-│   └── research.py             # expand, archive, whatif; scan week runs from scan.py (P10)
+│   ├── research.py             # expand, archive, whatif; scan week runs from scan.py (P10)
+│   └── keys.py                 # key set / remove / status (P11)
 │
 ├── rendering/                  # how outputs look (P0, extended per phase)
 │   ├── model.py                # Output, blocks, Item numbering, references, combine()
@@ -218,6 +221,7 @@ tests/
 │   └── test_live.py            # live smoke test, only with VECTORSCOUT_LIVE=1
 ├── latency/                    # budgets from PLAN.md section 10
 ├── citation/                   # the citation contract (PLAN.md section 7)
+├── e2e/                        # one scripted research session through the real shell (P11)
 ├── eval/                       # quality evaluations with gold sets (P3, P5, P8)
 │   └── gold/                   # hand-labelled data
 └── fixtures/                   # hand-written samples in a provider's documented format, where a
@@ -228,6 +232,10 @@ tests/
 - The normal test run sends **no** network requests. Live smoke tests are
   marked and run only on demand. Since Phase 4 an autouse fixture in
   `conftest.py` makes any real httpx request fail unless `VECTORSCOUT_LIVE=1`.
+- Phase 11 adds `unit/test_keys.py` (keys stored, used at once, never shown, recorded or kept in the history;
+  a pasted key refused; the environment winning; a broken keyring), `unit/test_report.py` (the usage report),
+  `unit/test_offline.py` (every command with all requests failing: explained, no crash, no long wait) and
+  `e2e/test_research_session.py`. An autouse fixture keeps tests away from the real OS keyring.
 - Phase 10 adds `unit/test_research.py` (the four commands through the real shell, trend clustering),
   `api/test_research_api.py` (Semantic Scholar filters, failures, empty and contradictory results, one Tavily
   search, `whatif` search planning and its one broader round), `citation/test_research_citations.py`, latency tests for each command cold and warm, and

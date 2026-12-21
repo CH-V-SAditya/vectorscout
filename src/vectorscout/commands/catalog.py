@@ -55,20 +55,22 @@ def _specs() -> list[CommandSpec]:
         CommandSpec(
             name="key",
             group=BASICS,
-            summary="Set, remove or check your API keys (model and web search), kept in the OS keyring",
-            syntax="key set <provider> | key remove <provider> | key status",
-            accepts="an action and a provider: gemini, claude or tavily",
+            summary="Set, remove or check your API keys (model, web search, papers), kept in the OS keyring",
+            syntax="key set <name> | key remove <name> | key status",
+            accepts="an action and a key name: gemini, claude, tavily or semantic_scholar",
             cost=Cost.FREE,
             phase=11,
             arg=ArgKind.SUBCOMMAND,
+            subcommand_required=False,
             subcommands={
-                "set": "key set <provider>",
-                "remove": "key remove <provider>",
+                "set": "key set <name>",
+                "remove": "key remove <name>",
                 "status": "key status",
             },
             examples=[
-                ("key set gemini", "Asks for the key without showing it and stores it safely"),
-                ("key status", "Which keys are set; web search is off without a Tavily key"),
+                ("key set gemini", "Asks for the key without showing it and stores it in the OS keyring"),
+                ("key status", "Which keys are set (never the keys); web search is off without a Tavily key"),
+                ("key remove tavily", "Deletes the stored key after asking"),
             ],
         ),
         # --- Paths ----------------------------------------------------------
@@ -507,7 +509,7 @@ UNRECORDED = frozenset({"help", "exit", "key", "path", "switch", "session", "not
 
 def build_registry() -> Registry:
     """All commands, with the handlers that exist so far attached."""
-    from vectorscout.commands import builtin, concept, doc, maps, research, scan, search, teach, workspace
+    from vectorscout.commands import builtin, concept, doc, keys, maps, research, scan, search, teach, workspace
     from vectorscout.commands import help as help_cmd
 
     registry = Registry(_specs())
@@ -515,7 +517,7 @@ def build_registry() -> Registry:
         spec.recorded = spec.name not in UNRECORDED
     registry.set_handler("help", help_cmd.cmd_help)
     registry.set_handler("exit", builtin.cmd_exit)
-    for module in (workspace, search, scan, maps, concept, teach, research, doc):
+    for module in (workspace, search, scan, maps, concept, teach, research, doc, keys):
         for name, handler in module.HANDLERS.items():
             registry.set_handler(name, handler)
     return registry

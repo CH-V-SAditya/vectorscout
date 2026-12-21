@@ -383,7 +383,7 @@ class ResearchWorkflow:
         try:
             result = ai.ask(template_for("plan"), SearchPlan, [], task, check=check)
         except (AIUnavailable, AIError) as exc:
-            got.problem(f"Could not plan the searches ({exc}); searched the idea as written.")
+            got.problem(f"Could not plan the searches ({str(exc).rstrip('.')}); searched the idea as written.")
             return []
         queries = _plan_queries(result.answer.queries, tried or [])
         concept_repo.save_decisions(conn, QUERY_PLAN, {key: {"queries": queries}}, result.model)
@@ -472,7 +472,8 @@ class ResearchWorkflow:
     # -- shared --------------------------------------------------------------------------------------
 
     def _nothing(self, command: str, label: str, got: Fetched, why: str) -> Output:
-        out = Output(command=command, title=f"{command.capitalize()}: {label}", subject=label)
+        heading = {"whatif": "What if"}.get(command, command.capitalize())
+        out = Output(command=command, title=f"{heading}: {label}", subject=label)
         out.blocks.append(Note(f"{why}, so there is nothing to answer from. Answers come only from sources, never "
                                "from the model's memory alone.", "warning"))
         out.blocks += [Note(p, "warning") for p in got.problems]

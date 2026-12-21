@@ -112,9 +112,9 @@ def test_cost_guard_continue(shell_factory, calls):
 
 
 def test_not_built_yet_message(shell_factory):
-    shell, out, _ = shell_factory()
-    result = shell.handle("key status")
-    assert "planned for Phase 11" in out.getvalue()
+    shell, out, _ = shell_factory(planned=True)
+    result = shell.handle("roadmap status")
+    assert "planned for Phase 12" in out.getvalue()
     assert result.status == "failed"
 
 

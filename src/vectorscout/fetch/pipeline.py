@@ -80,6 +80,7 @@ class PollReport:
     blocked: list[str] = field(default_factory=list)  # robots.txt says no
     problems: list[str] = field(default_factory=list)
     due: int = 0
+    unanswered: int = 0  # sources whose host gave no answer at all (offline?), not an HTTP error status
 
 
 @dataclass
@@ -386,7 +387,7 @@ class FetchPipeline:
                         rules = robots.Rules(polled.robots[1], polled.robots[2])
                         cached[host] = rules
                     if rules.unreachable:
-                        raise FetchError(host, "robots.txt could not be read; trying again later")
+                        raise FetchError(host, "robots.txt could not be read; trying again later", rules.status)
                     if not rules.allows(src.url):
                         polled.blocked = True
                         continue
@@ -429,6 +430,8 @@ class FetchPipeline:
                                         now, src.poll_interval_s, src.failure_count + 1, wait_s)),
                                     etag=None, last_modified=None, failed=True)
             report.problems.append(describe(src.name, exc))
+            if isinstance(exc, FetchError) and exc.status is None and not isinstance(exc, TooLarge):
+                report.unanswered += 1
             return
         res = polled.result
         next_at = scheduler.iso(scheduler.next_poll(now, src.poll_interval_s, res.max_age_s()))

@@ -31,9 +31,9 @@ tables can be re-scored without new API calls.
 
 | | |
 | --- | --- |
-| Status | Phases 0–10 of 12 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents, research commands); Phase 11 planned |
-| Code | Python 3.12, about 16,600 lines of source and 9,000 lines of tests (all lines of the `.py` files) |
-| Tests | 726 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
+| Status | Phases 0–10 done (foundations, storage, fetching, concept linking, feeds, prerequisite graph, map commands, concept commands, guided lessons, PDF documents, research commands) and Phase 11 part 1 (keys, cost report, offline behaviour, packaging); release candidate 1.0.0rc1 in manual testing; Phase 11 part 2 (quality evaluations) next |
+| Code | Python 3.12, about 17,200 lines of source and 9,700 lines of tests (all lines of the `.py` files) |
+| Tests | 813 automated tests: unit, API (recorded responses), latency, citation and evaluation; live tests only on demand |
 | AI | Gemini by default, Claude as an option, behind one provider-neutral client |
 | Data | Wikidata, Wikipedia, arXiv, Semantic Scholar, Hugging Face, five blogs, Tavily web search |
 | Storage | One local SQLite file: documents, full-text search, vectors (sqlite-vec), the concept graph, caches, the fetch queue |
@@ -247,6 +247,7 @@ Commands never fetch, query or call a model directly; they call workflows.
 | 8 | `teach` with `continue` / `skip` / `stop`: a course from the confirmed prerequisite graph, one cached lesson per step, each tied to the main concept; resumable per path | 648 | Our own time under 3 s to the first lesson and 2 s between lessons (model faked) |
 | 9 | `doc`: PDFs (Typst) from a line, entries, pinned items, a session as study notes (foundations first) or a journal, or a whole path; concept maps and timelines; captioned images from cited sources; one bibliography | 682 | A whole course as study notes builds in about 1 s; no AI calls |
 | 10 | `expand` (one explanation from every source), `archive` (dated milestones from older, widely cited work), `whatif` (related work and a cautious novelty status), `scan week` (the week's stories grouped into trends) | 726 | One mid call each; a repeat the same day sends no request and makes no call |
+| 11 (part 1) | `key set/remove/status` in the OS keyring (never shown, logged or recorded; pasted keys refused); `vectorscout --usage` cost report; offline behaviour; packaging; an end-to-end session test | 813 | Start-up unchanged: keys are read in the background, not at launch |
 
 ### 4.2 Problems found along the way
 
@@ -263,6 +264,15 @@ review, and the fix is in the code:
     host's slot;
   - a knowledge-store failure stopped even a plain session document;
   - a tall concept map could print taller than the page.
+- **A review of the key handling** (Phase 11, four independent reviewers,
+  each finding checked by an adversarial verifier) confirmed 16 of 17
+  findings before commit. The worst: a Semantic Scholar key typed next to
+  punctuation (`learn x;<key>`) slipped past the "this looks like a key"
+  check, was stored in the session and once reached the model. The check
+  now looks at every run of characters, whatever surrounds it, and no
+  longer refuses ordinary topics such as "task-oriented dialogue".
+- **Tests tied to the calendar:** three tests passed only because of
+  today's date (one began failing on 2026-12-21). They now pin their clocks.
 - **Live runs of the research commands** (Phase 10, billed, each claim
   checked by hand against the stored sources):
   - Gemini wrote grouped citations such as `[S1, S5]`, which the check
@@ -692,7 +702,7 @@ On reflection, it was too big for the MVP:
   - Terms of service were read before any provider was integrated, and
     Google grounding was rejected on them.
 - **Tests that mean something:**
-  - 726 automated tests, written to fail when the feature is broken;
+  - 813 automated tests, written to fail when the feature is broken;
   - recorded real responses for API tests;
   - a guard that fails any test that touches the network;
   - latency budgets;
@@ -706,7 +716,7 @@ On reflection, it was too big for the MVP:
 
 | Phase | What it delivers |
 | --- | --- |
-| 11 | Cost and quality reports, offline behaviour, packaging, and the `key` command (`key set gemini`, `claude` or `tavily`), which stores keys in the OS keyring |
+| 11 (part 2) | Retrieval, linking, `scan` ranking and `teach` quality against simple baselines; the 1.0.0 release once the release candidate passes manual testing |
 
 ## 8. Limitations and open questions
 

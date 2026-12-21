@@ -26,7 +26,7 @@ Reference documents (read before working on a phase):
 | 8 | `teach` | **Done** (2026-12-20) |
 | 9 | `doc` | **Done** (2026-12-20) |
 | 10 | `expand`, `archive`, `whatif`, `scan week` | **Done** (2026-12-21) |
-| 11 | Evaluation and hardening | Not started |
+| 11 | Evaluation and hardening | In progress: part 1 (keys, usage report, offline, packaging, end-to-end) done; part 2 (quality evaluations) next |
 
 A phase is **Done** only when its unit, API, latency and citation tests pass
 (PLAN.md §8) and this file records the results.
@@ -132,8 +132,8 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] Tests: Gemini backend API tests with a fake `generate_content`; Claude tests kept
 - [x] Live test with the user's Gemini key: Gemini 2.5 is closed to new keys (404), so defaults moved to
       `gemini-3.5-flash-lite` / `gemini-3.5-flash`; live search passed with a cited summary
-- [ ] **End of the app (Phase 11):** remove the key from `.env` and add a `key` command that stores the
-      key in the OS keyring (PLAN.md Phase 11)
+- [x] **End of the app (Phase 11):** a `key` command stores keys in the OS keyring (built 2026-12-21)
+- [ ] Remove the development key from `.env` once the owner has run `key set gemini` (the owner's step)
 
 ## Phase 3 checklist
 
@@ -293,7 +293,19 @@ A phase is **Done** only when its unit, API, latency and citation tests pass
 - [x] `whatif` search planning and one bounded broader round (the live run showed the fixed searches
       missing related work)
 
-## Next: Phase 11 (evaluation and hardening, `key`)
+## Phase 11 checklist
+
+- [x] `key set|remove|status` (gemini, claude, tavily, semantic_scholar) in the OS keyring, asked without
+      echo, used at once; the environment and `.env` win; never shown, logged, recorded or kept in history
+- [x] A typed line that looks like a key is refused before parsing, translation or history
+- [x] `vectorscout --usage [DAYS]`: calls, tokens and estimated cost per model template
+- [x] Offline behaviour: every command explains, none crashes or waits long; one "offline" line for feeds
+- [x] Packaging: wheel with data files, clean-install smoke test, no `.env` in the source archive
+- [x] End-to-end scripted research session test
+- [ ] Quality against simple baselines: retrieval, linking, `scan` ranking, `teach` (prerequisites done in P5)
+- [ ] Owner: move the development key into the keyring, then remove it from `.env`
+
+## Next: Phase 11 part 2 (quality evaluations against baselines)
 
 ### 2026-12-20 (Phase 1)
 
@@ -1013,6 +1025,57 @@ claim and number below was checked by hand against the stored source text.
   a long idea planned into short all-words searches once and remembered, exactly one broader round, a failed
   plan falling back to the idea as written, arXiv terms vs phrase (4), the Sources de-duplication (1).
 
+### 2026-12-21 (Phase 11, part 1: hardening and keys)
+
+- Built `keys.py` (OS keyring, key names and environment overrides, the key-shaped-line check),
+  `commands/keys.py` (`key set|remove|status`), `report.py` (`vectorscout --usage`), `UI.secret` (hidden
+  input: prompt_toolkit, getpass, or scripted), and `ShellKeys` (status, store, remove; rebuilds the AI and
+  fetch stack after a change). Added the `keyring` dependency.
+- **Start-up cost found and avoided:** `keyring.get_keyring()` took 2.1 s (it scans every installed plugin)
+  and the direct Windows backend still 0.45 s to import. Keys are therefore read when the AI and fetch stack
+  is built (in the background while the user types), never at start-up; the direct backend is used on
+  Windows and macOS.
+- **A leak found and closed:** a key pasted on its own at the prompt was echoed as "Unknown command
+  'AIza…'", written to the history file, and a longer line could be sent to the model for translation. Any
+  line that looks like a key is now refused before all of that.
+- **Offline:** each command ran with every request failing to connect and the model unreachable: all
+  explained the problem, none crashed or waited more than a minute of (fake) rate-limit time. `scan`, `focus`
+  and `scan week` printed nine "could not be reached" lines (most blaming robots.txt); they now say once that
+  none of the sources could be reached. An unusable data folder now gives a one-line error, not a traceback.
+- **Packaging:** the wheel holds all 10 migrations, the two bundled data files and the PDF template; a fresh
+  virtual environment installed it and ran `--version` (0.24 s), `key status` and a map. The source archive
+  leaves `.env` out (it follows `.gitignore`).
+- **Usage report on the live-run library:** 15 model calls, 56.3k tokens, about $0.17 at list prices; the
+  four answers `expand` sent back (grouped citations, fixed since) were the largest share.
+- **Price check:** Google's pages disagree on Gemini 3.6 Flash (list $1.50 / $7.50 per million tokens;
+  $0.75 / $3.75 promotion until 2026-12-31), and `gemini-3.5-flash` (our default mid model) is reported to be
+  served by 3.6 Flash, as the usage log's model names confirm. The report uses list prices and says so.
+- **A billed call by mistake:** the clean-install smoke test ran `foundation "attention"` with a Gemini key
+  set in the machine's environment, which made a few small model calls without the owner's approval for
+  this phase. Smoke tests now run without a key.
+- **Review before commit:** a review (four independent reviewers: secret leaks, correctness, test quality,
+  real-clock time bombs; each finding then checked by an adversarial verifier) confirmed 16 of 17 findings:
+  - the key check missed a 40-character Semantic Scholar key next to punctuation (`learn x;<key>`, `KEY=<key>`,
+    typographic quotes): it was echoed, stored in the session and once sent to the model for translation;
+  - `learn x ; key set tavily <value>` slipped past it and the value reached `entry_steps.args`;
+  - it also refused ordinary lines (`learn task-oriented-dialogue-systems-survey`: "sk-" inside "task-");
+  - the offline line also hid sites answering 403/404/5xx; a keyring failure kept warning after it worked
+    and kept a removed key in use; `key remove` on an unreadable keyring said "no key is stored";
+  - tests passing for the wrong reason: the end-to-end fake model failed the `search` and `plan` checks
+    unnoticed; two offline lines never reached the network; the keyring guard could not fail a test;
+    `OSKeyStore` itself was untested;
+  - three tests that depend on today's date (one already failing since 2026-12-21).
+  All are fixed and tested: the check now looks at every run of letters and digits whatever surrounds it,
+  needs a word start for provider prefixes and a 20-character random piece for unknown keys, catches
+  `key set <name> <value>` after any operator and `SOME_KEY=value` lines; a never-recorded command chained
+  after a recorded one keeps no arguments or output; "offline" means no host answered at all; research
+  shares scan's clock, so tests pin it. The refuted finding (dated model IDs missing their price) was guarded
+  anyway: a dated ID uses its base model's price.
+- **Test results:** 813 passed, 8 skipped (live tests); latency 31 passed; `ruff check` clean. New tests: keys, the key check (16 that must be caught, 19
+  ordinary lines that must not), usage report, offline (with and without HTTP errors, and commands that need
+  no network), the end-to-end session; planned-command tests now use a test-only stand-in, since every MVP
+  command is built.
+
 ## Decisions made during development
 
 Record anything that changes or refines the plan, with the reason.
@@ -1134,3 +1197,9 @@ Record anything that changes or refines the plan, with the reason.
 | 2026-12-21 | `archive` makes no call with fewer than three dated sources | Semantic Scholar's public pool refuses often (429); an answer from two Wikidata dates is not worth paying for |
 | 2026-12-21 | `whatif` plans a long or unfamiliar idea with one small call (remembered for good) and allows one broader round when fewer than five papers come back; arXiv must match every term of planned searches and concept pairs | Live: the whole idea as one arXiv phrase found nothing and the answer rested on web pages. Code decides when to stop (at most two small calls); the PLAN §5 loop, bounded |
 | 2026-12-21 | `expand` keeps its fixed searches (no loop) | Live: 14 relevant sources cited without one |
+| 2026-12-21 | Keys are read from the OS keyring when the AI/fetch stack is built, not at start-up; the environment wins | Loading a keyring backend takes 0.45–2.1 s; the start-up budget is 1 s. A development `.env` keeps working |
+| 2026-12-21 | Any typed line that looks like a key is refused before parsing, history, translation or echo; a never-recorded command chained after a recorded one keeps no arguments | A pasted key was echoed, saved to the history file and could reach the model |
+| 2026-12-21 | `key` also stores a Semantic Scholar key | `archive` and paper search depend on it; the shared pool refused every live `archive` |
+| 2026-12-21 | The cost report is `vectorscout --usage`, not a shell command; costs are estimates at dated list prices | Keeps the planned command set; providers' prices change and run promotions, so figures are labelled |
+| 2026-12-21 | Versions: `release/1.0` carries 1.0.0rc1 for the owner's manual testing (fixes become rc2…, then 1.0.0 with tag v1.0.0); `main` carries 1.1.0.dev0 | Every MVP command is built, so this is the 1.0 candidate; main moves ahead so the two branches never report the same version (PEP 440 rc and dev versions) |
+| 2026-12-21 | Quality evaluations (retrieval, linking, `scan` ranking, `teach`) are Phase 11 part 2 | They need labelled sets and decisions about who labels them (the gold-set bias in CASE_STUDY §8) |

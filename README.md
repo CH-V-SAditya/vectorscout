@@ -18,13 +18,40 @@ uv sync
 uv run vectorscout
 ```
 
-AI summaries use Gemini by default: put a Gemini API key (from Google AI
-Studio) in `.env` as `GEMINI_API_KEY` (see `.env.example`). To use Claude
-instead, set `VECTORSCOUT_AI_PROVIDER=claude` and run `ant auth login` (or set
-`ANTHROPIC_API_KEY`). Without credentials, `search` still collects and lists
-papers. An optional free
-`SEMANTIC_SCHOLAR_API_KEY` raises Semantic Scholar's limit; without one,
-its shared public pool often answers "too many requests".
+To install it as a command instead: `uv tool install .` (or build a wheel
+with `uv build` and install it with pip), then run `vectorscout`.
+
+### API keys
+
+AI answers use Gemini by default. Store your key from inside the app, without
+editing any file:
+
+```text
+key set gemini      # asks for the key without showing it; kept in the OS keyring
+key set tavily      # optional: web search for concept research (free: 1,000 a month)
+key set semantic_scholar   # optional: your own Semantic Scholar rate limit
+key status          # which keys are set (never the keys themselves)
+key remove tavily
+```
+
+Keys go to the Windows Credential Manager, the macOS Keychain or the Linux
+Secret Service. A key in the environment or in `.env` (see `.env.example`)
+still works and wins over a stored one. A line that looks like a key is never
+run, saved in the history or sent anywhere: paste keys only when `key set`
+asks. To use Claude instead, set `VECTORSCOUT_AI_PROVIDER=claude` and run
+`key set claude` (or `ant auth login`). Without credentials, `search` still
+collects and lists papers. Without a Semantic Scholar key its shared public
+pool often answers "too many requests".
+
+### What it costs
+
+```bash
+uv run vectorscout --usage      # last 30 days; --usage 7 for a week
+```
+
+lists model calls, tokens and an estimated cost per command from the local
+usage log (list prices, checked on the date the report shows; nothing is
+asked of the providers).
 
 The first `search` downloads the local embedding model once (about 67 MB).
 
